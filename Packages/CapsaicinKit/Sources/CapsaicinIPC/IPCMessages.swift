@@ -35,7 +35,6 @@ public enum IPCOutcome: Hashable, Sendable, Codable {
     case status
     /// 「CLI からの操作を受け付ける」がオフなので拒んだ。
     case cliRequestsDisabled
-    case unsupportedVersion
 }
 
 public struct IPCResponse: Hashable, Sendable, Codable {

@@ -95,30 +95,30 @@ struct IPCTransportTests {
         await server.stop()
     }
 
-    @Test(
-        "SPEC-CLI-007 未対応バージョンと現行版の未知コマンドは handler を予約も実行もせず切断する",
-        arguments: [
-            #"{"version":77,"anything":true}"#,
-            "{\"version\":\(IPCProtocol.version),\"command\":{\"unknown\":{}}}",
-        ],
-    )
-    func unsupportedVersion(payload: String) async throws {
+    @Test("SPEC-CLI-007 版が違う要求にはアプリの版を返し、現行版の未知コマンドには応答しない",
+          arguments: [false, true])
+    func unsupportedVersion(requestVersionMatches: Bool) async throws {
         let fixture = try IPCTransportFixture()
         let spy = IPCHandlerSpy()
         let scheduler = IPCHandlerScheduleSpy()
         let server = IPCServer(
-            endpoint: fixture.endpoint, timing: IPCTiming(requestRead: 0.1),
+            endpoint: fixture.endpoint, timing: IPCTiming(),
             scheduleHandler: scheduler.enqueue, handler: spy.handle,
         )
         try await server.start()
         do {
             let descriptor = try fixture.makeRawConnection()
             defer { close(descriptor) }
-            let started = ContinuousClock.now
+            let version = requestVersionMatches ? IPCProtocol.version : IPCProtocol.version + 1
+            let payload = #"{"version":\#(version),"command":{"unknown":{}}}"#
             try sendRaw(descriptor, Data(payload.utf8))
             let wire = try await ipcBackground { try receiveRaw(descriptor) }
-            #expect(started.duration(to: .now) < .seconds(1))
-            #expect(wire.isEmpty)
+            if requestVersionMatches {
+                #expect(wire.isEmpty)
+            } else {
+                let version = (try? JSONDecoder().decode([String: Int].self, from: wire))?["version"]
+                #expect(version == IPCProtocol.version)
+            }
             #expect(scheduler.calls == 0)
             #expect(await spy.calls == 0)
         } catch { await server.stop(); throw error }

@@ -61,21 +61,57 @@ public actor IPCServer {
                         defer { withExtendedLifetime(socket) {} }
                         guard try peerUID(accepted) == geteuid() else { return }
                         let deadline = DispatchTime.now() + timing.requestRead
-                        let request = try IPCCoding.decodeRequest(IPCSocket.read(accepted, until: deadline))
-                        let response = Mutex<IPCResponse?>(nil)
-                        let finished = DispatchSemaphore(value: 0)
-                        scheduleHandler {
-                            guard run.running.withLock({ $0 }), DispatchTime.now() < deadline else { return }
-                            response.withLock { $0 = handler(request) }
-                            finished.signal()
+                        let data = try IPCSocket.read(accepted, until: deadline)
+                        let request: IPCRequest
+                        do { request = try IPCCoding.decodeRequest(data) }
+                        catch IPCCoding.DecodingFailure.unsupportedVersion {
+                            // CLI は応答の本文を読む前に版を照合する。
+                            let reply = try IPCCoding.encode(["version": IPCProtocol.version])
+                            try IPCSocket.write(accepted, reply, until: .now() + timing.responseWrite)
+                            return
                         }
-                        guard finished.wait(timeout: deadline) == .success,
-                              let value = response.withLock({ $0 }) else { return }
+
+                        guard let value = Self.process(
+                            request, before: deadline, run: run, scheduleHandler: scheduleHandler, handler: handler,
+                        ) else { return }
                         try IPCSocket.write(accepted, IPCCoding.encode(value), until: .now() + timing.responseWrite)
                     } catch { /* 不正な要求や期限切れには応答せず閉じる。 */ }
                 }
             }
         }
+    }
+
+    private static func process(
+        _ request: IPCRequest, before deadline: DispatchTime, run: IPCListener,
+        scheduleHandler: IPCHandlerScheduler, handler: @escaping Handler,
+    ) -> IPCResponse? {
+        let state = Mutex(IPCRequestState.pending)
+        let finished = DispatchSemaphore(value: 0)
+        scheduleHandler {
+            defer { finished.signal() }
+            let started = state.withLock { state in
+                guard case .pending = state, DispatchTime.now() < deadline,
+                      run.running.withLock({ $0 }) else { return false }
+                state = .started(nil)
+                return true
+            }
+            guard started else { return }
+            let value = handler(request)
+            state.withLock { $0 = .started(value) }
+        }
+        if finished.wait(timeout: deadline) == .timedOut {
+            let started = state.withLock { state in
+                if case .started = state {
+                    return true
+                }
+                state = .cancelled
+                return false
+            }
+            guard started else { return nil }
+            finished.wait()
+        }
+        guard case let .started(value) = state.withLock({ $0 }) else { return nil }
+        return value
     }
 
     public func stop() async {
@@ -88,6 +124,10 @@ public actor IPCServer {
             listener = nil
         }
     }
+}
+
+private enum IPCRequestState {
+    case pending, started(IPCResponse?), cancelled
 }
 
 private final class IPCListener: Sendable {

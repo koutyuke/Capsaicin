@@ -247,18 +247,28 @@ struct CLIRunnerTests {
         #expect(launcher.urls.isEmpty)
     }
 
-    @Test("SPEC-CLI-007 応答のプロトコル違反は69と stderr にし、再接続・起動・再送しない")
-    func protocolFailureNeverResends() async throws {
+    @Test(
+        "SPEC-CLI-007 壊れた応答と版の異なる応答は69と stderr にし、再接続・起動・再送しない",
+        arguments: [
+            (Data(), "received an invalid response from Capsaicin"),
+            (
+                Data("{\"version\":\(IPCProtocol.version + 1)}".utf8),
+                "this command and the running Capsaicin are different versions",
+            ),
+        ],
+    )
+    func protocolFailureNeverResends(wire: Data, reason: String) async throws {
         let fixture = try CLIApplicationFixture()
         let connector = FakeCLIConnector()
-        connector.connection.error = IPCCoding.DecodingFailure.malformed
+        do { connector.connection.response = try IPCCoding.decodeResponse(wire) }
+        catch { connector.connection.error = error }
         let launcher = FakeCLILauncher()
         let clock = FakeCLIClock()
         let runner = CLIRunner(resolve: fixture.resolve, connector: connector, launcher: launcher, clock: clock)
         let output = await runner.run(["off"])
         #expect(output.exitCode.rawValue == 69)
         #expect(output.standardOutput.isEmpty)
-        #expect(output.standardError == "error: received an invalid response from Capsaicin\n")
+        #expect(output.standardError == "error: " + reason + "\n")
         #expect(connector.attempts == 1)
         #expect(connector.connection.requests.map(\.command) == [.stop])
         #expect(connector.connection.closes == 1)

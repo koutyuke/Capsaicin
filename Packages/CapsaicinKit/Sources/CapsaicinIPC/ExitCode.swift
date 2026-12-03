@@ -19,7 +19,7 @@ public extension IPCResponse {
         case .status:
             // 合わせられていない制御の有無によらず、状態だけで決める。
             status.isBlocking ? .success : .stopped
-        case .startRejected, .cliRequestsDisabled, .unsupportedVersion:
+        case .startRejected, .cliRequestsDisabled:
             .unavailable
         }
     }
