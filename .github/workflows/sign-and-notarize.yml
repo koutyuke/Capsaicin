@@ -33,6 +33,7 @@ permissions: {}
 jobs:
   sign-and-notarize:
     runs-on: xcode-27
+    environment: release
     timeout-minutes: 45
     permissions:
       contents: read
