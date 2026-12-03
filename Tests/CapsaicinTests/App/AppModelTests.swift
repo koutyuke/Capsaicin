@@ -91,10 +91,6 @@ struct AppModelTests {
         #expect(fixture.model.handle(IPCRequest(command: .status)).status.isBlocking)
         #expect(fixture.model.handle(IPCRequest(command: .stop)).outcome == .released)
         #expect(fixture.model.handle(IPCRequest(command: .stop)).outcome == .alreadyStopped)
-        var request = IPCRequest(command: .start(nil))
-        request.version += 1
-        #expect(fixture.model.handle(request).outcome == .unsupportedVersion)
-        #expect(!fixture.model.status.isBlocking)
         fixture.system.powerState = PowerState(batteryLevel: 1, isOnACPower: false)
         #expect(fixture.model.handle(start).outcome == .startRejected(.batteryBelowThreshold))
     }

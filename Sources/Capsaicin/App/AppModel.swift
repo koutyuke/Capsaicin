@@ -155,9 +155,6 @@ final class AppModel {
     }
 
     func handle(_ request: IPCRequest) -> IPCResponse {
-        guard request.version == IPCProtocol.version else {
-            return IPCResponse(outcome: .unsupportedVersion, status: status)
-        }
         guard settings.acceptsCLIRequests else {
             return IPCResponse(outcome: .cliRequestsDisabled, status: status)
         }

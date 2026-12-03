@@ -68,7 +68,6 @@ struct IPCMessagesTests {
         #expect(IPCResponse(outcome: .alreadyBlocking, status: leftover).exitCode == .success)
         #expect(IPCResponse(outcome: .startRejected(.helperNotInstalled), status: stopped).exitCode == .unavailable)
         #expect(IPCResponse(outcome: .cliRequestsDisabled, status: blocking).exitCode == .unavailable)
-        #expect(IPCResponse(outcome: .unsupportedVersion, status: stopped).exitCode == .unavailable)
     }
 
     @Test("SPEC-CLI-007 SPEC-BLK-011 輝度の記録の警告だけなら解除は 0、合わせられていない制御が残れば 69")
