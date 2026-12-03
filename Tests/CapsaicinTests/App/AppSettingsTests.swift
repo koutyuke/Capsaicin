@@ -7,7 +7,7 @@ import Testing
 
 @MainActor
 struct AppSettingsTests {
-    @Test("SPEC-HLP-004 削除成功は所有を外して設定を保存し、削除済みのヘルパーを呼ばない",
+    @Test("SPEC-HLP-004 削除成功は要求を外して設定を保存し、削除済みのヘルパーを呼ばない",
           arguments: [false, true])
     func removalSucceeded(external: Bool) async {
         let fixture = AppFixture()
@@ -32,16 +32,15 @@ struct AppSettingsTests {
         #expect(!fixture.model.settings.blocksManualSleep)
         #expect(fixture.savedSettings.count == 2)
         #expect(fixture.savedSettings.last == fixture.model.settings)
-        #expect(fixture.system.operations.contains(.helperOff) == !external)
+        #expect(fixture.system.operations.filter { $0 == .helperOff }.count == 1)
         #expect(!fixture.system.operations.contains(.helperOn))
         #expect(fixture.system.sleepDisabled == external)
         #expect(fixture.model.status.session == session)
         #expect(!fixture.model.status.hasWarnings)
     }
 
-    @Test("SPEC-HLP-004 所有を解放した後の登録解除の失敗は、所有を再取得せず設定とセッションを保つ",
-          arguments: [false, true])
-    func removalFailed(unreadable: Bool) async {
+    @Test("SPEC-HLP-004 登録解除の失敗は、設定とセッションを保って合わせ直しを待つ")
+    func removalFailed() async {
         let fixture = AppFixture()
         fixture.model.finishLaunching()
         var settings = fixture.model.settings
@@ -52,14 +51,13 @@ struct AppSettingsTests {
         let model = settingsModel(fixture) { _ in
             #expect(fixture.model.prepareHelperRemoval())
             fixture.system.sleepDisabled = false
-            fixture.system.failing = unreadable ? [.readSleepDisabled] : []
             fixture.system.clearHistory()
             return .failure(operation: .remove, details: "test", needsSleepDisabledReadback: true)
         }
         var errors = 0
         model.showError = { _, _ in errors += 1 }
         await model.manage(.remove)
-        #expect(!fixture.system.operations.contains(.readSleepDisabled))
+        #expect(fixture.system.operations.isEmpty)
         #expect(fixture.model.status.misalignments == [.systemSleepDisabled: .notApplied])
         #expect(fixture.model.settings == settings)
         #expect(fixture.savedSettings == [settings])
@@ -71,8 +69,8 @@ struct AppSettingsTests {
         #expect(!fixture.model.status.hasWarnings)
     }
 
-    @Test("SPEC-HLP-004 SPEC-HLP-005 所有の解放に失敗したら登録を外さず、成功したら登録解除の後に設定を保存する",
-          arguments: [0, 1, 2, 3, 4])
+    @Test("SPEC-HLP-004 SPEC-HLP-005 off の結果によらず登録解除し、成功したときはその後で設定を保存する",
+          arguments: [0, 1, 2, 3])
     func liveRemovalOrder(scenario: Int) async {
         let fixture = AppFixture()
         fixture.model.finishLaunching()
@@ -82,7 +80,7 @@ struct AppSettingsTests {
         settings.blocksManualSleep = true
         fixture.model.changeSettings(settings)
         fixture.model.requestStart(from: .menu)
-        fixture.system.failing = scenario == 1 ? [.helperOff] : scenario == 2 ? [.readSleepDisabled] : []
+        fixture.system.failing = scenario == 1 ? [.helperOff] : []
         var status = SMAppService.Status.enabled
         var events: [String] = []
         let registration = HelperRegistration(status: { status }, register: {
@@ -90,8 +88,8 @@ struct AppSettingsTests {
         }, unregister: {
             events.append("unregister")
             #expect(fixture.model.settings.blocksManualSleep)
-            #expect(fixture.system.sleepDisabled == external)
-            if scenario == 4 {
+            #expect(fixture.system.sleepDisabled == (external || scenario == 1))
+            if scenario == 3 {
                 status = .requiresApproval
                 throw NSError(domain: NSPOSIXErrorDomain, code: 5)
             }
@@ -109,11 +107,10 @@ struct AppSettingsTests {
         var errors = 0
         model.showError = { _, _ in errors += 1 }
         await model.manage(.remove)
-        let restoreFailed = scenario == 1 || scenario == 2
-        #expect(events == (restoreFailed ? ["restore"] : ["restore", "unregister"]))
-        #expect(fixture.model.settings.blocksManualSleep == (restoreFailed || scenario == 4))
-        #expect(errors == (restoreFailed || scenario == 4 ? 1 : 0))
-        #expect(model.helperState == (restoreFailed ? .installed : scenario == 4 ? .requiresApproval : .notInstalled))
+        #expect(events == ["restore", "unregister"])
+        #expect(fixture.model.settings.blocksManualSleep == (scenario == 3))
+        #expect(errors == (scenario == 3 ? 1 : 0))
+        #expect(model.helperState == (scenario == 3 ? .requiresApproval : .notInstalled))
     }
 
     @Test("SPEC-HLP-001 SPEC-HLP-004 設置後は未反映の制御を合わせ直す",
@@ -125,7 +122,7 @@ struct AppSettingsTests {
         settings.blocksManualSleep = true
         fixture.model.changeSettings(settings)
         fixture.model.requestStart(from: .menu)
-        fixture.system.sleepDisabled = false
+        #expect(fixture.model.prepareHelperRemoval())
         fixture.system.isHelperInstalled = false
         fixture.model.helperRemovalFailed()
         #expect(fixture.model.status.hasWarnings)

@@ -20,7 +20,6 @@ struct ControllerReleaseTests {
         #expect(system.heldAssertions.isEmpty)
         #expect(!system.sleepDisabled)
         #expect(!system.isLEDLit)
-        #expect(!controller.ownsSleepDisabled)
     }
 
     @Test("SPEC-BLK-007 off に失敗しても解除を完了し、戻すべきなのに残っている制御として残す")
@@ -35,16 +34,15 @@ struct ControllerReleaseTests {
         #expect(system.heldAssertions.isEmpty)
         #expect(!system.isLEDLit)
         #expect(controller.misalignments == [.systemSleepDisabled: .leftApplied])
-        #expect(controller.ownsSleepDisabled)
         #expect(events.events.contains(.warningsChanged))
     }
 
     @Test("SPEC-BLK-007 合わせ直しは 1 分ごとに一覧の仕組みだけを操作し、合えば一覧から外す")
     func reconcileEveryMinute() {
         let system = FakeSystem()
-        let controller = makeController(system, settings: manual)
+        let controller = makeController(system)
         controller.requestStart(from: .menu)
-        system.failing = [.helperOff]
+        system.failing = [.releaseAssertion(.preventUserIdleSystemSleep)]
         controller.requestStop(from: .menu)
         system.clearHistory()
 
@@ -54,14 +52,14 @@ struct ControllerReleaseTests {
 
         system.advance(by: 1)
         controller.timePassed()
-        #expect(system.operations == [.readSleepDisabled, .helperOff])
-        #expect(controller.misalignments == [.systemSleepDisabled: .leftApplied])
+        #expect(system.operations == [.releaseAssertion(.preventUserIdleSystemSleep)])
+        #expect(controller.misalignments == [.idleSleepAssertion: .leftApplied])
 
         system.failing = []
         system.advance(by: 60)
         controller.timePassed()
         #expect(controller.misalignments.isEmpty)
-        #expect(!system.sleepDisabled)
+        #expect(system.heldAssertions.isEmpty)
     }
 
     @Test("SPEC-BLK-007 SPEC-HLP-005 解除で下ろせなかった disablesleep は、次の開始で on を送って後片付けの役目を戻す")
@@ -86,14 +84,13 @@ struct ControllerReleaseTests {
     @Test("SPEC-BLK-007 合わせられていない制御があっても、次の開始は妨げない")
     func leftoverDoesNotBlockStart() {
         let system = FakeSystem()
-        let controller = makeController(system, settings: manual)
+        let controller = makeController(system)
         controller.requestStart(from: .menu)
-        system.failing = [.helperOff]
+        system.failing = [.setLEDLit(false)]
         controller.requestStop(from: .menu)
-        // 手動スリープを止めない開始では、残っている disablesleep を戻そうとして失敗するが、開始はできる。
-        controller.changeSettings(.premise())
+        controller.changeSettings(.premise { $0.notifiesWithLED = false })
         #expect(controller.requestStart(from: .menu) == .started)
-        #expect(controller.misalignments == [.systemSleepDisabled: .leftApplied])
+        #expect(controller.misalignments == [.led: .leftApplied])
     }
 
     @Test("SPEC-BLK-011 停止中の解除は、合わせられていない制御があれば合わせ直しを試み、なければ何もしない")

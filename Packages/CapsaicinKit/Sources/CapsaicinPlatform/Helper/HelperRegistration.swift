@@ -130,7 +130,7 @@ public final class HelperRegistration {
         saveVersion(version)
     }
 
-    /// disablesleep の所有を解放してから、呼び出し元が登録を外す。
+    /// 呼び出し元が off を試みた後に登録を外す。
     public func unregister() async throws {
         try await unregisterService()
         saveVersion(nil)

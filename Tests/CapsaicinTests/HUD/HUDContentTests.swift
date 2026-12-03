@@ -138,6 +138,22 @@ struct HUDContentTests {
                 ? "バックグラウンド実行オフ" : "Background activity off"))
     }
 
+    @Test("SPEC-HUD-001 SPEC-HUD-002 ヘルパーが外されて解除したときは開始拒否と同じ理由を表示する",
+          arguments: ["en", "ja"])
+    func helperUnregistered(language: String) throws {
+        let event = BlockingEvent.released(.helperUnregistered)
+        let bundle = try localizedAppBundle(language)
+        let value = try #require(HUDContent.make(for: event, status: status, bundle: bundle))
+        let rejection = try #require(HUDContent.make(
+            for: .startRejected(.menu, .helperNotInstalled), status: status, bundle: bundle,
+        ))
+        #expect(MenuHUDRouting.shouldPresent(event))
+        #expect(value.symbol == "custom.capsaicin.led")
+        #expect(value.tone == .normal)
+        #expect(value.detail == rejection.detail)
+        #expect(value.detail == (language == "ja" ? "ヘルパーが無効" : "Helper not enabled"))
+    }
+
     @Test("SPEC-HUD-002 開始拒否は理由を区別する")
     func rejectionReasons() throws {
         let cases: [(StartRejection, String)] = [
@@ -164,6 +180,7 @@ struct HUDContentTests {
             .timeLimit(.specifiedTime),
             .batteryBelowThreshold,
             .helperApprovalRevoked,
+            .helperUnregistered,
         ] {
             let value = try content(.released(reason), status: status)
             #expect(value.detail == "一部を戻せませんでした")

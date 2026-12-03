@@ -20,17 +20,42 @@ struct HelperXPCClientTests {
         connection.reply?(.failure(.requestFailed))
     }
 
-    @Test("SPEC-HLP-002 応答の成功と失敗を伝え、どちらも接続を取り消す", arguments: [true, false])
-    func reply(success: Bool) throws {
-        let connection = FakeConnection(response: success ? .success(()) : .failure(.requestFailed))
-        let client = HelperXPCClient(connect: { _ in connection })
-        if success {
-            try client.request("off")
-        } else {
-            #expect(throws: HelperXPCError.requestFailed) { try client.request("off") }
+    @Test("SPEC-HLP-005 on が通った接続がないときは off を送らない")
+    func noOffWithoutRequest() throws {
+        let client = HelperXPCClient(connect: { _ in
+            Issue.record("要求を持たない接続を作った")
+            return FakeConnection()
+        })
+        try client.request("off")
+    }
+
+    @Test("SPEC-HLP-005 XPC の中断を無効と区別する")
+    func xpcErrors() {
+        #expect(throws: HelperXPCError.connectionInterrupted) {
+            try decodeHelperReply(XPC_ERROR_CONNECTION_INTERRUPTED).get()
         }
+        #expect(throws: HelperXPCError.connectionFailed) {
+            try decodeHelperReply(XPC_ERROR_CONNECTION_INVALID).get()
+        }
+    }
+
+    @Test("SPEC-HLP-005 送り直しは最初の on と同じ期限を使う")
+    func retrySharesDeadline() {
+        let connection = FakeConnection(response: .failure(.connectionInterrupted))
+        var connections = 0
+        let client = HelperXPCClient(connect: { _ in
+            connections += 1
+            return connection
+        })
+        #expect(throws: HelperXPCError.timedOut) {
+            try client.request("on", timeout: 0.1, retryOnInterruption: {
+                Thread.sleep(forTimeInterval: 0.15)
+                return true
+            })
+        }
+        #expect(connection.commands == ["on"])
+        #expect(connections == 1)
         #expect(connection.cancelled)
-        #expect(connection.commands == ["off"])
     }
 
     @Test("SPEC-HLP-002 世代が 2 以上なら成功または失敗を返す", arguments: [Int64(2), 3], [true, false])

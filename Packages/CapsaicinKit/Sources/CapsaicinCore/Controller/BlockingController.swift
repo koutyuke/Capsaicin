@@ -42,9 +42,6 @@ public final class BlockingController {
     public var onEvent: ((BlockingEvent) -> Void)?
 
     let ports: Ports
-    var ownsSleepDisabled = false
-    /// SleepDisabled の値が残っていても、後片付けの役目があるとは限らない。
-    var helperCleanupLost = false
     var savedBrightness: Float?
     var brightnessSaveFailed = false
     public internal(set) var nextBrightnessDeletionAttempt: Date?
@@ -57,8 +54,8 @@ public final class BlockingController {
         self.settings = settings
         self.capabilities = capabilities
         self.ports = ports
-        // アサーションはプロセスとともに消えるので、作っていないと分かる。ほかは前のプロセスから残っているかもしれない。
-        observed = [.idleSleepAssertion: false, .displaySleepAssertion: false]
+        // アサーションとヘルパーへの要求はプロセスに結びついている。LED は前のプロセスから残っていることがある。
+        observed = [.systemSleepDisabled: false, .idleSleepAssertion: false, .displaySleepAssertion: false]
     }
 
     public var isBlocking: Bool {

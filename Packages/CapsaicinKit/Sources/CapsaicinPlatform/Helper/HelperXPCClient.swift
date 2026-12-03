@@ -6,7 +6,7 @@ import Synchronization
 import XPC
 
 enum HelperXPCError: Error, Equatable {
-    case connectionFailed, requestFailed, invalidReply, timedOut
+    case connectionFailed, connectionInterrupted, requestFailed, invalidReply, timedOut
     case identityRequirement(Int32)
 }
 
@@ -38,7 +38,19 @@ final class HelperXPCClient {
         connection?.cancel()
     }
 
-    func request(_ command: String, timeout: TimeInterval = 5) throws {
+    func request(_ command: String, timeout: TimeInterval = 5, retryOnInterruption: () -> Bool = { false }) throws {
+        // off は on が通った接続に送る。接続を失った要求はデーモンが片付ける。
+        guard command != "off" || retained != nil else { return }
+        let deadline = DispatchTime.now() + timeout
+        do {
+            try request(command, before: deadline)
+        } catch HelperXPCError.connectionInterrupted where command == "on" && retryOnInterruption() {
+            try request(command, before: deadline)
+        }
+    }
+
+    private func request(_ command: String, before deadline: DispatchTime) throws {
+        guard DispatchTime.now() < deadline else { throw HelperXPCError.timedOut }
         let link = try retained ?? makeConnection()
         var keep = false
         defer {
@@ -47,7 +59,7 @@ final class HelperXPCClient {
                 link.connection.cancel()
             }
         }
-        try send(command, over: link.connection, timeout: timeout)
+        try send(command, over: link.connection, before: deadline)
         if command == "on" {
             keep = true
             retained = link
@@ -66,7 +78,12 @@ final class HelperXPCClient {
         })
     }
 
-    private func send(_ command: String, over connection: any HelperXPCConnecting, timeout: TimeInterval) throws {
+    private func send(
+        _ command: String,
+        over connection: any HelperXPCConnecting,
+        before deadline: DispatchTime,
+    ) throws {
+        guard DispatchTime.now() < deadline else { throw HelperXPCError.timedOut }
         let completed = DispatchSemaphore(value: 0)
         let result = Mutex<Result<Void, HelperXPCError>?>(nil)
         // コアの同期ポートを保つため、応答はメインキューとは別のキューで受ける。
@@ -77,7 +94,7 @@ final class HelperXPCClient {
                 completed.signal()
             }
         }
-        let wait = completed.wait(timeout: .now() + timeout)
+        let wait = completed.wait(timeout: deadline)
         try result.withLock { value in
             if wait == .timedOut {
                 value = .failure(.timedOut)
@@ -121,8 +138,6 @@ private struct HelperXPCConnection: HelperXPCConnecting {
                 defer { free(description) }
                 Logger(subsystem: HelperIdentity.appIdentifier, category: "Helper")
                     .error("Helper XPC failed: \(String(cString: description), privacy: .private)")
-                reply(.failure(.connectionFailed))
-                return
             }
             reply(decodeHelperReply(response))
         }
@@ -134,6 +149,9 @@ private struct HelperXPCConnection: HelperXPCConnecting {
 }
 
 func decodeHelperReply(_ response: xpc_object_t) -> Result<Void, HelperXPCError> {
+    if xpc_get_type(response) == XPC_TYPE_ERROR {
+        return .failure(response === XPC_ERROR_CONNECTION_INTERRUPTED ? .connectionInterrupted : .connectionFailed)
+    }
     guard xpc_get_type(response) == XPC_TYPE_DICTIONARY,
           xpc_dictionary_get_count(response) == 2,
           let success = xpc_dictionary_get_value(response, "success"),

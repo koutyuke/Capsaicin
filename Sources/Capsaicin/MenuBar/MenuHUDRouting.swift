@@ -8,7 +8,8 @@ enum MenuHUDRouting {
              .timeLimitReplaced(.menu),
              .startRejected(.menu, _), .startRejected(.hotkey, _),
              .released(.user(.menu)), .released(.user(.hotkey)),
-             .released(.timeLimit), .released(.batteryBelowThreshold), .released(.helperApprovalRevoked): true
+             .released(.timeLimit), .released(.batteryBelowThreshold), .released(.helperApprovalRevoked),
+             .released(.helperUnregistered): true
         default: false
         }
     }

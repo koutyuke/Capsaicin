@@ -21,27 +21,19 @@ public extension BlockingController {
         notifyingWarnings { restoreStopped() }
     }
 
-    func helperConnectionLost(_ loss: HelperConnectionLoss) {
-        guard ownsSleepDisabled else { return }
-        helperCleanupLost = true
+    func helperConnectionLost(_: HelperConnectionLoss) {
+        observed[.systemSleepDisabled] = false
         let targets = currentTargets
         guard targets.contains(.systemSleepDisabled) else { return }
         notifyingWarnings {
-            if ports.helper.isHelperAwaitingApproval {
-                release(.helperApprovalRevoked)
-                return
+            if ports.helper.isHelperInstalled {
+                align([.systemSleepDisabled], to: targets)
             }
-            if loss == .interrupted {
-                // 値が 1 のままでも、後片付けを任せるには新しい接続に on を送る。
-                let restored = sendSleepDisabledOn()
-                if misalignments.keys.allSatisfy({ $0 == .systemSleepDisabled }) {
-                    lastAlignment = ports.time.now
-                }
-                // 再送を待つ間に利用者が許可を外すこともある。
-                if !restored, ports.helper.isHelperAwaitingApproval {
-                    release(.helperApprovalRevoked)
-                    return
-                }
+            // 再送を待つ間に登録や許可が外されることもある。
+            if !ports.helper.isHelperInstalled {
+                observed[.systemSleepDisabled] = false
+                release(ports.helper.isHelperAwaitingApproval ? .helperApprovalRevoked : .helperUnregistered)
+                return
             }
             reevaluateMisalignments(targets: targets)
         }
@@ -49,33 +41,26 @@ public extension BlockingController {
 
     func prepareHelperRemoval() -> Bool {
         notifyingWarnings {
-            let lowered = lowerSleepDisabled()
+            align([.systemSleepDisabled], to: [])
             reevaluateMisalignments(targets: currentTargets)
-            return lowered
+            // off に失敗しても登録解除を続け、デーモンの終了時の後片付けに任せる。
+            return true
         }
     }
 
     /// アプリは、この後の `settings` を保存する。
     func helperRemovalSucceeded() {
         notifyingWarnings {
+            ports.helper.closeConnection()
+            observed[.systemSleepDisabled] = false
             var newSettings = settings
             newSettings.blocksManualSleep = false
-            // 所有は削除前に外しているため、disablesleep には触れずに反映できる。
             _ = applySettings(newSettings)
+            reevaluateMisalignments(targets: currentTargets)
         }
     }
 
-    /// 削除に失敗した。途中で disablesleep が変わっていることがあるので、読み直して所有を更新する。
     func helperRemovalFailed() {
-        notifyingWarnings {
-            if ownsSleepDisabled {
-                let reading = try? ports.helper.readSleepDisabled()
-                observed[.systemSleepDisabled] = reading
-                if reading == false {
-                    releaseSleepDisabledOwnership()
-                }
-            }
-            reevaluateMisalignments(targets: currentTargets)
-        }
+        notifyingWarnings { reevaluateMisalignments(targets: currentTargets) }
     }
 }
