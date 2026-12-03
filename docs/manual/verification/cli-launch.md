@@ -101,8 +101,13 @@ just status
 5. ソケットを読む。
 
    ```sh
-   /bin/ls -ld "/private/tmp/io.github.koutyuke.capsaicin-$(id -u)"
-   /bin/ls -l "/private/tmp/io.github.koutyuke.capsaicin-$(id -u)/ipc.debug.sock"
+   if user_temp=$(/usr/bin/getconf DARWIN_USER_TEMP_DIR) && [ -n "$user_temp" ]; then
+     socket_dir="${user_temp%/}/io.github.koutyuke.capsaicin"
+     /bin/ls -ld "$socket_dir"
+     /bin/ls -l "$socket_dir/ipc.debug.sock"
+   else
+     printf '%s\n' '利用者ごとの一時フォルダーを取得できません。' >&2
+   fi
    ```
 
    期待: 親ディレクトリはこのユーザーの所有で 700 である。Debug のソケットは `ipc.debug.sock` である。

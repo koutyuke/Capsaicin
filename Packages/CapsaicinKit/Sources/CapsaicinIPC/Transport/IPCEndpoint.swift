@@ -6,12 +6,27 @@ public struct IPCEndpoint: Sendable {
     let directory: String
     let socketName: String
     public var socketPath: String {
-        directory + "/" + socketName
+        directory.isEmpty ? "" : directory + "/" + socketName
     }
 
     public init(namespace: Namespace) {
-        directory = "/private/tmp/io.github.koutyuke.capsaicin-\(geteuid())"
         socketName = namespace == .debug ? "ipc.debug.sock" : "ipc.sock"
+        let size = confstr(_CS_DARWIN_USER_TEMP_DIR, nil, 0)
+        guard size > 1 else {
+            directory = ""
+            return
+        }
+        var buffer = [CChar](repeating: 0, count: size)
+        guard confstr(_CS_DARWIN_USER_TEMP_DIR, &buffer, size) == size else {
+            directory = ""
+            return
+        }
+        let bytes = buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
+        guard let path = String(validating: bytes, as: UTF8.self), path.hasPrefix("/") else {
+            directory = ""
+            return
+        }
+        directory = (path as NSString).appendingPathComponent("io.github.koutyuke.capsaicin")
     }
 
     init(testDirectory: String) {
@@ -22,7 +37,7 @@ public struct IPCEndpoint: Sendable {
     func address() throws -> sockaddr_un {
         var address = sockaddr_un()
         let bytes = Array(socketPath.utf8)
-        guard !bytes.contains(0), bytes.count < MemoryLayout.size(ofValue: address.sun_path) else {
+        guard !bytes.isEmpty, !bytes.contains(0), bytes.count < MemoryLayout.size(ofValue: address.sun_path) else {
             throw IPCTransportError.unsafeEndpoint
         }
         address.sun_family = sa_family_t(AF_UNIX)
