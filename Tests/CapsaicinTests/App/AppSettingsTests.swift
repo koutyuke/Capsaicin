@@ -20,7 +20,7 @@ struct AppSettingsTests {
         let session = fixture.model.status.session
         let model = settingsModel(fixture) { operation in
             #expect(operation == .remove)
-            #expect(fixture.model.prepareHelperRemoval())
+            fixture.model.prepareHelperRemoval()
             fixture.system.sleepDisabled = external
             fixture.system.isHelperInstalled = false
             fixture.system.failing = [.helperOff, .helperOn]
@@ -49,10 +49,10 @@ struct AppSettingsTests {
         fixture.model.requestStart(from: .menu)
         let session = fixture.model.status.session
         let model = settingsModel(fixture) { _ in
-            #expect(fixture.model.prepareHelperRemoval())
+            fixture.model.prepareHelperRemoval()
             fixture.system.sleepDisabled = false
             fixture.system.clearHistory()
-            return .failure(operation: .remove, details: "test", needsSleepDisabledReadback: true)
+            return .failure(operation: .remove, details: "test")
         }
         var errors = 0
         model.showError = { _, _ in errors += 1 }
@@ -95,12 +95,14 @@ struct AppSettingsTests {
             }
             status = .notRegistered
             fixture.system.isHelperInstalled = false
-        }, teamIdentifier: { "TEAM" }, bundleURL: URL(filePath: "/Applications/Capsaicin.app"), version: "2",
-        registeredVersion: { "2" }, saveVersion: { _ in })
+        }, teamIdentifier: { "TEAM" }, isAdministrator: { true },
+        bundleURL: URL(filePath: "/Applications/Capsaicin.app"),
+        requiresApplicationsFolder: true,
+        probeRevision: { Issue.record("削除で世代を確かめた"); return 2 })
         let model = SettingsModel(app: fixture.model, helper: .live(
             registration: registration, prepareRemoval: {
                 events.append("restore")
-                return fixture.model.prepareHelperRemoval()
+                fixture.model.prepareHelperRemoval()
             }, completed: fixture.model.helperManagementCompleted,
         ))
         model.confirm = { _ in true }
@@ -122,7 +124,7 @@ struct AppSettingsTests {
         settings.blocksManualSleep = true
         fixture.model.changeSettings(settings)
         fixture.model.requestStart(from: .menu)
-        #expect(fixture.model.prepareHelperRemoval())
+        fixture.model.prepareHelperRemoval()
         fixture.system.isHelperInstalled = false
         fixture.model.helperRemovalFailed()
         #expect(fixture.model.status.hasWarnings)
@@ -172,11 +174,12 @@ struct AppSettingsTests {
         fixture.model.finishLaunching()
         fixture.model.requestStart(from: .menu)
         let before = fixture.model.status
+        fixture.system.isHelperInstalled = operation == .remove
         let model = settingsModel(fixture) { _ in .cancelled }
         fixture.system.clearHistory()
         await model.manage(operation)
         fixture.model.helperManagementCompleted(operation, .failure(
-            operation: operation, details: "test", needsSleepDisabledReadback: false,
+            operation: operation, details: "test",
         ))
         #expect(fixture.system.operations.isEmpty)
         #expect(fixture.model.status == before)

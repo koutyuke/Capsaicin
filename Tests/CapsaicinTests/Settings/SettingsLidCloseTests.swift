@@ -5,8 +5,14 @@ import Foundation
 import Testing
 
 extension SettingsTests {
-    @Test("SPEC-SET-005 SPEC-SET-003 ヘルパーの4状態と保存値に応じて選択肢、スイッチ、説明文を出し分ける",
-          arguments: [false, true], [HelperInstallationState.notInstalled, .requiresApproval, .unavailable, .installed])
+    @Test("SPEC-SET-005 SPEC-SET-003 ヘルパーの5状態と保存値に応じて選択肢、スイッチ、説明文を出し分ける",
+          arguments: [false, true], [
+              HelperInstallationState.notInstalled,
+              .requiresApproval,
+              .unavailable,
+              .administratorsOnly,
+              .installed,
+          ])
     func helperAvailability(hasLid: Bool, helper: HelperInstallationState) {
         let capabilities = MachineCapabilities(hasLid: hasLid, hasInternalBattery: hasLid)
         let installed = helper == .installed
@@ -27,13 +33,16 @@ extension SettingsTests {
             }
 
             var lines: [String] = []
-            let expectedWarning = !installed && savedOn ? SettingsSection.sleep.text("helperInactive") : ""
+            let warningKey = helper == .administratorsOnly ? "helperAdministratorsOnly" : "helperInactive"
+            let expectedWarning = !installed && savedOn ? SettingsSection.sleep.text(warningKey) : ""
             #expect(row.warning == expectedWarning)
-            #expect(row.warningLabel.isEmpty == expectedWarning.isEmpty)
+            #expect(row
+                .warningLabel == (expectedWarning.isEmpty ? "" : SettingsSection.sleep.text(warningKey + ".a11y")))
             if !expectedWarning.isEmpty {
                 lines.append(expectedWarning)
             } else if !installed {
-                lines.append(SettingsSection.sleep.text(row.key + ".helperRequired"))
+                let condition = helper == .administratorsOnly ? ".administratorRequired" : ".helperRequired"
+                lines.append(SettingsSection.sleep.text(row.key + condition))
             }
             if !hasLid {
                 lines.append(SettingsSection.sleep.text("manual.help"))
@@ -43,7 +52,7 @@ extension SettingsTests {
     }
 
     @Test("SPEC-SET-005 ヘルパーを使えないときに閉じたときの動作を選んでも、設定を保存せず確認も出さない",
-          arguments: [HelperInstallationState.notInstalled, .requiresApproval, .unavailable],
+          arguments: [HelperInstallationState.notInstalled, .requiresApproval, .unavailable, .administratorsOnly],
           [SettingsLidCloseChoice.turnOff, .zeroBrightness, .keepOn])
     func ignoresUnavailableLidCloseChoice(state: HelperInstallationState, choice: SettingsLidCloseChoice) async {
         let fixture = AppFixture()
@@ -95,9 +104,9 @@ extension SettingsTests {
         #expect(fixture.savedSettings.count == 2)
     }
 
-    @Test("SPEC-SET-005 承認待ちでも保存した選択を表示し、設置せずスリープへ戻せる",
-          arguments: LidCloseDisplay.allCases)
-    func brokenHelperLidClose(display: LidCloseDisplay) async {
+    @Test("SPEC-SET-005 承認待ちと管理者のみ使用可では保存した選択を表示し、スリープへ戻せる",
+          arguments: LidCloseDisplay.allCases, [HelperInstallationState.requiresApproval, .administratorsOnly])
+    func brokenHelperLidClose(display: LidCloseDisplay, helper: HelperInstallationState) async {
         let fixture = AppFixture()
         var settings = fixture.model.settings
         settings.blocksManualSleep = true
@@ -105,12 +114,13 @@ extension SettingsTests {
         fixture.model.changeSettings(settings)
         fixture.savedSettings.removeAll()
         let model = SettingsModel(app: fixture.model, helper: SettingsHelperActions(
-            state: { .requiresApproval }, perform: { _ in Issue.record("スリープへ戻すのに設置を要求した"); return .cancelled },
+            state: { helper }, perform: { _ in Issue.record("スリープへ戻すのに設置を要求した"); return .cancelled },
             completed: { _, _ in },
         ))
         #expect(model.lidCloseChoice.rawValue == display.rawValue)
         #expect(model.sleepRows[1].state == .onWithoutHelper)
-        #expect(model.sleepRows[1].help.hasPrefix(SettingsSection.sleep.text("helperInactive")))
+        let warning = helper == .administratorsOnly ? "helperAdministratorsOnly" : "helperInactive"
+        #expect(model.sleepRows[1].help.hasPrefix(SettingsSection.sleep.text(warning)))
         await model.changeLidClose(to: .sleep)
         #expect(model.sleepRows[1].state == .editable(isOn: false))
         #expect(model.lidCloseChoice == .sleep)
@@ -137,7 +147,13 @@ extension SettingsTests {
     }
 
     @Test("SPEC-SET-005 ヘルパーを使えるときだけスイッチをオンにでき、使えなくてもオフに戻せる",
-          arguments: [HelperInstallationState.notInstalled, .requiresApproval, .unavailable, .installed])
+          arguments: [
+              HelperInstallationState.notInstalled,
+              .requiresApproval,
+              .unavailable,
+              .administratorsOnly,
+              .installed
+          ])
     func desktopManual(state: HelperInstallationState) async {
         let system = FakeSystem()
         var saves: [CapsaicinCore.Settings] = []
@@ -178,6 +194,7 @@ extension SettingsTests {
               .requiresApproval,
               .notInstalled,
               .unavailable,
+              .administratorsOnly,
           ])
     func brightnessWarning(choice: SettingsLidCloseChoice, helper: HelperInstallationState) async throws {
         let fixture = AppFixture()
@@ -193,7 +210,7 @@ extension SettingsTests {
         let row = unavailable.sleepRows[1]
         var keys: [String] = []
         if choice != .sleep, helper != .installed {
-            keys.append("helperInactive")
+            keys.append(helper == .administratorsOnly ? "helperAdministratorsOnly" : "helperInactive")
         }
         if choice == .zeroBrightness {
             keys.append("brightnessUnavailable")

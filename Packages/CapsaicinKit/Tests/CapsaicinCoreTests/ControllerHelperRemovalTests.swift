@@ -8,12 +8,12 @@ struct ControllerHelperRemovalTests {
     func removalAttemptsOff(offFails: Bool) {
         let system = FakeSystem()
         let controller = makeController(system, settings: .premise { $0.blocksManualSleep = true })
-        #expect(controller.prepareHelperRemoval())
+        controller.prepareHelperRemoval()
         #expect(!system.operations.contains(.helperOff))
         #expect(controller.requestStart(from: .menu) == .started)
         system.failing = offFails ? [.helperOff] : []
         system.clearHistory()
-        #expect(controller.prepareHelperRemoval())
+        controller.prepareHelperRemoval()
         #expect(system.operations == [.helperOff])
         #expect(!system.hasHelperConnection)
     }
@@ -28,7 +28,7 @@ struct ControllerHelperRemovalTests {
         if !whileBlocking {
             controller.requestStop(from: .menu)
         }
-        #expect(controller.prepareHelperRemoval())
+        controller.prepareHelperRemoval()
         system.clearHistory()
         system.isHelperInstalled = false
         controller.helperRemovalSucceeded()
@@ -47,7 +47,7 @@ struct ControllerHelperRemovalTests {
         #expect(controller.requestStart(from: .menu) == .started)
         let session = controller.session
         system.failing = offFails ? [.helperOff] : []
-        #expect(controller.prepareHelperRemoval())
+        controller.prepareHelperRemoval()
         system.clearHistory()
         controller.helperRemovalFailed()
         #expect(controller.session == session)

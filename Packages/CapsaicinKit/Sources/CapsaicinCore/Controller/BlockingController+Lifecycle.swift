@@ -39,12 +39,10 @@ public extension BlockingController {
         }
     }
 
-    func prepareHelperRemoval() -> Bool {
+    func prepareHelperRemoval() {
         notifyingWarnings {
             align([.systemSleepDisabled], to: [])
             reevaluateMisalignments(targets: currentTargets)
-            // off に失敗しても登録解除を続け、デーモンの終了時の後片付けに任せる。
-            return true
         }
     }
 

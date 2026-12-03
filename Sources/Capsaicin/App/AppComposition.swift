@@ -51,7 +51,7 @@ enum AppComposition {
             model: model,
             updateLaunchAtLogin: LoginItem.update,
             reregisterHelper: {
-                await registration.reregisterIfNeeded()
+                await registration.reregisterIfNeeded(isBlocking: { model.status.isBlocking })
             },
             startServices: { await services.start() }, stopServices: { await services.stop() },
             openSettings: { services.openSettings() },

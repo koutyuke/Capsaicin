@@ -1,17 +1,18 @@
 @testable import CapsaicinPlatform
 import Testing
+import XPC
 
 @MainActor
 struct HelperSleepControllerTests {
     @Test("SPEC-HLP-002 on と off は同じ接続に送り、off の中断を再送しない",
           arguments: [true, false])
     func fixedCommands(offInterrupted: Bool) throws {
-        let connection = FakeConnection(response: .success(()))
+        let connection = FakeConnection(response: helperReply())
         let client = HelperXPCClient(connect: { _ in connection })
         let controller = HelperSleepController(state: { .installed }, client: client)
         try controller.turnOn()
         if offInterrupted {
-            connection.response = .failure(.connectionInterrupted)
+            connection.response = XPC_ERROR_CONNECTION_INTERRUPTED
             #expect(throws: HelperXPCError.connectionInterrupted) { try controller.turnOff() }
         } else {
             try controller.turnOff()
@@ -23,8 +24,8 @@ struct HelperSleepControllerTests {
     @Test("SPEC-HLP-005 許可がある間は中断された on を新しい接続で1回だけ送り直す",
           arguments: [true, false])
     func retryOnInterruption(secondSucceeds: Bool) throws {
-        let first = FakeConnection(response: .failure(.connectionInterrupted))
-        let second = FakeConnection(response: secondSucceeds ? .success(()) : .failure(.connectionInterrupted))
+        let first = FakeConnection(response: XPC_ERROR_CONNECTION_INTERRUPTED)
+        let second = FakeConnection(response: secondSucceeds ? helperReply() : XPC_ERROR_CONNECTION_INTERRUPTED)
         var attempts = [first, second]
         let client = HelperXPCClient(connect: { _ in
             _ = try #require(attempts.first)
@@ -49,9 +50,16 @@ struct HelperSleepControllerTests {
               (.invalidReply, .installed),
               (.connectionInterrupted, .requiresApproval),
               (.connectionInterrupted, .notInstalled),
+              (.connectionInterrupted, .administratorsOnly),
           ])
     func noRetry(failure: HelperXPCError, state: HelperInstallationState) {
-        let connection = FakeConnection(response: .failure(failure))
+        let response = switch failure {
+        case .connectionFailed: XPC_ERROR_CONNECTION_INVALID
+        case .connectionInterrupted: XPC_ERROR_CONNECTION_INTERRUPTED
+        case .requestFailed: helperReply(success: false)
+        default: xpc_dictionary_create_empty()
+        }
+        let connection = FakeConnection(response: response)
         let client = HelperXPCClient(connect: { _ in connection })
         let controller = HelperSleepController(state: { state }, client: client)
         #expect(throws: failure) { try controller.turnOn() }
@@ -59,7 +67,7 @@ struct HelperSleepControllerTests {
     }
 
     @Test("SPEC-HLP-004 許可済みの状態だけが利用できる", arguments: [
-        HelperInstallationState.notInstalled, .requiresApproval, .installed, .unavailable,
+        HelperInstallationState.notInstalled, .requiresApproval, .installed, .unavailable, .administratorsOnly,
     ])
     func installationStates(state: HelperInstallationState) {
         let controller = HelperSleepController(state: { state })

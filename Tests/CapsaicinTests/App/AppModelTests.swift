@@ -293,16 +293,16 @@ struct AppHelperCompatibilityTests {
 
 private final class OldHelperConnection: HelperXPCConnecting {
     let response: xpc_object_t
-    private(set) var commands: [String] = []
+    private(set) var commands: [String?] = []
     private(set) var cancelled = false
 
     init(response: xpc_object_t) {
         self.response = response
     }
 
-    func send(_ command: String, reply: @escaping @Sendable (Result<Void, HelperXPCError>) -> Void) {
-        commands.append(command)
-        reply(decodeHelperReply(response))
+    func send(_ request: xpc_object_t, reply: @escaping @Sendable (xpc_object_t) -> Void) {
+        commands.append(xpc_dictionary_get_string(request, "command").map { String(cString: $0) })
+        reply(response)
     }
 
     func cancel() {

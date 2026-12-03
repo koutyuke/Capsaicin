@@ -10,11 +10,11 @@ struct SettingsHelperActions {
     var perform: (HelperManagementOperation) async -> HelperManagementResult
     /// 削除成功は設定の保存、削除失敗は読み直し、設置成功は合わせ直しを行う。
     var completed: (HelperManagementOperation, HelperManagementResult) -> Void
-    var isTranslocated: () -> Bool = { false }
+    var canManageFromBundleLocation: () -> Bool = { true }
     var openSystemSettings: () -> Void = {}
 
     static func live(registration: HelperRegistration,
-                     prepareRemoval: @escaping () -> Bool,
+                     prepareRemoval: @escaping () -> Void,
                      completed: @escaping (HelperManagementOperation, HelperManagementResult) -> Void) -> Self
     {
         Self(state: { registration.state }, perform: { operation in
@@ -22,18 +22,14 @@ struct SettingsHelperActions {
                 switch operation {
                 case .install: try registration.register()
                 case .remove:
-                    guard prepareRemoval() else {
-                        return .failure(operation: operation, details: "Could not restore SleepDisabled",
-                                        needsSleepDisabledReadback: false)
-                    }
+                    prepareRemoval()
                     try await registration.unregister()
                 }
                 return .success
             } catch {
-                return .failure(operation: operation, details: String(describing: error),
-                                needsSleepDisabledReadback: operation == .remove)
+                return .failure(operation: operation, details: String(describing: error))
             }
-        }, completed: completed, isTranslocated: { registration.isTranslocated },
+        }, completed: completed, canManageFromBundleLocation: { registration.canManageFromBundleLocation },
         openSystemSettings: { registration.openSystemSettings() })
     }
 }
@@ -154,12 +150,7 @@ final class SettingsModel {
             isBusy = false
             refreshHelper()
         }
-        helperState = helper.state()
-        guard operation != .install || canInstall(), await confirm(operation) else { return }
-        if operation == .install {
-            helperState = helper.state()
-            guard canInstall() else { return }
-        }
+        guard canManage(operation), await confirm(operation), canManage(operation) else { return }
         let result = await helper.perform(operation)
         finishManagement(operation, result)
     }
@@ -172,7 +163,7 @@ final class SettingsModel {
                 helper.completed(operation, result)
             }
         case .cancelled: break
-        case let .failure(failedOperation, details, _):
+        case let .failure(failedOperation, details):
             helper.completed(operation, result)
             Logger(subsystem: Bundle.main.bundleIdentifier ?? "Capsaicin", category: "Helper")
                 .error("Helper management failed: \(details, privacy: .private)")
@@ -181,18 +172,24 @@ final class SettingsModel {
         }
     }
 
-    private func canInstall() -> Bool {
-        guard helperState == .notInstalled else { return false }
-        guard !helper.isTranslocated() else {
-            showHelperError("helperTranslocated")
+    private func canManage(_ operation: HelperManagementOperation) -> Bool {
+        helperState = helper.state()
+        switch operation {
+        case .install:
+            guard helperState == .notInstalled else { return false }
+        case .remove:
+            guard helperState == .installed || helperState == .requiresApproval else { return false }
+        }
+        guard helper.canManageFromBundleLocation() else {
+            showHelperError(Self.operationKey(operation), message: "helperOutsideApplications")
             return false
         }
         return true
     }
 
-    private func showHelperError(_ key: String, message: String? = nil) {
+    private func showHelperError(_ key: String, message: String) {
         showError(SettingsSection.helper.text("error." + key + ".title"),
-                  SettingsSection.helper.text("error." + (message ?? key) + ".message"))
+                  SettingsSection.helper.text("error." + message + ".message"))
     }
 
     static func operationKey(_ operation: HelperManagementOperation) -> String {
