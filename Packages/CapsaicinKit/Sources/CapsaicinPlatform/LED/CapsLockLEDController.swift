@@ -21,6 +21,8 @@ public final class CapsLockLEDController: CapsLockLEDControlling {
     /// 接続・切断による再適用の失敗。復帰やロックでの再適用の失敗は reapply() が throw する。
     public var onReapplyFailure: (@MainActor @Sendable (any Error) -> Void)?
 
+    public var isSessionActive = true
+
     private let symbolAvailable: () -> Bool
     private let makeClient: () throws -> LEDClient
     private let monitor: HIDKeyboardMonitor
@@ -73,7 +75,7 @@ public final class CapsLockLEDController: CapsLockLEDControlling {
         }
     }
 
-    /// アプリが、Mac と画面の復帰、画面のロック（スクリーンセーバーを含む）の開始と終了で呼ぶ。
+    /// アプリが Mac と画面の復帰、ロックの開始と終了、セッションが表に戻ったときに呼ぶ。
     /// どれも OS が "Auto" に戻しうるため。定期的な書き直しは行わない。
     public func reapply() throws {
         guard isAvailable, desiredLit else { return }
@@ -86,6 +88,8 @@ public final class CapsLockLEDController: CapsLockLEDControlling {
     }
 
     private func apply(mode: String) throws {
+        // 表のアカウントの Caps Lock 表示を上書きしないため、裏では通常動作への復旧だけを許す。
+        guard isSessionActive || mode == "Auto" else { return }
         let client = try makeClient()
         let services = try client.services()
         var targets: [String] = []
