@@ -90,16 +90,20 @@ final class HIDKeyboardMonitor {
             throw CapsLockLEDError.keyboardMonitorCreationFailed
         }
         let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOHIDManagerOptions.independentDevices.rawValue)
-        let context = HIDKeyboardCallback(onChange: onChange)
-        let pointer = Unmanaged.passUnretained(context).toOpaque()
         let matching = [kIOHIDDeviceUsagePageKey: 1, kIOHIDDeviceUsageKey: 6] as CFDictionary
         IOHIDManagerSetDeviceMatching(manager, matching)
-        IOHIDManagerRegisterDeviceMatchingCallback(manager, keyboardChanged, pointer)
-        IOHIDManagerRegisterDeviceRemovalCallback(manager, keyboardChanged, pointer)
+        // 接続済みの機器への点灯は開始処理で行う。初回列挙の接続通知だけを除く。
+        let initialDevices = IOHIDManagerCopyDevices(manager)
+        let matchingContext = HIDKeyboardCallback(onChange: onChange, initialDevices: initialDevices)
+        let removalContext = HIDKeyboardCallback(onChange: onChange)
+        let matchingPointer = Unmanaged.passUnretained(matchingContext).toOpaque()
+        let removalPointer = Unmanaged.passUnretained(removalContext).toOpaque()
+        IOHIDManagerRegisterDeviceMatchingCallback(manager, keyboardChanged, matchingPointer)
+        IOHIDManagerRegisterDeviceRemovalCallback(manager, keyboardChanged, removalPointer)
         IOHIDManagerScheduleWithRunLoop(manager, runLoop, CFRunLoopMode.commonModes.rawValue)
         return {
             // context は両方の登録解除と unschedule が終わるまで保持する。
-            withExtendedLifetime(context) {
+            withExtendedLifetime((matchingContext, removalContext)) {
                 IOHIDManagerRegisterDeviceMatchingCallback(manager, nil, nil)
                 IOHIDManagerRegisterDeviceRemovalCallback(manager, nil, nil)
                 IOHIDManagerUnscheduleFromRunLoop(manager, runLoop, CFRunLoopMode.commonModes.rawValue)
@@ -108,17 +112,24 @@ final class HIDKeyboardMonitor {
     }
 }
 
-private final class HIDKeyboardCallback: Sendable {
+private final class HIDKeyboardCallback {
     let onChange: HIDKeyboardMonitor.Change
+    let initialDevices: CFSet?
 
-    init(onChange: @escaping HIDKeyboardMonitor.Change) {
+    init(onChange: @escaping HIDKeyboardMonitor.Change, initialDevices: CFSet? = nil) {
         self.onChange = onChange
+        self.initialDevices = initialDevices
     }
 }
 
-private let keyboardChanged: IOHIDDeviceCallback = { context, _, _, _ in
+private let keyboardChanged: IOHIDDeviceCallback = { context, _, _, device in
     guard let context else { return }
+    let callback = Unmanaged<HIDKeyboardCallback>.fromOpaque(context).takeUnretainedValue()
+    let devicePointer = Unmanaged.passUnretained(device).toOpaque()
+    if let initialDevices = callback.initialDevices, CFSetContainsValue(initialDevices, devicePointer) {
+        return
+    }
     // 生のポインターと借用デバイスは Task に渡さず、変更時点の意図もここでは読まない。
-    let onChange = Unmanaged<HIDKeyboardCallback>.fromOpaque(context).takeUnretainedValue().onChange
+    let onChange = callback.onChange
     Task { @MainActor in onChange() }
 }
