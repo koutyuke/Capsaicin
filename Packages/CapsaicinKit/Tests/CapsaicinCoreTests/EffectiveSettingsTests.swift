@@ -2,7 +2,7 @@
 import Testing
 
 struct EffectiveSettingsTests {
-    @Test("SPEC-BLK-001 自動スリープはすべての設定の組み合わせで常に止める",
+    @Test("SPEC-BLK-001 SPEC-LED-003 自動スリープは常に止め、LED の設定がオフなら点灯しない",
           arguments: [false, true], [false, true])
     func idleAlwaysBlocked(display: Bool, manual: Bool) {
         let settings = Settings.premise {

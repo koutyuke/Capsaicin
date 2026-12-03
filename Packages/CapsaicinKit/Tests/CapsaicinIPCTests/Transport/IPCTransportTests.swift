@@ -126,23 +126,34 @@ struct IPCTransportTests {
     }
 
     @Test("SPEC-CLI-007 受信の進捗で期限を延長せず、止まった接続が別の要求を塞がない")
-    func deadlineAndConcurrentClient() async throws {
+    func deadlineAndConcurrentClient() async {
+        // メインスレッドを 0.5 秒止めるテストと並行しても、正常な要求を処理できるようにする。
+        await #expect(processExitsWith: .success) {
+            try await Self.checkDeadlineAndConcurrentClient()
+        }
+    }
+
+    private static func checkDeadlineAndConcurrentClient() async throws {
         let fixture = try IPCTransportFixture()
         let spy = IPCHandlerSpy()
-        let server = IPCServer(endpoint: fixture.endpoint, timing: IPCTiming(requestRead: 0.12), handler: spy.handle)
+        let server = IPCServer(endpoint: fixture.endpoint, timing: IPCTiming(requestRead: 0.5), handler: spy.handle)
         try await server.start()
         do {
             let stalled = try fixture.makeRawConnection()
+            defer { close(stalled) }
             try sendRaw(stalled, Data([0]), eof: false)
             let connection = try await fixture.client().connect()
             #expect(try await connection.request(IPCRequest(command: .status)).outcome == .status)
             await connection.close()
-            try await Task.sleep(for: .milliseconds(65))
-            // 期限どおりにサーバーが先に閉じていれば EPIPE になる。どちらでも期限は延びていない。
-            _ = try? sendRaw(stalled, Data([0]), eof: false)
-            try await Task.sleep(for: .milliseconds(80))
+            try await Task.sleep(for: .milliseconds(275))
+            try sendRaw(stalled, Data([0]), eof: false)
+            // 元の期限を過ぎ、2 バイト目からの 0.5 秒が過ぎる前に切断を確かめる。
+            let ready = try await ipcBackground {
+                var readiness = pollfd(fd: stalled, events: Int16(POLLIN), revents: 0)
+                return poll(&readiness, 1, 350)
+            }
+            try #require(ready == 1)
             #expect(try receiveRaw(stalled).isEmpty)
-            close(stalled)
             #expect(await spy.calls == 1)
         } catch { await server.stop(); throw error }
         await server.stop()

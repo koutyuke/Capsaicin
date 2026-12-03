@@ -263,7 +263,7 @@ extension SettingsTests {
         }
     }
 
-    @Test("SPEC-SET-002 SPEC-SYS-004 統合した条件の文言を同じテーブルから引き、ディスプレイの表記をそろえる")
+    @Test("SPEC-SET-002 SPEC-UI-011 統合した条件の文言を同じテーブルから引き、ディスプレイの表記をそろえる")
     func sleepResources() throws {
         let app = try appBundle()
         let japanese = try localizedAppBundle("ja")

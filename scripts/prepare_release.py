@@ -215,7 +215,8 @@ def prepare(kind):
             "hint: Correct the version or tag."
         )
 
-    branch = git("branch", "--show-current").stdout.strip()
+    original_branch = git("branch", "--show-current").stdout.strip()
+    branch = original_branch
     if branch.startswith("hotfix/"):
         if kind != "patch":
             raise ReleaseError(
@@ -274,19 +275,30 @@ def prepare(kind):
             f"error: Tag v{version} already exists.\n"
             "hint: Check the tag and version history."
         )
-    if not branch.startswith("hotfix/"):
+    _, updated = update_project(project_text, version)
+    created_branch = branch != original_branch
+    if created_branch:
         git("switch", "-c", branch)
 
     try:
-        _, updated = update_project(project_text, version)
-    except ValueError as exc:
-        raise ReleaseError(
-            f"error: Cannot update project.yml: {exc}\n"
-            "hint: Keep each version setting on exactly one line."
-        ) from exc
-    project.write_text(updated, encoding="utf-8")
-    git("add", "--", str(project))
-    git("commit", "-m", f"Release v{version}", "--", str(project))
+        project.write_text(updated, encoding="utf-8")
+        git("add", "--", str(project))
+        git("commit", "-m", f"Release v{version}", "--", str(project))
+    except (OSError, ReleaseError) as exc:
+        try:
+            git(
+                "restore", "--source=HEAD", "--staged", "--worktree", "--", str(project)
+            )
+            if created_branch:
+                git("switch", original_branch)
+                git("branch", "-d", branch)
+        except (OSError, ReleaseError) as rollback_error:
+            raise ReleaseError(
+                f"{exc}\nerror: Cannot roll back release preparation.\n{rollback_error}"
+            ) from exc
+        if isinstance(exc, OSError):
+            raise ReleaseError(f"error: Cannot update project.yml: {exc}") from exc
+        raise
 
     material = {
         "version": version,
