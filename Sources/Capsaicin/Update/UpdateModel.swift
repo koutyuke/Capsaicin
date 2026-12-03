@@ -169,7 +169,7 @@ final class UpdateModel: NSObject, SPUUpdaterDelegate, @preconcurrency SPUStanda
         alert.messageText = text("alert.updateInstallation.title")
         alert.informativeText = text("alert.updateInstallation.message")
         alert.addButton(withTitle: text("alert.updateInstallation.install"))
-        alert.addButton(withTitle: text("alert.updateInstallation.cancel"))
+        alert.addButton(withTitle: text("alert.updateInstallation.cancel")).keyEquivalent = "\u{1b}"
         return alert.runModal() == .alertFirstButtonReturn
     }
 
