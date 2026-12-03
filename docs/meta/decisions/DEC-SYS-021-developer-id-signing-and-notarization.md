@@ -20,7 +20,7 @@ based_on: ["DEC-SYS-015", "DEC-SYS-019", "EVID-SYS-001", "HYP-SYS-004"]
 - 署名は、`just dist` が作った ad-hoc 署名の zip を受け取り、リポジトリを checkout しない macOS のジョブで、内側から順に署名し直す。順序は、`Contents/Helpers` の2つの実行ファイル、`Sparkle.framework` の中身（Sparkle の文書が示す順）、`Sparkle.framework`、アプリ本体である。`--deep` は使わない。entitlements は付けず、Sparkle の `Downloader.xpc` だけは既存の entitlements を保つ。
 - 公証は `notarytool` に App Store Connect の Team Key（ロールは Developer）を渡して行い、結果を待つ。公証、`stapler validate`、`spctl --assess` のどれかが通らなければ、artifact を作らずに止める。
 - Sparkle の appcast の EdDSA 署名、`SHA256SUMS.txt`、ビルドの来歴の attestation は、staple した後の zip に対して作る。
-- 証明書（`.p12`）、そのパスワード、Team Key（`.p8`）、Key ID、Issuer ID は Actions secret に置く。証明書は実行ごとの一時キーチェーンに入れ、ジョブの最後に消す。secret の名前と登録の手順は `docs/manual/release.md` にある。
+- 証明書（`.p12`）、そのパスワード、Team Key（`.p8`）、Key ID、Issuer ID は、GitHub の Environment `release` の secret に置く（`DEC-SYS-032`）。証明書は実行ごとの一時キーチェーンに入れ、ジョブの最後に消す。secret の名前と登録の手順は `docs/manual/release.md` にある。
 - Sparkle の検証の設定（`DEC-SYS-019`）は変えない。Developer ID の Team ID の一致で鍵を入れ替える経路は、使うときに別の判断で決める。
 
 ## 背景
@@ -66,7 +66,7 @@ based_on: ["DEC-SYS-015", "DEC-SYS-019", "EVID-SYS-001", "HYP-SYS-004"]
 - `DEC-SYS-015` の「Release 構成・ad-hoc 署名の zip」は、確認用のビルドと公開のどちらも、この判断の署名と公証を通した zip に変わる。確認用のビルドの PR のコメントには、署名の状態を Developer ID と公証済みとして示す。
 - `docs/product/overview.md` の非目標から公証を外す。README の「このまま開く」の案内を外す。
 - 署名の名前（Developer ID Application の証明書の名前）に、オーナーの Apple Account の氏名が入る。
-- 年会費がかかる。証明書の有効期限は 2027年12月17日、メンバーシップの更新日は 2027年11月18日である。期限が切れる前に証明書を作り直し、Actions secret を差し替える。期限が切れても、それまでに署名した版は動き続ける。
+- 年会費がかかる。証明書の有効期限は 2027年12月17日、メンバーシップの更新日は 2027年11月18日である。期限が切れる前に証明書を作り直し、Environment `release` の secret を差し替える。期限が切れても、それまでに署名した版は動き続ける。
 - Hardened Runtime を有効にするので、entitlements なしで既存の機能が動くことを確かめる必要がある（`HYP-SYS-004`）。
 
 ## 覆す条件
