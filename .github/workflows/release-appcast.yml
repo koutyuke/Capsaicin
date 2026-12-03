@@ -27,6 +27,7 @@ jobs:
   release-appcast:
     name: Sign release appcast
     runs-on: xcode-27
+    environment: release
     timeout-minutes: 10
     permissions:
       contents: read
