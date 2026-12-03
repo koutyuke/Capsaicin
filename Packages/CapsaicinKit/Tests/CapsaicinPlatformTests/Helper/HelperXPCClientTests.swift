@@ -3,6 +3,7 @@ import CapsaicinCore
 import Dispatch
 import Foundation
 import Testing
+import XPC
 
 @MainActor
 struct HelperXPCClientTests {
@@ -30,6 +31,36 @@ struct HelperXPCClientTests {
         }
         #expect(connection.cancelled)
         #expect(connection.commands == ["off"])
+    }
+
+    @Test("SPEC-HLP-002 世代が 2 以上なら成功または失敗を返す", arguments: [Int64(2), 3], [true, false])
+    func supportedRevision(revision: Int64, success: Bool) throws {
+        let response = xpc_dictionary_create_empty()
+        xpc_dictionary_set_bool(response, "success", success)
+        xpc_dictionary_set_int64(response, "revision", revision)
+        if success {
+            try decodeHelperReply(response).get()
+        } else {
+            #expect(throws: HelperXPCError.requestFailed) { try decodeHelperReply(response).get() }
+        }
+    }
+
+    @Test("SPEC-HLP-002 世代や型が正しくない応答と余分なキーを拒む")
+    func invalidRevisionReply() {
+        #expect(throws: HelperXPCError.invalidReply) { try decodeHelperReply(xpc_array_create_empty()).get() }
+        let response = xpc_dictionary_create_empty()
+        xpc_dictionary_set_bool(response, "success", true)
+        #expect(throws: HelperXPCError.invalidReply) { try decodeHelperReply(response).get() }
+        xpc_dictionary_set_int64(response, "revision", 1)
+        #expect(throws: HelperXPCError.invalidReply) { try decodeHelperReply(response).get() }
+        xpc_dictionary_set_uint64(response, "revision", 2)
+        #expect(throws: HelperXPCError.invalidReply) { try decodeHelperReply(response).get() }
+        xpc_dictionary_set_int64(response, "revision", 2)
+        xpc_dictionary_set_int64(response, "success", 1)
+        #expect(throws: HelperXPCError.invalidReply) { try decodeHelperReply(response).get() }
+        xpc_dictionary_set_bool(response, "success", true)
+        xpc_dictionary_set_bool(response, "extra", true)
+        #expect(throws: HelperXPCError.invalidReply) { try decodeHelperReply(response).get() }
     }
 
     @Test("SPEC-HLP-002 on の接続を保持し、同じ接続で off を送ってから閉じる")

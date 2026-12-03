@@ -116,7 +116,7 @@ private struct HelperXPCConnection: HelperXPCConnecting {
         let request = xpc_dictionary_create_empty()
         xpc_dictionary_set_string(request, "command", command)
         xpc_connection_send_message_with_reply(connection, request, queue) { response in
-            guard xpc_get_type(response) == XPC_TYPE_DICTIONARY else {
+            if xpc_get_type(response) == XPC_TYPE_ERROR {
                 let description = xpc_copy_description(response)
                 defer { free(description) }
                 Logger(subsystem: HelperIdentity.appIdentifier, category: "Helper")
@@ -124,18 +124,25 @@ private struct HelperXPCConnection: HelperXPCConnecting {
                 reply(.failure(.connectionFailed))
                 return
             }
-            guard xpc_dictionary_get_count(response) == 1,
-                  let success = xpc_dictionary_get_value(response, "success"),
-                  xpc_get_type(success) == XPC_TYPE_BOOL
-            else {
-                reply(.failure(.invalidReply))
-                return
-            }
-            reply(xpc_bool_get_value(success) ? .success(()) : .failure(.requestFailed))
+            reply(decodeHelperReply(response))
         }
     }
 
     func cancel() {
         xpc_connection_cancel(connection)
     }
+}
+
+func decodeHelperReply(_ response: xpc_object_t) -> Result<Void, HelperXPCError> {
+    guard xpc_get_type(response) == XPC_TYPE_DICTIONARY,
+          xpc_dictionary_get_count(response) == 2,
+          let success = xpc_dictionary_get_value(response, "success"),
+          xpc_get_type(success) == XPC_TYPE_BOOL,
+          let revision = xpc_dictionary_get_value(response, "revision"),
+          xpc_get_type(revision) == XPC_TYPE_INT64,
+          xpc_int64_get_value(revision) >= 2
+    else {
+        return .failure(.invalidReply)
+    }
+    return xpc_bool_get_value(success) ? .success(()) : .failure(.requestFailed)
 }
