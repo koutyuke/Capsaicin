@@ -3,4 +3,4 @@ assert_lefthook_installed: true
 pre-commit:
   commands:
     check:
-      run: nix develop --command just fmt-check lint
+      run: nix develop --command env CAPSAICIN_FMT_CHECK_INDEX=1 just fmt-check lint

@@ -121,13 +121,15 @@ lint-code:
     statix check treefmt.nix
     deadnix --fail flake.nix treefmt.nix
 
-# Check CI's just and XcodeGen versions against flake.lock (DEC-SYS-015).
+# Check CI's just, XcodeGen, and Sparkle versions against flake.lock and project.yml (DEC-SYS-015, DEC-SYS-019).
 lint-build-tools:
     #!/usr/bin/env bash
     set -euo pipefail
     source .github/build-tools.env
     [[ "$(just --version)" == "just $JUST_VERSION" ]] || { echo "just: version mismatch between flake.lock and .github/build-tools.env" >&2; exit 1; }
     [[ "$(xcodegen --version)" == "Version: $XCODEGEN_VERSION" ]] || { echo "xcodegen: version mismatch between flake.lock and .github/build-tools.env" >&2; exit 1; }
+    sparkle_version="$(sed -n '/^  Sparkle:$/,/exactVersion:/ s/^ *exactVersion: *//p' project.yml)"
+    [[ -n "$sparkle_version" && "$sparkle_version" == "$SPARKLE_VERSION" ]] || { echo "Sparkle: version mismatch between project.yml and .github/build-tools.env" >&2; exit 1; }
 
 lint: lint-code lint-docs lint-build-tools
 

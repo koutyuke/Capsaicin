@@ -107,4 +107,4 @@ Git で追跡するスキルは、このリポジトリの手順に依存する 
 
 この許可はシステム設定や常駐処理の変更には及ばない。`sudo`、`pmset` の設定変更、`launchctl` は実行しない（オーナーが承認した Debug アプリの確認は例外で、範囲は `DEC-SYS-027` にある）。`~/Library/LaunchAgents`、`/Library/LaunchAgents`、`/Library/LaunchDaemons`、`/etc/sudoers`、`/etc/sudoers.d`、`/Library/PrivilegedHelperTools` への書き込みと、SMAppService による登録は禁止する（オーナーが承認した Debug アプリ自身による mainApp の登録を除く）。
 
-Git フックが必要なら `nix develop --command lefthook install` を実行する。pre-commit は `fmt-check` と `lint` だけで、自動整形、自動ステージ、テストは行わない。treefmt の `--ci` はファイルを書き換えるため、検査として直接使わず `just fmt-check` を使う。
+Git フックが必要なら `nix develop --command lefthook install` を実行する。pre-commit はステージした内容に `fmt-check` を実行し、続けて `lint` を実行する。自動整形、自動ステージ、テストは行わない。treefmt の `--ci` はファイルを書き換えるため、検査として直接使わず `just fmt-check` を使う。
