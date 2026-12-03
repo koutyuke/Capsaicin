@@ -33,7 +33,7 @@ struct HUDContent: Equatable {
         case .started, .timeLimitReplaced:
             let detail = status.session?.timeLimit.map {
                 timeCondition($0, now: now, calendar: calendar, locale: locale, text: text)
-            }
+            } ?? noTimeLimitDetail(for: event, text: text)
             return Self(
                 symbol: "custom.capsaicin.led.fill",
                 state: text("hud.state.on"),
@@ -80,6 +80,12 @@ struct HUDContent: Equatable {
         let minutes = max(1, (limit.date.timeIntervalSince(now) / 60).rounded())
         return String(format: text("hud.condition.for"),
                       DisplayFormat.duration(minutes * 60, calendar: calendar, locale: locale))
+    }
+
+    /// 開始では時間の条件がなければ何も出さず、置き換えで条件をなくしたときだけ、時間では自動解除しないことを示す。
+    private static func noTimeLimitDetail(for event: BlockingEvent, text: (String) -> String) -> String? {
+        guard case .timeLimitReplaced = event else { return nil }
+        return text("hud.condition.noTimeLimit")
     }
 
     private static func rejectionKey(_ reason: StartRejection) -> String {

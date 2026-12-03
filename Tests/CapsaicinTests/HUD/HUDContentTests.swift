@@ -85,8 +85,8 @@ struct HUDContentTests {
         #expect(try replaced.announcement == "スリープ防止 オン、\(#require(replaced.detail))")
         status.session = BlockingSession(timeLimit: nil)
         let noTime = try content(.timeLimitReplaced(.menu), status: status)
-        #expect(noTime.detail == nil)
-        #expect(noTime.announcement == "スリープ防止 オン")
+        #expect(noTime.detail == "時間指定なし")
+        #expect(noTime.announcement == "スリープ防止 オン、時間指定なし")
     }
 
     @Test("SPEC-HUD-002 タイマーの解除理由は由来から決める")
@@ -121,7 +121,7 @@ struct HUDContentTests {
         let value = try content(.released(.batteryBelowThreshold), status: status)
         #expect(value.symbol == "custom.capsaicin.led")
         #expect(value.tone == .normal)
-        #expect(value.detail == "バッテリー20%")
+        #expect(value.detail == "バッテリー残量20%未満")
     }
 
     @Test("SPEC-HUD-001 SPEC-HUD-002 バックグラウンド項目をオフにした解除は、両言語で理由を表示する",

@@ -35,6 +35,23 @@
         }
       }
     },
+    "hud.condition.noTimeLimit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Time Limit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間指定なし"
+          }
+        }
+      }
+    },
     "hud.condition.until" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -75,13 +92,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Battery at %d%%"
+            "value" : "Battery below %d%%"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "バッテリー%d%%"
+            "value" : "バッテリー残量%d%%未満"
           }
         }
       }
