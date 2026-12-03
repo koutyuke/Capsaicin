@@ -1,6 +1,7 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-xcode_base := "-project Capsaicin.xcodeproj -scheme Capsaicin -sdk macosx -destination 'platform=macOS,arch=arm64' -derivedDataPath .build/xcode -clonedSourcePackagesDirPath .build/spm"
+xcode_package_dir := "Capsaicin.xcodeproj/project.xcworkspace/xcshareddata/swiftpm"
+xcode_base := "-project Capsaicin.xcodeproj -scheme Capsaicin -sdk macosx -destination 'platform=macOS,arch=arm64' -derivedDataPath .build/xcode -clonedSourcePackagesDirPath .build/spm -onlyUsePackageVersionsFromResolvedFile"
 xcode_args := xcode_base + " -configuration Debug"
 version := `sed -n 's/^ *MARKETING_VERSION: "\(.*\)"$/\1/p' project.yml`
 debug_app := justfile_directory() / ".build/xcode/Build/Products/Debug/Capsaicin.app"
@@ -8,8 +9,13 @@ debug_app := justfile_directory() / ".build/xcode/Build/Products/Debug/Capsaicin
 default:
     @just --list
 
+# project.yml でパッケージの版を上げたら、just gen の後に次の2行で解決し直し、結果をルートの Package.resolved に戻してコミットする。
+# /usr/bin/xcodebuild -resolvePackageDependencies -project Capsaicin.xcodeproj -clonedSourcePackagesDirPath .build/spm
+# cp Capsaicin.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved Package.resolved
 gen:
     xcodegen generate --spec project.yml
+    mkdir -p {{ xcode_package_dir }}
+    cp Package.resolved {{ xcode_package_dir }}/Package.resolved
 
 build: gen
     /usr/bin/xcodebuild {{ xcode_args }} build
