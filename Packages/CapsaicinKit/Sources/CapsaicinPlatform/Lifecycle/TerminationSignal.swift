@@ -1,5 +1,6 @@
 import Darwin
 import Dispatch
+import Foundation
 
 @MainActor
 public enum TerminationSignal {
@@ -10,7 +11,11 @@ public enum TerminationSignal {
         source.setEventHandler { [weak source] in
             // 後片付け中の SIGTERM は、監視を止めてもそのまま無視する。
             source?.cancel()
-            MainActor.assumeIsolated { onTermination() }
+            // メインキューを空け、終了処理がメインアクターの Task を待てるようにする。
+            // モーダルを閉じてから終了できるよう、通常のランループで呼ぶ。
+            RunLoop.main.perform(inModes: [.default]) {
+                MainActor.assumeIsolated { onTermination() }
+            }
         }
         return source
     }
