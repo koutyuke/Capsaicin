@@ -2,9 +2,9 @@
 schema: hypothesis
 id: HYP-LED-011
 title: ファストユーザスイッチで表に戻ったときに書いた LED は点いたままになり、裏のセッションのアプリは LED を書かずに済む
-status: open
+status: supported
 affects: ["REQ-LED-001"]
-evidence: []
+evidence: ["EVID-LED-016"]
 ---
 
 # HYP-LED-011 ファストユーザスイッチで表に戻ったときに書いた LED は点いたままになり、裏のセッションのアプリは LED を書かずに済む
@@ -15,7 +15,7 @@ evidence: []
 - 元のアカウントに戻ったときに `NSWorkspace.sessionDidBecomeActiveNotification` が届き、そこで書いた LED は、後から OS に消されない。
 - 裏に回っている間、そのアカウントの Capsaicin が LED を書かなければ、表のアカウントの Caps Lock の LED は Caps Lock に連動したままである。
 
-どれも推測で、まだ確かめていない。
+ログインウインドウへの切り替えで確かめた（`EVID-LED-016`）。2つ目のアカウントへの切り替えは確かめていない。
 
 ## 外れたときに起きること
 
