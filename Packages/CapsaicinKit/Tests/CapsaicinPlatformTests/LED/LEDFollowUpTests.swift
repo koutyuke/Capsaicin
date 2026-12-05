@@ -26,6 +26,35 @@ struct LEDFollowUpTests {
         #expect(fake.enumerations == 7)
     }
 
+    @Test("SPEC-LED-002 裏のセッションでは点灯を見送り、表に戻ると再適用し、解除時は Auto に戻す")
+    func fastUserSwitching() throws {
+        let fake = LEDTestFixture()
+        fake.devices = [.init(name: "internal")]
+        let controller = fake.makeController()
+        try controller.setLit(true)
+        fake.changes[0]()
+        let tick = try #require(fake.ticks.first)
+
+        controller.isSessionActive = false
+        let attempts = fake.creations
+        tick()
+        fake.changes[0]()
+        try controller.reapply()
+        try controller.setLit(true)
+        #expect(fake.creations == attempts)
+
+        fake.devices.append(.init(name: "external"))
+        controller.isSessionActive = true
+        try controller.reapply()
+        #expect(fake.writes.map(\.device) == ["internal", "internal", "internal", "external"])
+
+        controller.isSessionActive = false
+        try controller.setLit(false)
+        controller.isSessionActive = true
+        try controller.reapply()
+        #expect(fake.writes.map(\.mode) == ["On", "On", "On", "On", "Auto", "Auto"])
+    }
+
     @Test("SPEC-LED-002 途中の接続・切断通知で5秒を数え直し、追いかけを重複させない")
     func notificationRestartsFollowUp() throws {
         let fake = LEDTestFixture()
