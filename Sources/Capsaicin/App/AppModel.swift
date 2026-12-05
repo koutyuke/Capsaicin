@@ -89,10 +89,9 @@ final class AppModel {
         refresh()
     }
 
-    func prepareHelperRemoval() -> Bool {
-        let result = controller.prepareHelperRemoval()
+    func prepareHelperRemoval() {
+        controller.prepareHelperRemoval()
         refresh()
-        return result
     }
 
     func helperRemovalSucceeded() {
@@ -119,8 +118,8 @@ final class AppModel {
             } else {
                 reconcile()
             }
-        case let .failure(_, _, needsReadback):
-            if operation == .remove, needsReadback {
+        case .failure:
+            if operation == .remove {
                 helperRemovalFailed()
             }
         case .cancelled: break

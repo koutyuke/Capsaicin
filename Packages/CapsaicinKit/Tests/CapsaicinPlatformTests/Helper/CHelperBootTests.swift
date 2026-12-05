@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 struct CHelperBootTests {
-    @Test("SPEC-HLP-003 本番の後片付けは初回に記録だけ行い、別の起動と読めない記録で off を行う")
+    @Test("SPEC-HLP-003 起動の記録で後片付けを判断し、同じ起動の所有を引き継ぐ")
     func bootCleanup() throws {
         let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -30,13 +30,14 @@ struct CHelperBootTests {
         let undefined = Set(symbols.output.split(whereSeparator: \.isWhitespace).map(String.init))
         try #require(undefined.isSubset(of: [
             "___error", "___snprintf_chk", "___stack_chk_fail", "___stack_chk_guard", "_arc4random", "_close",
-            "_fake_fstat", "_fake_off", "_fake_open", "_fake_sysctlbyname", "_fsync", "_memset", "_mkdirat",
-            "_openat", "_read", "_renameat", "_strcmp", "_strlen", "_unlinkat", "_uuid_parse", "_write",
+            "_fake_fstat", "_fake_off", "_fake_open", "_fake_sysctlbyname", "_fsync", "_memcmp", "_memcpy", "_memset",
+            "_mkdirat",
+            "_openat", "_read", "_renameat", "_strlen", "_unlinkat", "_uuid_parse", "_write",
         ]), "\(undefined)")
         try #require(undefined.contains("_fake_off") && undefined.contains("_fake_open"))
         let link = try CHelperContractTests.run(
             "/usr/bin/xcrun",
-            flags + [object.path, harness.path, "-o", fixture.path],
+            flags + [object.path, harness.path, "-I", source.deletingLastPathComponent().path, "-o", fixture.path],
         )
         try #require(link.status == 0, "\(link.output)")
         let result = try CHelperContractTests.run(fixture.path, [state.path])
@@ -44,7 +45,9 @@ struct CHelperBootTests {
     }
 
     private static let harness = #"""
+    #include "boot.h"
     #include <assert.h>
+    #include <errno.h>
     #include <fcntl.h>
     #include <stdbool.h>
     #include <stdio.h>
@@ -52,7 +55,8 @@ struct CHelperBootTests {
     #include <sys/stat.h>
     #include <unistd.h>
 
-    int cleanup_boot(void);
+    static struct helper_boot state = {.directory = -1};
+    static bool owned;
     static const char *parent;
     static const char *boot = "00000000-0000-0000-0000-000000000001";
     static int off_calls;
@@ -82,9 +86,15 @@ struct CHelperBootTests {
         return off_success;
     }
 
-    static void record_is(const char *expected) {
+    static int start(void) {
+        if (state.directory >= 0)
+            close(state.directory);
+        return cleanup_boot(&state, &owned);
+    }
+
+    static void record_is(const char *record, const char *expected) {
         char path[4096];
-        snprintf(path, sizeof(path), "%s/test.helper/boot-session-uuid", parent);
+        snprintf(path, sizeof(path), "%s/test.helper/%s", parent, record);
         int fd = open(path, O_RDONLY | O_NOFOLLOW);
         assert(fd >= 0);
         struct stat info;
@@ -98,38 +108,53 @@ struct CHelperBootTests {
     int main(int argc, char *argv[]) {
         assert(argc == 2);
         parent = argv[1];
-        assert(cleanup_boot() == 0 && off_calls == 0);
-        record_is(boot);
-        assert(cleanup_boot() == 0 && off_calls == 0);
+        assert(start() == 0 && off_calls == 0 && !owned);
+        record_is("boot-session-uuid", boot);
+        assert(helper_store_ownership(&state, true));
+        record_is("sleep-disabled-owner", boot);
+        assert(start() == 0 && off_calls == 0 && owned);
+        assert(helper_store_ownership(&state, false));
+        assert(start() == 0 && off_calls == 0 && !owned);
+        assert(helper_store_ownership(&state, true));
         const char *old = boot;
         boot = "00000000-0000-0000-0000-000000000002";
         off_success = false;
-        assert(cleanup_boot() == -1 && off_calls == 1);
-        record_is(old);
+        assert(start() == -1 && off_calls == 1);
+        record_is("boot-session-uuid", old);
+        record_is("sleep-disabled-owner", old);
         off_success = true;
-        assert(cleanup_boot() == 0 && off_calls == 2);
-        record_is(boot);
-        assert(cleanup_boot() == 0 && off_calls == 2);
+        assert(start() == 0 && off_calls == 2 && !owned);
+        record_is("boot-session-uuid", boot);
+        assert(faccessat(state.directory, "sleep-disabled-owner", F_OK, 0) == -1 && errno == ENOENT);
+        assert(start() == 0 && off_calls == 2);
         root_owner = false;
-        assert(cleanup_boot() == -1 && off_calls == 2);
+        assert(start() == -1 && off_calls == 2);
         root_owner = true;
         char path[4096];
         snprintf(path, sizeof(path), "%s/test.helper/boot-session-uuid", parent);
         assert(chmod(path, 0666) == 0);
-        assert(cleanup_boot() == 0 && off_calls == 3);
-        record_is(boot);
+        assert(start() == 0 && off_calls == 3);
+        record_is("boot-session-uuid", boot);
         int file = open(path, O_WRONLY | O_TRUNC);
         assert(file >= 0 && write(file, "invalid", 7) == 7);
         close(file);
-        assert(cleanup_boot() == 0 && off_calls == 4);
-        record_is(boot);
+        assert(start() == 0 && off_calls == 4);
+        record_is("boot-session-uuid", boot);
         assert(unlink(path) == 0);
         assert(symlink("/untrusted", path) == 0);
-        assert(cleanup_boot() == 0 && off_calls == 5);
-        record_is(boot);
+        assert(start() == 0 && off_calls == 5);
+        record_is("boot-session-uuid", boot);
         assert(chmod(parent, 0777) == 0);
-        assert(cleanup_boot() == -1 && off_calls == 5);
+        assert(start() == -1 && off_calls == 5);
         assert(chmod(parent, 0700) == 0);
+        assert(start() == 0 && !owned);
+        assert(helper_store_ownership(&state, true));
+        assert(fchmodat(state.directory, "sleep-disabled-owner", 0666, 0) == 0);
+        assert(start() == 0 && off_calls == 5 && !owned);
+        assert(symlinkat("/untrusted", state.directory, "sleep-disabled-owner") == 0);
+        assert(start() == 0 && off_calls == 5 && !owned);
+        assert(faccessat(state.directory, "sleep-disabled-owner", F_OK, AT_SYMLINK_NOFOLLOW) == -1 && errno == ENOENT);
+        close(state.directory);
         return 0;
     }
     """#

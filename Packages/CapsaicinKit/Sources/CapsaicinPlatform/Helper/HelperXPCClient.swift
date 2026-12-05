@@ -6,12 +6,12 @@ import Synchronization
 import XPC
 
 enum HelperXPCError: Error, Equatable {
-    case connectionFailed, requestFailed, invalidReply, timedOut
+    case connectionFailed, connectionInterrupted, requestFailed, invalidReply, timedOut
     case identityRequirement(Int32)
 }
 
 protocol HelperXPCConnecting {
-    func send(_ command: String, reply: @escaping @Sendable (Result<Void, HelperXPCError>) -> Void)
+    func send(_ request: xpc_object_t, reply: @escaping @Sendable (xpc_object_t) -> Void)
     func cancel()
 }
 
@@ -19,6 +19,8 @@ protocol HelperXPCConnecting {
 final class HelperXPCClient {
     typealias LossHandler = @Sendable (HelperConnectionLoss) -> Void
     typealias Connect = (@escaping LossHandler) throws -> any HelperXPCConnecting
+
+    nonisolated static let minimumRevision: Int64 = 2
 
     private let connect: Connect
     private var retained: (id: UUID, connection: any HelperXPCConnecting)?
@@ -38,7 +40,35 @@ final class HelperXPCClient {
         connection?.cancel()
     }
 
-    func request(_ command: String, timeout: TimeInterval = 5) throws {
+    func request(_ command: String, timeout: TimeInterval = 5, retryOnInterruption: () -> Bool = { false }) throws {
+        // off は on が通った接続に送る。接続を失った要求はデーモンが片付ける。
+        guard command != "off" || retained != nil else { return }
+        let deadline = DispatchTime.now() + timeout
+        do {
+            try request(command, before: deadline)
+        } catch HelperXPCError.connectionInterrupted where command == "on" && retryOnInterruption() {
+            try request(command, before: deadline)
+        }
+    }
+
+    func probeRevision(timeout: TimeInterval = 5) throws -> Int64? {
+        let deadline = DispatchTime.now() + timeout
+        let connection = try connect { _ in }
+        defer { connection.cancel() }
+        // v0.2.0 の off は Mac 全体の禁止を解除する。空の辞書なら要求として処理されない。
+        return try send(xpc_dictionary_create_empty(), over: connection, before: deadline) { response in
+            if xpc_get_type(response) == XPC_TYPE_ERROR {
+                return .failure(helperConnectionError(response))
+            }
+            guard xpc_get_type(response) == XPC_TYPE_DICTIONARY else { return .failure(.invalidReply) }
+            guard let revision = xpc_dictionary_get_value(response, "revision") else { return .success(nil) }
+            guard xpc_get_type(revision) == XPC_TYPE_INT64 else { return .failure(.invalidReply) }
+            return .success(xpc_int64_get_value(revision))
+        }
+    }
+
+    private func request(_ command: String, before deadline: DispatchTime) throws {
+        guard DispatchTime.now() < deadline else { throw HelperXPCError.timedOut }
         let link = try retained ?? makeConnection()
         var keep = false
         defer {
@@ -47,7 +77,9 @@ final class HelperXPCClient {
                 link.connection.cancel()
             }
         }
-        try send(command, over: link.connection, timeout: timeout)
+        let request = xpc_dictionary_create_empty()
+        xpc_dictionary_set_string(request, "command", command)
+        try send(request, over: link.connection, before: deadline, decode: decodeHelperReply)
         if command == "on" {
             keep = true
             retained = link
@@ -66,23 +98,29 @@ final class HelperXPCClient {
         })
     }
 
-    private func send(_ command: String, over connection: any HelperXPCConnecting, timeout: TimeInterval) throws {
+    private func send<Value: Sendable>(
+        _ request: xpc_object_t,
+        over connection: any HelperXPCConnecting,
+        before deadline: DispatchTime,
+        decode: @escaping @Sendable (xpc_object_t) -> Result<Value, HelperXPCError>,
+    ) throws -> Value {
+        guard DispatchTime.now() < deadline else { throw HelperXPCError.timedOut }
         let completed = DispatchSemaphore(value: 0)
-        let result = Mutex<Result<Void, HelperXPCError>?>(nil)
+        let result = Mutex<Result<Value, HelperXPCError>?>(nil)
         // コアの同期ポートを保つため、応答はメインキューとは別のキューで受ける。
-        connection.send(command) { reply in
+        connection.send(request) { reply in
             result.withLock { value in
                 guard value == nil else { return }
-                value = reply
+                value = decode(reply)
                 completed.signal()
             }
         }
-        let wait = completed.wait(timeout: .now() + timeout)
-        try result.withLock { value in
+        let wait = completed.wait(timeout: deadline)
+        return try result.withLock { value in
             if wait == .timedOut {
                 value = .failure(.timedOut)
             }
-            try value?.get()
+            return try (value ?? .failure(.timedOut)).get()
         }
     }
 }
@@ -112,30 +150,40 @@ private struct HelperXPCConnection: HelperXPCConnecting {
         xpc_connection_activate(connection)
     }
 
-    func send(_ command: String, reply: @escaping @Sendable (Result<Void, HelperXPCError>) -> Void) {
-        let request = xpc_dictionary_create_empty()
-        xpc_dictionary_set_string(request, "command", command)
+    func send(_ request: xpc_object_t, reply: @escaping @Sendable (xpc_object_t) -> Void) {
         xpc_connection_send_message_with_reply(connection, request, queue) { response in
-            guard xpc_get_type(response) == XPC_TYPE_DICTIONARY else {
+            if xpc_get_type(response) == XPC_TYPE_ERROR {
                 let description = xpc_copy_description(response)
                 defer { free(description) }
                 Logger(subsystem: HelperIdentity.appIdentifier, category: "Helper")
                     .error("Helper XPC failed: \(String(cString: description), privacy: .private)")
-                reply(.failure(.connectionFailed))
-                return
             }
-            guard xpc_dictionary_get_count(response) == 1,
-                  let success = xpc_dictionary_get_value(response, "success"),
-                  xpc_get_type(success) == XPC_TYPE_BOOL
-            else {
-                reply(.failure(.invalidReply))
-                return
-            }
-            reply(xpc_bool_get_value(success) ? .success(()) : .failure(.requestFailed))
+            reply(response)
         }
     }
 
     func cancel() {
         xpc_connection_cancel(connection)
     }
+}
+
+func decodeHelperReply(_ response: xpc_object_t) -> Result<Void, HelperXPCError> {
+    if xpc_get_type(response) == XPC_TYPE_ERROR {
+        return .failure(helperConnectionError(response))
+    }
+    guard xpc_get_type(response) == XPC_TYPE_DICTIONARY,
+          xpc_dictionary_get_count(response) == 2,
+          let success = xpc_dictionary_get_value(response, "success"),
+          xpc_get_type(success) == XPC_TYPE_BOOL,
+          let revision = xpc_dictionary_get_value(response, "revision"),
+          xpc_get_type(revision) == XPC_TYPE_INT64,
+          xpc_int64_get_value(revision) >= HelperXPCClient.minimumRevision
+    else {
+        return .failure(.invalidReply)
+    }
+    return xpc_bool_get_value(success) ? .success(()) : .failure(.requestFailed)
+}
+
+private func helperConnectionError(_ response: xpc_object_t) -> HelperXPCError {
+    response === XPC_ERROR_CONNECTION_INTERRUPTED ? .connectionInterrupted : .connectionFailed
 }

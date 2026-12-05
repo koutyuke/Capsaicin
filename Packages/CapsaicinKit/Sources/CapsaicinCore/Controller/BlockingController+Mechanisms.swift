@@ -27,10 +27,12 @@ extension BlockingController {
     private func align(_ mechanism: Mechanism, applied: Bool) -> Bool {
         switch mechanism {
         case .systemSleepDisabled:
-            if applied {
-                raiseSleepDisabled()
-            } else {
-                lowerSleepDisabled()
+            set(mechanism, applied) {
+                if applied {
+                    try ports.helper.turnOn()
+                } else {
+                    try ports.helper.turnOff()
+                }
             }
         case .idleSleepAssertion:
             set(mechanism, applied) { try setAssertion(.preventUserIdleSystemSleep, held: applied) }
@@ -60,65 +62,5 @@ extension BlockingController {
         } else {
             try ports.assertions.releaseAssertion(kind)
         }
-    }
-
-    private func raiseSleepDisabled() -> Bool {
-        let reading = try? ports.helper.readSleepDisabled()
-        observed[.systemSleepDisabled] = reading
-        switch SleepDisabledOwnership.raiseAction(sleepDisabled: reading, owned: ownsSleepDisabled) {
-        case .failUnreadable:
-            return false
-        case .leaveExternal:
-            return true
-        case .claimThenTurnOn:
-            ownsSleepDisabled = true
-            return sendSleepDisabledOn()
-        }
-    }
-
-    func sendSleepDisabledOn() -> Bool {
-        do {
-            try ports.helper.turnOn()
-        } catch {
-            helperCleanupLost = true
-            return false
-        }
-        helperCleanupLost = false
-        observed[.systemSleepDisabled] = true
-        return true
-    }
-
-    func lowerSleepDisabled() -> Bool {
-        guard ownsSleepDisabled else { return true }
-        let reading = try? ports.helper.readSleepDisabled()
-        observed[.systemSleepDisabled] = reading
-        switch SleepDisabledOwnership.lowerAction(sleepDisabled: reading) {
-        case .failUnreadable:
-            return false
-        case .releaseOwnership:
-            releaseSleepDisabledOwnership()
-            return true
-        case .turnOff:
-            // 承認が戻るまでデーモンは起動できない。値が残っていれば合わせ直しに残す。
-            guard !ports.helper.isHelperAwaitingApproval else { return false }
-            do {
-                try ports.helper.turnOff()
-            } catch {
-                // 設定変更や削除が失敗して抑止を続けるなら、閉じた接続の役目も戻す。
-                if isBlocking {
-                    helperCleanupLost = true
-                }
-                return false
-            }
-            releaseSleepDisabledOwnership()
-            observed[.systemSleepDisabled] = false
-            return true
-        }
-    }
-
-    func releaseSleepDisabledOwnership() {
-        ownsSleepDisabled = false
-        helperCleanupLost = false
-        ports.helper.closeConnection()
     }
 }

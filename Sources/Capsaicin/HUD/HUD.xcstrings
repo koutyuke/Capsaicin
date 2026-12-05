@@ -137,7 +137,7 @@
         }
       }
     },
-    "hud.reason.helperUnavailableAtStart" : {
+    "hud.reason.helperUnavailable" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {

@@ -91,9 +91,8 @@ struct SettingsSleepRow: Identifiable {
         return definitions.map { row in
             var row = row
             var warnings: [String] = []
-            // 直し方は「ヘルパー」のページで示すので、ここではヘルパーの状態を区別しない。
             if row.state == .onWithoutHelper {
-                warnings.append("helperInactive")
+                warnings.append(helper == .administratorsOnly ? "helperAdministratorsOnly" : "helperInactive")
             }
             if row.key == "lidClose", SettingsLidCloseChoice(settings: settings) == .zeroBrightness,
                brightnessUnavailable
@@ -106,7 +105,8 @@ struct SettingsSleepRow: Identifiable {
             var help = warningTexts
             // 選んでいる値のことと読まれないよう、ヘルパーが要る選択肢を名指しして、選べるようにする条件を書く。
             if row.needsHelperInstallation, !row.isOn {
-                help.append(SettingsSection.sleep.text(row.key + ".helperRequired"))
+                let condition = helper == .administratorsOnly ? ".administratorRequired" : ".helperRequired"
+                help.append(SettingsSection.sleep.text(row.key + condition))
             }
             // 「ディスプレイを閉じたとき」は、項目名と選択肢で足りるので固定の説明文は置かない。
             if row.key != "lidClose" {

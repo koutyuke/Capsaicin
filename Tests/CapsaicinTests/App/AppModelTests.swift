@@ -1,9 +1,10 @@
 import CapsaicinCore
 import CapsaicinCoreTesting
 import CapsaicinIPC
-import CapsaicinPlatform
+@testable import CapsaicinPlatform
 import Foundation
 import Testing
+import XPC
 
 @MainActor
 struct AppModelTests {
@@ -109,8 +110,9 @@ struct AppModelTests {
         #expect(!fixture.model.status.isBlocking)
     }
 
-    @Test("SPEC-HLP-004 ヘルパーの許可を外した解除は画面に通知し、設定を保存し直さない")
-    func helperApprovalRevocation() {
+    @Test("SPEC-HLP-004 ヘルパーの許可を外したか登録を外した解除は画面に通知し、設定を保存し直さない",
+          arguments: [true, false])
+    func helperUnavailable(requiresApproval: Bool) {
         let fixture = AppFixture()
         var settings = fixture.model.settings
         settings.blocksManualSleep = true
@@ -121,7 +123,7 @@ struct AppModelTests {
         fixture.model.onEvent = { event, _ in events.append(event) }
         fixture.model.onAlert = { alerts.append($0) }
         fixture.system.isHelperInstalled = false
-        fixture.system.isHelperAwaitingApproval = true
+        fixture.system.isHelperAwaitingApproval = requiresApproval
         fixture.system.closeConnection()
         fixture.system.sleepDisabled = false
 
@@ -130,7 +132,7 @@ struct AppModelTests {
         #expect(!fixture.model.status.isBlocking)
         #expect(fixture.model.settings == settings)
         #expect(fixture.savedSettings == [settings])
-        #expect(events == [.released(.helperApprovalRevoked)])
+        #expect(events == [.released(requiresApproval ? .helperApprovalRevoked : .helperUnregistered)])
         #expect(alerts.isEmpty)
     }
 
@@ -248,13 +250,63 @@ struct AppModelTests {
         fixture.model.onAlert = { alerts.append($0) }
         fixture.model.terminate(isUserQuit: isUserQuit)
         #expect(!fixture.model.status.isBlocking)
-        #expect(fixture.system.operations.prefix(4) == [
-            .setBrightness(0.5), .removeBrightnessRecord, .readSleepDisabled, .helperOff,
+        #expect(fixture.system.operations.prefix(3) == [
+            .setBrightness(0.5), .removeBrightnessRecord, .helperOff,
         ])
         #expect(fixture.system.heldAssertions.isEmpty && !fixture.system.isLEDLit)
         #expect(fixture.model.status.misalignments == (fails ? [.systemSleepDisabled: .leftApplied] : [:]))
         #expect(!events.contains(where: MenuHUDRouting.shouldPresent))
         #expect(alerts == (isUserQuit && fails ? [.terminationIncomplete] : []))
+    }
+}
+
+@MainActor
+struct AppHelperCompatibilityTests {
+    @Test("SPEC-BLK-010 世代のない応答と世代 1 の応答はヘルパーが必要な抑止の開始を拒否する",
+          arguments: [nil as Int64?, 1])
+    func oldHelperRejectsStart(revision: Int64?) {
+        let response = xpc_dictionary_create_empty()
+        xpc_dictionary_set_bool(response, "success", true)
+        if let revision {
+            xpc_dictionary_set_int64(response, "revision", revision)
+        }
+        let connection = OldHelperConnection(response: response)
+        let client = HelperXPCClient(connect: { _ in connection })
+        let system = FakeSystem()
+        var ports = system.ports
+        ports.helper = HelperSleepController(state: { .installed }, client: client)
+        var settings = Settings()
+        settings.blocksManualSleep = true
+        let controller = BlockingController(
+            settings: settings,
+            capabilities: MachineCapabilities(hasLid: true, hasInternalBattery: true),
+            ports: ports,
+        )
+        let model = AppModel(controller: controller, saveSettings: { _ in })
+
+        #expect(model.requestStart(from: .menu) == .rejected(.mechanismsFailed([.systemSleepDisabled])))
+        #expect(!model.status.isBlocking && model.status.misalignments.isEmpty)
+        #expect(system.heldAssertions.isEmpty && !system.isLEDLit)
+        #expect(connection.commands == ["on"] && connection.cancelled)
+    }
+}
+
+private final class OldHelperConnection: HelperXPCConnecting {
+    let response: xpc_object_t
+    private(set) var commands: [String?] = []
+    private(set) var cancelled = false
+
+    init(response: xpc_object_t) {
+        self.response = response
+    }
+
+    func send(_ request: xpc_object_t, reply: @escaping @Sendable (xpc_object_t) -> Void) {
+        commands.append(xpc_dictionary_get_string(request, "command").map { String(cString: $0) })
+        reply(response)
+    }
+
+    func cancel() {
+        cancelled = true
     }
 }
 

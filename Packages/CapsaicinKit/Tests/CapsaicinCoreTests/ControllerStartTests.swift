@@ -18,7 +18,6 @@ struct ControllerStartTests {
         #expect(system.heldAssertions == [.preventUserIdleSystemSleep])
         #expect(system.isLEDLit)
         #expect(controller.session == BlockingSession(timeLimit: nil))
-        #expect(controller.ownsSleepDisabled)
         #expect(controller.misalignments.isEmpty)
         #expect(system.redundantAssertionCalls == 0)
         #expect(events.stateEvents == [.started(.menu)])
@@ -34,9 +33,6 @@ struct ControllerStartTests {
         #expect(!controller.isBlocking)
         #expect(system.heldAssertions.isEmpty)
         #expect(!system.isLEDLit)
-        // on が失敗したので SleepDisabled は 0 のまま。下ろすときの規則で所有を外す。
-        #expect(!controller.ownsSleepDisabled)
-        #expect(!controller.ownsSleepDisabled)
         #expect(controller.misalignments.isEmpty)
         #expect(events.stateEvents == [.startRejected(.hotkey, .mechanismsFailed([.systemSleepDisabled]))])
     }
@@ -95,26 +91,17 @@ struct ControllerStartTests {
         #expect(controller.requestStart(from: .menu) == .started)
     }
 
-    @Test("SPEC-HLP-005 SleepDisabled が外部の 1 なら on を実行せずに開始し、解除でも下ろさない")
+    @Test("SPEC-HLP-005 外部の禁止があっても on と off を送り、外部の禁止は残す")
     func externalSleepDisabled() {
         let system = FakeSystem()
         system.sleepDisabled = true
         let controller = makeController(system, settings: manual)
         #expect(controller.requestStart(from: .menu) == .started)
         controller.requestStop(from: .menu)
-        #expect(!system.operations.contains(.helperOn))
-        #expect(!system.operations.contains(.helperOff))
+        #expect(system.operations.contains(.helperOn))
+        #expect(system.operations.contains(.helperOff))
         #expect(system.sleepDisabled)
         #expect(controller.misalignments.isEmpty)
-    }
-
-    @Test("SPEC-HLP-005 SleepDisabled を読めなければ、開始では on の失敗と同じに扱う")
-    func unreadableRejects() {
-        let system = FakeSystem()
-        system.failing = [.readSleepDisabled]
-        let controller = makeController(system, settings: manual)
-        #expect(controller.requestStart(from: .menu) == .rejected(.mechanismsFailed([.systemSleepDisabled])))
-        #expect(!system.operations.contains(.helperOn))
     }
 
     @Test("SPEC-BLK-011 抑止中の指定のない開始は何も変えず、解除の時刻もそのまま")

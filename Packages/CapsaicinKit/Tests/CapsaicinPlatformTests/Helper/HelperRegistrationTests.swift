@@ -6,102 +6,127 @@ import Testing
 
 @MainActor
 struct HelperRegistrationTests {
-    @Test("SPEC-HLP-004 SMAppService と Team ID から4状態を決める", arguments: [
+    @Test("SPEC-HLP-004 Team ID、管理者の所属、SMAppService の順に状態を決める", arguments: [
         SMAppService.Status.notRegistered, .notFound, .enabled, .requiresApproval,
     ], [false, true])
     func states(status: SMAppService.Status, signed: Bool) {
         let fixture = RegistrationFixture()
         fixture.status = status
         fixture.team = signed ? "TEAM" : nil
-        let expected: HelperInstallationState = !signed ? .unavailable :
-            status == .enabled ? .installed : status == .requiresApproval ? .requiresApproval : .notInstalled
-        #expect(fixture.registration().state == expected)
-        #expect(fixture.calls.isEmpty)
+        fixture.isAdministrator = false
+        let registration = fixture.registration()
+        #expect(registration.state == (signed ? .administratorsOnly : .unavailable))
+        #expect(fixture.statusReads == 0)
+        fixture.isAdministrator = true
+        let expected: HelperInstallationState = switch status {
+        case .enabled: .installed
+        case .requiresApproval: .requiresApproval
+        default: .notInstalled
+        }
+        #expect(registration.state == (signed ? expected : .unavailable))
+        #expect(fixture.statusReads == (signed ? 1 : 0))
     }
 
-    @Test("SPEC-HLP-001 ad-hoc と App Translocation からは登録しない", arguments: [false, true])
-    func registrationGuards(translocated: Bool) {
+    @Test("SPEC-HLP-001 SPEC-HLP-004 署名、管理者の所属、場所のいずれかを満たさない場合は登録も解除もしない",
+          arguments: [HelperRegistrationError.unsignedBuild, .administratorsOnly, .outsideApplications])
+    func managementGuards(error: HelperRegistrationError) async {
         let fixture = RegistrationFixture()
-        if translocated {
-            fixture.url = URL(filePath: "/private/var/AppTranslocation/token/d/Capsaicin.app")
-        } else {
-            fixture.team = nil
+        switch error {
+        case .unsignedBuild: fixture.team = nil
+        case .administratorsOnly: fixture.isAdministrator = false
+        case .outsideApplications: fixture.url = URL(filePath: "/Applications-Other/Capsaicin.app")
         }
         let registration = fixture.registration()
-        #expect(registration.isTranslocated == translocated)
-        #expect(throws: (any Error).self) { try registration.register() }
+        #expect(throws: error) { try registration.register() }
+        await #expect(throws: error) { try await registration.unregister() }
         #expect(fixture.calls.isEmpty)
-        #expect(fixture.savedVersion == nil)
     }
 
-    @Test("SPEC-HLP-007 承認待ちでも版を更新し、登録し直しでは設定を開かない")
-    func approvalUpdate() async {
+    @Test("SPEC-HLP-001 Release はリンクの解決先を使い、Debug は場所を問わない")
+    func resolvesBundleLocation() throws {
         let fixture = RegistrationFixture()
-        fixture.status = .requiresApproval
-        fixture.statusAfterRegister = .requiresApproval
-        #expect(await fixture.registration().reregisterIfNeeded() == .requiresApproval)
-        #expect(fixture.calls == ["unregister-start", "unregister-end", "register", "save:2"])
+        let folder = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let link = folder.appendingPathComponent("Capsaicin.app")
+        try FileManager.default.createSymbolicLink(
+            at: link,
+            withDestinationURL: URL(filePath: "/Applications/Utilities"),
+        )
+        fixture.url = link
+        #expect(fixture.registration().canManageFromBundleLocation)
+        fixture.url = folder.appendingPathComponent("Applications/Capsaicin.app")
+        #expect(!fixture.registration().canManageFromBundleLocation)
+        fixture.url = URL(filePath: "/private/var/AppTranslocation/token/d/Capsaicin.app")
+        #expect(!fixture.registration().canManageFromBundleLocation)
+        fixture.requiresApplicationsFolder = false
+        #expect(fixture.registration().canManageFromBundleLocation)
+    }
+
+    @Test("SPEC-HLP-007 世代がない場合と 2 より古い場合だけ登録し直す", arguments: [nil, Int64(1), 2, 3])
+    func revision(_ revision: Int64?) async {
+        let fixture = RegistrationFixture()
+        fixture.revision = .success(revision)
+        await fixture.registration().reregisterIfNeeded(isBlocking: { false })
+        let replaces = (revision ?? 0) < 2
+        #expect(fixture.calls == (replaces ? ["probe", "unregister-start", "unregister-end", "register"] : ["probe"]))
+    }
+
+    @Test("SPEC-HLP-007 承認待ち、未登録、署名なし、管理者以外、Release の対象外の場所では世代を確かめない",
+          arguments: [0, 1, 2, 3, 4])
+    func skipsProbe(reason: Int) async {
+        let fixture = RegistrationFixture()
+        switch reason {
+        case 0: fixture.status = .notRegistered
+        case 1: fixture.status = .requiresApproval
+        case 2: fixture.team = nil
+        case 3: fixture.isAdministrator = false
+        default: fixture.url = URL(filePath: "/private/var/AppTranslocation/token/d/Capsaicin.app")
+        }
+        await fixture.registration().reregisterIfNeeded(isBlocking: { false })
+        #expect(fixture.calls.isEmpty)
+    }
+
+    @Test("SPEC-HLP-007 世代不明か抑止中なら登録し直さない",
+          arguments: [nil, HelperXPCError.timedOut, .connectionFailed, .identityRequirement(1), .invalidReply])
+    func skipsReplacement(error: HelperXPCError?) async {
+        let fixture = RegistrationFixture()
+        if let error {
+            fixture.revision = .failure(error)
+        }
+        await fixture.registration().reregisterIfNeeded(isBlocking: { error == nil })
+        #expect(fixture.calls == ["probe"])
     }
 
     @Test("SPEC-HLP-007 再試行の待機が取り消されたら次の登録は行わない")
     func cancelledWait() async {
-        var calls: [String] = []
-        let registration = HelperRegistration(status: { .enabled }, register: {
-            calls.append("register")
-            throw NSError(domain: NSPOSIXErrorDomain, code: Int(EPERM))
-        }, unregister: { calls.append("unregister") }, teamIdentifier: { "TEAM" },
-        bundleURL: URL(filePath: "/Applications/Capsaicin.app"), version: "2",
-        registeredVersion: { "1" },
-        saveVersion: { _ in Issue.record("失敗した版を保存した") },
-        wait: { _ in throw CancellationError() })
-        #expect(await registration.reregisterIfNeeded() == .installed)
-        #expect(calls == ["unregister", "register"])
+        let fixture = RegistrationFixture()
+        fixture.errors = [NSError(domain: NSPOSIXErrorDomain, code: Int(EPERM))]
+        fixture.waitError = CancellationError()
+        await fixture.registration().reregisterIfNeeded(isBlocking: { false })
+        #expect(fixture.calls == ["probe", "unregister-start", "unregister-end", "register", "wait"])
     }
 
-    @Test("SPEC-HLP-001 SPEC-HLP-007 登録の成功時だけ版を保存し、使える場合も承認待ちの場合もシステム設定を開かない",
+    @Test("SPEC-HLP-001 登録時にシステム設定を開かず、承認待ちになった初回の EPERM を扱う",
           arguments: [SMAppService.Status.enabled, .requiresApproval])
     func registration(statusAfterRegister: SMAppService.Status) throws {
         let fixture = RegistrationFixture()
         fixture.status = .notRegistered
         fixture.statusAfterRegister = statusAfterRegister
+        if statusAfterRegister == .requiresApproval {
+            fixture.errorAfterRegistering = NSError(domain: SMAppServiceErrorDomain, code: Int(EPERM))
+        }
         let registration = fixture.registration()
         try registration.register()
-        #expect(fixture.calls == ["register", "save:2"])
-        #expect(fixture.savedVersion == "2")
-        fixture.calls = []
+        #expect(fixture.calls == ["register"])
+        #expect(registration.state == (statusAfterRegister == .enabled ? .installed : .requiresApproval))
         registration.openSystemSettings()
-        #expect(fixture.calls == ["settings"])
-        fixture.status = .notRegistered
-        fixture.errors = [NSError(domain: NSPOSIXErrorDomain, code: Int(EIO))]
-        fixture.savedVersion = "1"
-        #expect(throws: (any Error).self) { try registration.register() }
-        #expect(fixture.savedVersion == "1")
-    }
-
-    @Test("SPEC-HLP-001 初めての登録の EPERM は承認待ちとして扱い、システム設定を開かない")
-    func firstRegistrationRequiresApproval() throws {
-        let fixture = RegistrationFixture()
-        fixture.status = .notRegistered
-        fixture.statusAfterRegister = .requiresApproval
-        fixture.errorsAfterRegistering = [NSError(domain: SMAppServiceErrorDomain, code: Int(EPERM))]
-        try fixture.registration().register()
-        #expect(fixture.calls == ["register", "save:2"])
+        #expect(fixture.calls == ["register", "settings"])
         fixture.status = .notRegistered
         fixture.statusAfterRegister = .notRegistered
-        fixture.errorsAfterRegistering = [NSError(domain: SMAppServiceErrorDomain, code: Int(EPERM))]
-        fixture.savedVersion = "1"
-        #expect(throws: (any Error).self) { try fixture.registration().register() }
-        #expect(fixture.savedVersion == "1")
-    }
-
-    @Test("SPEC-HLP-007 承認待ちのまま EPERM なら試し直さずに版を更新する")
-    func approvalUpdateWithPermissionError() async {
-        let fixture = RegistrationFixture()
-        fixture.status = .requiresApproval
-        fixture.statusAfterRegister = .requiresApproval
-        fixture.errorsAfterRegistering = [NSError(domain: SMAppServiceErrorDomain, code: Int(EPERM))]
-        #expect(await fixture.registration().reregisterIfNeeded() == .requiresApproval)
-        #expect(fixture.calls == ["unregister-start", "unregister-end", "register", "save:2"])
+        fixture.errorAfterRegistering = NSError(domain: SMAppServiceErrorDomain, code: Int(EPERM))
+        #expect(throws: (any Error).self) { try registration.register() }
     }
 
     @Test("SPEC-HLP-007 unregister の完了後に登録し、EPERM だけ3秒待って試し直す", arguments: [0, 1, 2])
@@ -113,66 +138,31 @@ struct HelperRegistrationTests {
         case 1: NSError(domain: SMAppServiceErrorDomain, code: Int(EPERM))
         default: NSError(domain: "wrapper", code: 99, userInfo: [NSUnderlyingErrorKey: posix])
         }
-        fixture.savedVersion = "1"
         fixture.errors = [error, error, error]
-        #expect(await fixture.registration().reregisterIfNeeded() == .installed)
+        await fixture.registration().reregisterIfNeeded(isBlocking: { false })
         #expect(fixture.calls == [
-            "unregister-start", "unregister-end", "register", "wait", "register", "wait", "register", "wait",
-            "register", "save:2",
+            "probe", "unregister-start", "unregister-end", "register", "wait", "register", "wait", "register", "wait",
+            "register",
         ])
-        #expect(fixture.savedVersion == "2")
     }
 
-    @Test("SPEC-HLP-007 3回の再試行で止め、失敗した版を保存しない", arguments: [false, true])
+    @Test("SPEC-HLP-007 3回の再試行で止める", arguments: [false, true])
     func retryLimit(permissionError: Bool) async {
         let fixture = RegistrationFixture()
-        fixture.savedVersion = "1"
         fixture.errors = Array(repeating: NSError(domain: NSPOSIXErrorDomain,
                                                   code: Int(permissionError ? EPERM : EIO)), count: 4)
-        #expect(await fixture.registration().reregisterIfNeeded() == .notInstalled)
+        await fixture.registration().reregisterIfNeeded(isBlocking: { false })
+        #expect(fixture.status == .notRegistered)
         #expect(fixture.calls.filter { $0 == "register" }.count == (permissionError ? 4 : 1))
         #expect(fixture.calls.filter { $0 == "wait" }.count == (permissionError ? 3 : 0))
-        #expect(fixture.savedVersion == "1")
     }
 
-    @Test("SPEC-HLP-007 同じ版、未登録、ad-hoc では登録し直さない", arguments: [0, 1, 2])
-    func noUpdate(reason: Int) async {
-        let fixture = RegistrationFixture()
-        if reason == 0 {
-            fixture.savedVersion = "2"
-        }
-        if reason == 1 {
-            fixture.status = .notRegistered
-        }
-        if reason == 2 {
-            fixture.team = nil
-        }
-        let registration = fixture.registration()
-        #expect(await registration.reregisterIfNeeded() == registration.state)
-        #expect(fixture.calls.isEmpty)
-    }
-
-    @Test("SPEC-HLP-007 unregister の失敗後は register せず、状態を読み直す")
+    @Test("SPEC-HLP-007 unregister の失敗後は register しない")
     func unregisterFailure() async {
         let fixture = RegistrationFixture()
         fixture.unregisterError = NSError(domain: NSPOSIXErrorDomain, code: Int(EIO))
-        fixture.status = .requiresApproval
-        #expect(await fixture.registration().reregisterIfNeeded() == .requiresApproval)
-        #expect(fixture.calls == ["unregister-start"])
-        #expect(fixture.savedVersion == nil)
-    }
-
-    @Test("SPEC-HLP-004 登録を外した後にだけ版の記録も外す")
-    func removal() async throws {
-        let fixture = RegistrationFixture()
-        fixture.savedVersion = "2"
-        try await fixture.registration().unregister()
-        #expect(fixture.calls == ["unregister-start", "unregister-end", "save:nil"])
-        #expect(fixture.savedVersion == nil)
-        fixture.savedVersion = "2"
-        fixture.unregisterError = NSError(domain: NSPOSIXErrorDomain, code: Int(EIO))
-        await #expect(throws: (any Error).self) { try await fixture.registration().unregister() }
-        #expect(fixture.savedVersion == "2")
+        await fixture.registration().reregisterIfNeeded(isBlocking: { false })
+        #expect(fixture.calls == ["probe", "unregister-start"])
     }
 }
 
@@ -182,22 +172,26 @@ private final class RegistrationFixture {
     var statusAfterRegister = SMAppService.Status.enabled
     var team: String? = "TEAM"
     var url = URL(filePath: "/Applications/Capsaicin.app")
-    var savedVersion: String?
+    var isAdministrator = true
+    var requiresApplicationsFolder = true
+    var revision: Result<Int64?, HelperXPCError> = .success(nil)
+    var statusReads = 0
     var calls: [String] = []
     var errors: [NSError] = []
     /// 状態を statusAfterRegister に変えてから投げる。初めての登録の EPERM をまねる。
-    var errorsAfterRegistering: [NSError] = []
+    var errorAfterRegistering: NSError?
     var unregisterError: NSError?
+    var waitError: any Error?
 
     func registration() -> HelperRegistration {
-        HelperRegistration(status: { self.status }, register: {
+        HelperRegistration(status: { self.statusReads += 1; return self.status }, register: {
             self.calls.append("register")
             if !self.errors.isEmpty {
                 throw self.errors.removeFirst()
             }
             self.status = self.statusAfterRegister
-            if !self.errorsAfterRegistering.isEmpty {
-                throw self.errorsAfterRegistering.removeFirst()
+            if let error = self.errorAfterRegistering {
+                throw error
             }
         }, unregister: {
             self.calls.append("unregister-start")
@@ -208,12 +202,17 @@ private final class RegistrationFixture {
             self.status = .notRegistered
             self.calls.append("unregister-end")
         }, openSettings: { self.calls.append("settings") }, teamIdentifier: { self.team },
-        bundleURL: url, version: "2", registeredVersion: { self.savedVersion }, saveVersion: {
-            self.calls.append("save:" + ($0 ?? "nil"))
-            self.savedVersion = $0
+        isAdministrator: { self.isAdministrator }, bundleURL: url,
+        requiresApplicationsFolder: requiresApplicationsFolder,
+        probeRevision: {
+            self.calls.append("probe")
+            return try self.revision.get()
         }, wait: {
             #expect($0 == .seconds(3))
             self.calls.append("wait")
+            if let error = self.waitError {
+                throw error
+            }
         })
     }
 }

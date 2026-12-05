@@ -47,7 +47,6 @@ struct ControllerSettingsTests {
         #expect(controller.isBlocking)
         #expect(system.heldAssertions == [.preventUserIdleSystemSleep])
         #expect(controller.misalignments.isEmpty)
-        #expect(!controller.ownsSleepDisabled)
     }
 
     @Test("SPEC-BLK-009 巻き戻しでも合わせられなかった仕組みは、合わせられていない制御になり、次の合わせ直しで直る")
@@ -82,14 +81,13 @@ struct ControllerSettingsTests {
         #expect(controller.misalignments.isEmpty)
     }
 
-    @Test("SPEC-BLK-009 SPEC-HLP-005 抑止中に手動スリープをオフにしたら、自分が立てた disablesleep を下ろす")
+    @Test("SPEC-BLK-009 SPEC-HLP-005 抑止中に手動スリープをオフにしたら、off で要求を外す")
     func manualOffLowers() {
         let system = FakeSystem()
         let controller = makeController(system, settings: .premise { $0.blocksManualSleep = true })
         controller.requestStart(from: .menu)
         #expect(controller.changeSettings(.premise()) == .applied)
         #expect(!system.sleepDisabled)
-        #expect(!controller.ownsSleepDisabled)
     }
 
     @Test("SPEC-BLK-009 バッテリー残量の条件の変更はその場で効き、成り立てば解除する")

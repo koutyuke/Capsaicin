@@ -297,6 +297,8 @@ extension SettingsView {
                     Text(SettingsSection.helper.text("status.notInstalled")).foregroundStyle(.secondary)
                 case .unavailable:
                     Text(SettingsSection.helper.text("status.unavailable")).foregroundStyle(.secondary)
+                case .administratorsOnly:
+                    Text(SettingsSection.helper.text("status.administratorsOnly")).foregroundStyle(.secondary)
                 case .requiresApproval:
                     Label {
                         Text(SettingsSection.helper.text("status.requiresApproval"))
@@ -322,7 +324,7 @@ extension SettingsView {
                     }.buttonStyle(.bordered).disabled(model.isBusy)
                     helperButton(.remove)
                 case .installed: helperButton(.remove)
-                case .unavailable: EmptyView()
+                case .unavailable, .administratorsOnly: EmptyView()
                 }
             }
         }

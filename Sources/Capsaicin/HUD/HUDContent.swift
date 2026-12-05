@@ -28,7 +28,25 @@ struct HUDContent: Equatable {
         func text(_ key: String) -> String {
             bundle.localizedString(forKey: key, value: nil, table: "HUD")
         }
-        let off = Self(symbol: "custom.capsaicin.led", state: text("hud.state.off"), bundle: bundle)
+
+        func releaseDetail(_ reason: ReleaseReason) -> String? {
+            switch reason {
+            case .timeLimit(.timer): text("hud.reason.timer")
+            case .timeLimit(.specifiedTime):
+                previousSession?.timeLimit.map {
+                    String(format: text("hud.reason.time"),
+                           DisplayFormat.time($0.date, calendar: calendar, locale: locale))
+                } ?? text("hud.reason.timeReached")
+            case .batteryBelowThreshold:
+                status.batteryCondition.map {
+                    String(format: text("hud.reason.battery"), $0.threshold.percent)
+                } ?? text("hud.reason.batteryLowAtStart")
+            case .helperApprovalRevoked: text("hud.reason.helperApprovalRevoked")
+            case .helperUnregistered: text("hud.reason.helperUnavailable")
+            case .user: nil
+            }
+        }
+
         switch event {
         case .started, .timeLimitReplaced:
             let detail = status.session?.timeLimit.map {
@@ -44,27 +62,14 @@ struct HUDContent: Equatable {
             return Self(symbol: "xmark.octagon.fill", state: text("hud.state.notStarted"),
                         detail: text(rejectionKey(reason)), tone: .error, bundle: bundle)
         case let .released(reason):
-            var result = off
-            switch reason {
-            case .timeLimit(.timer): result.detail = text("hud.reason.timer")
-            case .timeLimit(.specifiedTime):
-                result.detail = previousSession?.timeLimit.map {
-                    String(format: text("hud.reason.time"),
-                           DisplayFormat.time($0.date, calendar: calendar, locale: locale))
-                } ?? text("hud.reason.timeReached")
-            case .batteryBelowThreshold:
-                result.detail = status.batteryCondition.map {
-                    String(format: text("hud.reason.battery"), $0.threshold.percent)
-                } ?? text("hud.reason.batteryLowAtStart")
-            case .helperApprovalRevoked: result.detail = text("hud.reason.helperApprovalRevoked")
-            case .user: break
-            }
+            let state = text("hud.state.off")
             if !status.misalignments.isEmpty {
-                result.symbol = "exclamationmark.triangle.fill"
-                result.tone = .warning
-                result.detail = text("hud.reason.unalignedRemaining")
+                return Self(
+                    symbol: "exclamationmark.triangle.fill", state: state,
+                    detail: text("hud.reason.unalignedRemaining"), tone: .warning, bundle: bundle,
+                )
             }
-            return result
+            return Self(symbol: "custom.capsaicin.led", state: state, detail: releaseDetail(reason), bundle: bundle)
         case .warningsChanged: return nil
         }
     }
@@ -91,7 +96,7 @@ struct HUDContent: Equatable {
     private static func rejectionKey(_ reason: StartRejection) -> String {
         switch reason {
         case .batteryBelowThreshold: "hud.reason.batteryLowAtStart"
-        case .helperNotInstalled: "hud.reason.helperUnavailableAtStart"
+        case .helperNotInstalled: "hud.reason.helperUnavailable"
         case .mechanismsFailed: "hud.reason.applyFailedAtStart"
         }
     }
