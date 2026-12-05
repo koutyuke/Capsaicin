@@ -80,12 +80,18 @@ struct UserDefaultsSettingsStoreTests {
     }
 
     private func withDefaults(_ body: (UserDefaults, String) throws -> Void) throws {
-        let suite = "io.github.capsaicin.storage-tests." + UUID().uuidString
+        let directory = FileManager.default.temporaryDirectory
+            .appending(path: "capsaicin-storage-tests-\(UUID().uuidString)", directoryHint: .isDirectory)
+        let suite = directory.appending(path: "defaults").path
         let defaults = try #require(UserDefaults(suiteName: suite))
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
         defer {
             defaults.removePersistentDomain(forName: suite)
             let remaining = defaults.persistentDomain(forName: suite) ?? [:]
             #expect(remaining.isEmpty)
+            // ドメインを空にした書き込みの完了を待ってから一時フォルダーを削除する。
+            #expect(defaults.synchronize())
+            #expect(throws: Never.self) { try FileManager.default.removeItem(at: directory) }
         }
         try body(defaults, suite)
     }
