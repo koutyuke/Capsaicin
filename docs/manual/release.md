@@ -5,18 +5,29 @@
 ## 前提
 
 - リリースの流れを試すときは、試運転用の分岐を足さず、`0.0.x` のバージョンで本番と同じ流れを通す。
-- Sparkle 対応版を初めて公開する前に、オーナーが次の署名鍵を用意する。更新の配信の仕組みは `DEC-SYS-019` を参照する。
-- Developer ID で署名した版を初めて公開する前に、オーナーが「Developer ID の証明書と公証用のキーを登録する」の secret を登録する。署名と公証の方針は `DEC-SYS-021` を参照する。
+- リリースの確認用ビルドと公開には、GitHub の Environment `release` に署名用の6つの secret が必要である。更新の配信の仕組みは `DEC-SYS-019`、署名と公証の方針は `DEC-SYS-021` を参照する。
 
-## 更新の署名鍵を用意する（初回だけ）
+## 署名用の Environment を用意する（初回だけ）
 
-オーナーが Mac のターミナルで行う。Xcode の Swift と、このリポジトリの Actions secret を登録できる GitHub CLI の認証が必要である。ログインキーチェーンを使う Sparkle の `generate_keys` は実行しない。秘密鍵を画面やログに出さないよう、シェルのトレース（`set -x`）を無効にしておく。
+1. オーナーが GitHub のリポジトリで「Settings」→「Environments」→「New environment」を開く。名前に `release` を入力し、「Configure environment」を押す。
+2. 「Required reviewers」にオーナーを登録する。オーナーが自分で起動した実行も承認できるよう、「Prevent self-review」はオフにする。「Allow administrators to bypass configured protection rules」をオフにし、「Save protection rules」で保存する。
+3. 続く手順で、Sparkle の秘密鍵、Developer ID の証明書とパスワード、公証用のキーと2つの ID を登録する。
+4. リポジトリの secret から移行するときは、Environment を使うワークフローが `develop` に入った後、`S-Preview` を付けた PR の確認用ビルドで、承認後に署名が通ることを確かめる。その直後に「Settings」→「Secrets and variables」→「Actions」でリポジトリ側の同名の6つを削除し、同じ確認用ビルドを再実行して、Environment の値だけで署名が通ることを確かめる。その変更が `main` に入るまでに `main` から `hotfix/*` を切るときは、その変更を含める。
 
-1. 所有者だけが読める一時フォルダーに、32 バイトの seed を base64 で保存する。
+## 更新の署名鍵を登録する（初回と、Environment へ移すとき）
+
+オーナーが Mac のターミナルで行う。Xcode の Swift と、このリポジトリの Environment `release` に secret を登録できる GitHub CLI の認証が必要である。ログインキーチェーンを使う Sparkle の `generate_keys` は実行しない。秘密鍵を画面やログに出さないよう、シェルのトレース（`set -x`）を無効にしておく。
+
+1. 所有者だけが読める一時フォルダーを作る。
 
    ```sh
    umask 077
    key_dir="$(mktemp -d "${TMPDIR:-/tmp}/capsaicin-sparkle.XXXXXX")"
+   ```
+
+   移行時は、控えにある既存の seed を `$key_dir/sparkle-ed-key.txt` に書き出し、手順3へ進む。初回は、32 バイトの seed を作り、base64 で保存する。
+
+   ```sh
    head -c 32 /dev/urandom | base64 > "$key_dir/sparkle-ed-key.txt"
    ```
 
@@ -41,10 +52,10 @@
 
    表示された公開鍵を `project.yml` の `SPARKLE_PUBLIC_ED_KEY` に設定する。Release の `Info.plist` の `SUPublicEDKey` に入る値である。秘密鍵はリポジトリに入れない。
 
-3. 同じ seed を Actions secret に登録する。
+3. 同じ seed を Environment `release` の secret に登録する。
 
    ```sh
-   gh secret set SPARKLE_ED_PRIVATE_KEY --repo koutyuke/Capsaicin < "$key_dir/sparkle-ed-key.txt"
+   gh secret set SPARKLE_ED_PRIVATE_KEY --env release --repo koutyuke/Capsaicin < "$key_dir/sparkle-ed-key.txt"
    ```
 
 4. `sparkle-ed-key.txt` の内容を、パスワードマネージャーと、暗号化したオフラインの外部メディアの2か所に控える。それぞれから取り出せることを確かめてから、一時フォルダーを片付ける。
@@ -75,20 +86,20 @@
    chmod 600 "$key_dir/developer-id.p12" "$key_dir/AuthKey.p8"
    ```
 
-2. ファイルの内容を標準入力から Actions secret に登録する。base64 の内容や Team Key を画面へ表示したり、別の平文ファイルへ保存したりしない。
+2. ファイルの内容を標準入力から Environment `release` の secret に登録する。base64 の内容や Team Key を画面へ表示したり、別の平文ファイルへ保存したりしない。
 
    ```sh
    base64 -i "$key_dir/developer-id.p12" |
-     gh secret set DEVELOPER_ID_P12_BASE64 --repo koutyuke/Capsaicin
-   gh secret set NOTARY_API_KEY --repo koutyuke/Capsaicin < "$key_dir/AuthKey.p8"
+     gh secret set DEVELOPER_ID_P12_BASE64 --env release --repo koutyuke/Capsaicin
+   gh secret set NOTARY_API_KEY --env release --repo koutyuke/Capsaicin < "$key_dir/AuthKey.p8"
    ```
 
 3. 次の3つは、各コマンドの対話入力へ 1Password から値を貼り付ける。値をコマンドの引数に書かない。
 
    ```sh
-   gh secret set DEVELOPER_ID_P12_PASSWORD --repo koutyuke/Capsaicin
-   gh secret set NOTARY_API_KEY_ID --repo koutyuke/Capsaicin
-   gh secret set NOTARY_API_ISSUER_ID --repo koutyuke/Capsaicin
+   gh secret set DEVELOPER_ID_P12_PASSWORD --env release --repo koutyuke/Capsaicin
+   gh secret set NOTARY_API_KEY_ID --env release --repo koutyuke/Capsaicin
+   gh secret set NOTARY_API_ISSUER_ID --env release --repo koutyuke/Capsaicin
    ```
 
 4. 一時フォルダーを片付ける。
@@ -102,11 +113,19 @@
 
 Developer ID Application 証明書の有効期限は 2027年12月17日である。期限の前に証明書を作り直し、`.p12` と `DEVELOPER_ID_P12_BASE64`、`DEVELOPER_ID_P12_PASSWORD` を差し替える。
 
+## 署名のジョブを承認する
+
+1. オーナーが GitHub の「Actions」で対象の実行を開く。実行の対象コミットと、そこで使うワークフローの変更を確認する。
+2. 署名と公証のジョブが承認待ちになったら「Review deployments」を開き、`release` を選んで「Approve and deploy」を押す。
+3. Release preview と Release では、署名と公証が成功すると Sign release appcast が承認待ちになる。同じ操作で承認する。
+
+[GitHub Docs の承認手順](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/review-deployments)を参照する。
+
 ## 通常のリリース
 
 1. `develop` で、エージェントにスキル `capsaicin-release` を使ってリリースの準備を進めるよう依頼する。
 2. エージェントが示したバージョン、プレリリースにするか、PR の本文を確かめる。問題がなければ、ブランチの push と PR の作成を承認する。プレリリースにするかは、マージの前なら PR の `S-Prerelease` を付け外しして変えられる。
-3. PR を開くと、Release preview ワークフローが確認用のビルドを作る。公開と同じ定義で appcast も作って検査するが、公開はしない。PR の `Release preview` コメントが `ready` になったら、「Download」から確認用の `Capsaicin-{バージョン}.dmg` をダウンロードする。コメントは種類ごとに1つで、ビルドの前に `building`、成功時に `ready`、失敗時に `failed` へ書き換わる。`ready` にはコミット、Release の版、署名と公証の状態、artifact の期限（7日間）、実行のログが表示される。
+3. PR を開くと、Release preview ワークフローが確認用のビルドを作る。「署名のジョブを承認する」の手順で承認する。公開と同じ定義で appcast も作って検査するが、公開はしない。PR の `Release preview` コメントが `ready` になったら、「Download」から確認用の `Capsaicin-{バージョン}.dmg` をダウンロードする。コメントは種類ごとに1つで、ビルドの前に `building`、成功時に `ready`、失敗時に `failed` へ書き換わる。`ready` にはコミット、Release の版、署名と公証の状態、artifact の期限（7日間）、実行のログが表示される。
 
    Release の確認用ビルドは、インストール済みの正式版を置き換える。DMG を開き、`Capsaicin.app` を `Applications` のリンクへドラッグして「アプリケーション」フォルダーにコピーする。DMG をダウンロードしたフォルダーで、ファイル名を実際のものに置き換えて次を実行する。`codesign` の出力に `Authority=Developer ID Application`、両方の `spctl` の出力に `source=Notarized Developer ID` が含まれることを確かめる。その後、「アプリケーション」フォルダーからアプリを開き、実機で既存の機能が動くことを確かめる。
 
@@ -116,7 +135,7 @@ Developer ID Application 証明書の有効期限は 2027年12月17日である�
    spctl --assess --type execute -vv /Applications/Capsaicin.app
    ```
 4. 必要な修正を PR の本文に反映し、PR をマージする。マージした時点の本文がリリースノートになる。
-5. マージすると、Release ワークフローが公開する。実行が成功と表示されても、ジョブが skipped なら公開されていない。実行のジョブの Package release、Sign and notarize、Sign release appcast、Publish がすべて成功したことと、GitHub Release が公開され、`Capsaicin-{バージョン}.dmg`、`SHA256SUMS.txt`、`appcast.xml` が添付されていることを確かめる。プレリリースにも `appcast.xml` は付くが、アプリに配信されるのは latest の安定版だけである。
+5. マージすると、Release ワークフローが公開する。「署名のジョブを承認する」の手順で承認する。実行が成功と表示されても、ジョブが skipped なら公開されていない。実行のジョブの Package release、Sign and notarize、Sign release appcast、Publish がすべて成功したことと、GitHub Release が公開され、`Capsaicin-{バージョン}.dmg`、`SHA256SUMS.txt`、`appcast.xml` が添付されていることを確かめる。プレリリースにも `appcast.xml` は付くが、アプリに配信されるのは latest の安定版だけである。
 6. DMG をダウンロードし、ファイル名を実際のものに置き換えて、このリポジトリのワークフローでビルドされたものかを確かめる。
 
    ```sh
@@ -129,12 +148,12 @@ v0.1.0 の利用者には、最初の Sparkle 対応版を手で入れ替えて�
 
 ## develop への PR の Debug 確認用ビルド
 
-オーナーが GitHub に `S-Preview` ラベルを作り、同じリポジトリのブランチから `develop` へ向けた PR に付ける（`DEC-SYS-023`）。署名と公証には、上記の Developer ID と公証用の5つの secret を使う。外部リポジトリからの PR では動かない。
+オーナーが GitHub に `S-Preview` ラベルを作り、同じリポジトリのブランチから `develop` へ向けた PR に付ける（`DEC-SYS-023`）。署名と公証には Environment `release` の5つの secret を使う。「署名のジョブを承認する」の手順で承認する。外部リポジトリからの PR では動かない。
 
 ```text
 S-Preview を付ける／ラベルがある PR を更新する
   → Debug preview: building
-  → ad-hoc ビルド → 別ジョブでアプリと DMG を署名・公証
+  → ad-hoc ビルド → オーナーの承認 → 別ジョブでアプリと DMG を署名・公証
   → Debug preview: ready または failed
 ```
 

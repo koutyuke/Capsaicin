@@ -103,8 +103,6 @@ struct CLIOutput {
                 "commands from the CLI are turned off in Capsaicin Settings",
                 color: stderrColor,
             )
-        case .unsupportedVersion:
-            output.standardError = diagnostic("error", version, color: stderrColor)
         }
         return output
     }

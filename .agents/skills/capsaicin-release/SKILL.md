@@ -89,13 +89,15 @@ nix develop --command just prepare-release patch
 
 ## 6. push と PR
 
-承認されたら、材料の `branch` にいることを確かめて `git push -u origin HEAD` を実行する。リリースノートを本文にし、末尾に材料の一覧を `<!--` と `-->` で囲んで添える。通常のリリースでは各 PR の番号、タイトル、ラベル、載せたかどうかと載せなかった理由を記す。緊急の修正では各コミットの SHA と件名を記す。
+承認されたら、材料の `branch` にいることを確かめて `git push -u origin HEAD` を実行する。PR の本文はリリースノートだけにする。本文はそのまま GitHub のリリースと Sparkle の更新の画面に載り、Sparkle は HTML コメントを隠さないので、本文に内部向けのメモを書かない。
 
 本文をファイルに保存し、次の条件で `gh pr create --base main --head {branch} --title "Release v{版}" --body-file {本文のファイル}` を実行する。
 
 - 通常のリリース: `--label S-Release`
 - 緊急の修正: `--label S-Hotfix` と、オーナーに確かめた種類のラベル
 - プレリリースにする場合は、どちらも `--label S-Prerelease` を足す
+
+続けて、材料の一覧を `gh pr comment {PR の番号} --body-file {一覧のファイル}` で PR のコメントに書く。通常のリリースでは各 PR の番号、タイトル、ラベル、載せたかどうかと載せなかった理由を記す。緊急の修正では各コミットの SHA と件名を記す。
 
 作成した PR の URL をオーナーに伝える。
 

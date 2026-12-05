@@ -89,10 +89,9 @@ final class AppModel {
         refresh()
     }
 
-    func prepareHelperRemoval() -> Bool {
-        let result = controller.prepareHelperRemoval()
+    func prepareHelperRemoval() {
+        controller.prepareHelperRemoval()
         refresh()
-        return result
     }
 
     func helperRemovalSucceeded() {
@@ -119,8 +118,8 @@ final class AppModel {
             } else {
                 reconcile()
             }
-        case let .failure(_, _, needsReadback):
-            if operation == .remove, needsReadback {
+        case .failure:
+            if operation == .remove {
                 helperRemovalFailed()
             }
         case .cancelled: break
@@ -155,9 +154,6 @@ final class AppModel {
     }
 
     func handle(_ request: IPCRequest) -> IPCResponse {
-        guard request.version == IPCProtocol.version else {
-            return IPCResponse(outcome: .unsupportedVersion, status: status)
-        }
         guard settings.acceptsCLIRequests else {
             return IPCResponse(outcome: .cliRequestsDisabled, status: status)
         }

@@ -95,30 +95,30 @@ struct IPCTransportTests {
         await server.stop()
     }
 
-    @Test(
-        "SPEC-CLI-007 未対応バージョンと現行版の未知コマンドは handler を予約も実行もせず切断する",
-        arguments: [
-            #"{"version":77,"anything":true}"#,
-            "{\"version\":\(IPCProtocol.version),\"command\":{\"unknown\":{}}}",
-        ],
-    )
-    func unsupportedVersion(payload: String) async throws {
+    @Test("SPEC-CLI-007 版が違う要求にはアプリの版を返し、現行版の未知コマンドには応答しない",
+          arguments: [false, true])
+    func unsupportedVersion(requestVersionMatches: Bool) async throws {
         let fixture = try IPCTransportFixture()
         let spy = IPCHandlerSpy()
         let scheduler = IPCHandlerScheduleSpy()
         let server = IPCServer(
-            endpoint: fixture.endpoint, timing: IPCTiming(requestRead: 0.1),
+            endpoint: fixture.endpoint, timing: IPCTiming(),
             scheduleHandler: scheduler.enqueue, handler: spy.handle,
         )
         try await server.start()
         do {
             let descriptor = try fixture.makeRawConnection()
             defer { close(descriptor) }
-            let started = ContinuousClock.now
+            let version = requestVersionMatches ? IPCProtocol.version : IPCProtocol.version + 1
+            let payload = #"{"version":\#(version),"command":{"unknown":{}}}"#
             try sendRaw(descriptor, Data(payload.utf8))
             let wire = try await ipcBackground { try receiveRaw(descriptor) }
-            #expect(started.duration(to: .now) < .seconds(1))
-            #expect(wire.isEmpty)
+            if requestVersionMatches {
+                #expect(wire.isEmpty)
+            } else {
+                let version = (try? JSONDecoder().decode([String: Int].self, from: wire))?["version"]
+                #expect(version == IPCProtocol.version)
+            }
             #expect(scheduler.calls == 0)
             #expect(await spy.calls == 0)
         } catch { await server.stop(); throw error }
@@ -126,23 +126,34 @@ struct IPCTransportTests {
     }
 
     @Test("SPEC-CLI-007 受信の進捗で期限を延長せず、止まった接続が別の要求を塞がない")
-    func deadlineAndConcurrentClient() async throws {
+    func deadlineAndConcurrentClient() async {
+        // メインスレッドを 0.5 秒止めるテストと並行しても、正常な要求を処理できるようにする。
+        await #expect(processExitsWith: .success) {
+            try await Self.checkDeadlineAndConcurrentClient()
+        }
+    }
+
+    private static func checkDeadlineAndConcurrentClient() async throws {
         let fixture = try IPCTransportFixture()
         let spy = IPCHandlerSpy()
-        let server = IPCServer(endpoint: fixture.endpoint, timing: IPCTiming(requestRead: 0.12), handler: spy.handle)
+        let server = IPCServer(endpoint: fixture.endpoint, timing: IPCTiming(requestRead: 0.5), handler: spy.handle)
         try await server.start()
         do {
             let stalled = try fixture.makeRawConnection()
+            defer { close(stalled) }
             try sendRaw(stalled, Data([0]), eof: false)
             let connection = try await fixture.client().connect()
             #expect(try await connection.request(IPCRequest(command: .status)).outcome == .status)
             await connection.close()
-            try await Task.sleep(for: .milliseconds(65))
-            // 期限どおりにサーバーが先に閉じていれば EPIPE になる。どちらでも期限は延びていない。
-            _ = try? sendRaw(stalled, Data([0]), eof: false)
-            try await Task.sleep(for: .milliseconds(80))
+            try await Task.sleep(for: .milliseconds(275))
+            try sendRaw(stalled, Data([0]), eof: false)
+            // 元の期限を過ぎ、2 バイト目からの 0.5 秒が過ぎる前に切断を確かめる。
+            let ready = try await ipcBackground {
+                var readiness = pollfd(fd: stalled, events: Int16(POLLIN), revents: 0)
+                return poll(&readiness, 1, 350)
+            }
+            try #require(ready == 1)
             #expect(try receiveRaw(stalled).isEmpty)
-            close(stalled)
             #expect(await spy.calls == 1)
         } catch { await server.stop(); throw error }
         await server.stop()

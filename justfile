@@ -1,6 +1,7 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-xcode_base := "-project Capsaicin.xcodeproj -scheme Capsaicin -sdk macosx -destination 'platform=macOS,arch=arm64' -derivedDataPath .build/xcode -clonedSourcePackagesDirPath .build/spm"
+xcode_package_dir := "Capsaicin.xcodeproj/project.xcworkspace/xcshareddata/swiftpm"
+xcode_base := "-project Capsaicin.xcodeproj -scheme Capsaicin -sdk macosx -destination 'platform=macOS,arch=arm64' -derivedDataPath .build/xcode -clonedSourcePackagesDirPath .build/spm -onlyUsePackageVersionsFromResolvedFile"
 xcode_args := xcode_base + " -configuration Debug"
 version := `sed -n 's/^ *MARKETING_VERSION: "\(.*\)"$/\1/p' project.yml`
 debug_app := justfile_directory() / ".build/xcode/Build/Products/Debug/Capsaicin.app"
@@ -8,8 +9,13 @@ debug_app := justfile_directory() / ".build/xcode/Build/Products/Debug/Capsaicin
 default:
     @just --list
 
+# project.yml でパッケージの版を上げたら、just gen の後に次の2行で解決し直し、結果をルートの Package.resolved に戻してコミットする。
+# /usr/bin/xcodebuild -resolvePackageDependencies -project Capsaicin.xcodeproj -clonedSourcePackagesDirPath .build/spm
+# cp Capsaicin.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved Package.resolved
 gen:
     xcodegen generate --spec project.yml
+    mkdir -p {{ xcode_package_dir }}
+    cp Package.resolved {{ xcode_package_dir }}/Package.resolved
 
 build: gen
     /usr/bin/xcodebuild {{ xcode_args }} build
@@ -115,13 +121,15 @@ lint-code:
     statix check treefmt.nix
     deadnix --fail flake.nix treefmt.nix
 
-# Check CI's just and XcodeGen versions against flake.lock (DEC-SYS-015).
+# Check CI's just, XcodeGen, and Sparkle versions against flake.lock and project.yml (DEC-SYS-015, DEC-SYS-019).
 lint-build-tools:
     #!/usr/bin/env bash
     set -euo pipefail
     source .github/build-tools.env
     [[ "$(just --version)" == "just $JUST_VERSION" ]] || { echo "just: version mismatch between flake.lock and .github/build-tools.env" >&2; exit 1; }
     [[ "$(xcodegen --version)" == "Version: $XCODEGEN_VERSION" ]] || { echo "xcodegen: version mismatch between flake.lock and .github/build-tools.env" >&2; exit 1; }
+    sparkle_version="$(sed -n '/^  Sparkle:$/,/exactVersion:/ s/^ *exactVersion: *//p' project.yml)"
+    [[ -n "$sparkle_version" && "$sparkle_version" == "$SPARKLE_VERSION" ]] || { echo "Sparkle: version mismatch between project.yml and .github/build-tools.env" >&2; exit 1; }
 
 lint: lint-code lint-docs lint-build-tools
 

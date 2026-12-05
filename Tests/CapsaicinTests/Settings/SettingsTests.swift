@@ -69,7 +69,6 @@ struct SettingsTests {
                 return outcome == 1 ? .cancelled : .failure(
                     operation: operation,
                     details: "test",
-                    needsSleepDisabledReadback: false,
                 )
             }, completed: { _, _ in }),
         )
@@ -224,15 +223,16 @@ struct SettingsTests {
 }
 
 extension SettingsTests {
-    @Test("SPEC-HLP-004 SPEC-HLP-006 SPEC-SET-005 4状態とエラーの文言を英日で持ち、古い状態、修復、エラーのキーを残さない",
+    @Test("SPEC-HLP-004 SPEC-HLP-006 SPEC-SET-005 5状態とエラーの文言を英日で持ち、古い状態、修復、エラーのキーを残さない",
           arguments: ["en", "ja"])
     func helperResources(language: String) throws {
         let bundle = try localizedAppBundle(language)
         let helperKeys = [
             "status.notInstalled", "status.requiresApproval", "status.usable", "status.unavailable",
+            "status.administratorsOnly",
             "openSystemSettings.button", "intro.message", "status.requiresApproval.help", "helperInstall.message",
             "helperInstall.title", "error.helperInstall.title", "error.helperRemove.title", "error.helperRetry.message",
-            "helperRemove.message", "error.helperTranslocated.title", "error.helperTranslocated.message",
+            "helperRemove.message", "error.helperOutsideApplications.message",
         ]
         for key in helperKeys {
             let text = bundle.localizedString(forKey: key, value: nil, table: "SettingsHelper")
@@ -242,11 +242,15 @@ extension SettingsTests {
         for key in ["status.partial", "status.installed", "helperRepair.button", "helperRepair.confirm",
                     "helperRepair.title", "helperRepair.message", "error.helperRepair.title",
                     "error.helperRepair.message", "error.helperInstall.message", "error.helperRemove.message",
-                    "error.helperRestore.title", "error.helperRestore.message", "helperRemove.manual.message"]
+                    "error.helperRestore.title", "error.helperRestore.message", "helperRemove.manual.message",
+                    "error.helperTranslocated.title", "error.helperTranslocated.message"]
         {
             #expect(bundle.localizedString(forKey: key, value: nil, table: "SettingsHelper") == key)
         }
-        for key in ["helperInactive", "helperInactive.a11y", "lidClose.helperRequired", "manual.helperRequired"] {
+        for key in ["helperInactive", "helperInactive.a11y", "lidClose.helperRequired", "manual.helperRequired",
+                    "helperAdministratorsOnly", "helperAdministratorsOnly.a11y", "lidClose.administratorRequired",
+                    "manual.administratorRequired"]
+        {
             #expect(bundle.localizedString(forKey: key, value: nil, table: "SettingsSleep") != key)
         }
         for key in [
@@ -263,7 +267,7 @@ extension SettingsTests {
         }
     }
 
-    @Test("SPEC-SET-002 SPEC-SYS-004 統合した条件の文言を同じテーブルから引き、ディスプレイの表記をそろえる")
+    @Test("SPEC-SET-002 SPEC-UI-011 統合した条件の文言を同じテーブルから引き、ディスプレイの表記をそろえる")
     func sleepResources() throws {
         let app = try appBundle()
         let japanese = try localizedAppBundle("ja")

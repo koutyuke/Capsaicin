@@ -54,10 +54,34 @@ sources = ["DEC-HLP-005"]
 id = "REQ-HLP-006"
 title = "Capsaicin が立てたスリープの禁止だけを解く"
 kind = "functional"
-statement = "アプリが解除や終了でスリープの禁止（`SleepDisabled`）を解くのは、Capsaicin が立てたものだけである。アプリの起動時にすでに立っている禁止は、Capsaicin が立てたものとみなさない。"
+statement = "Capsaicin がスリープの禁止（`SleepDisabled`）を解くのは、Capsaicin が立てたものだけである。最初の要求を受けた時点ですでに立っている禁止は、Capsaicin が立てたものとみなさない。Mac の起動時の後片付けは除く。"
 reason = "ほかの道具や利用者が設定したスリープの禁止を、Capsaicin の解除で取り消さないため。"
 priority = "must"
 status = "accepted"
 specs = ["SPEC-HLP-005"]
 depends_on = []
-sources = ["DEC-HLP-005", "DEC-LCY-010", "EVID-BLK-003"]
+sources = ["DEC-HLP-005", "DEC-HLP-006", "DEC-LCY-010", "EVID-BLK-003"]
+
+[[requirements]]
+id = "REQ-HLP-008"
+title = "ヘルパーでスリープを禁止できるのは管理者だけ"
+kind = "quality"
+statement = "ヘルパーで Mac 全体のスリープを禁止できるのは、管理者のアカウントで動く Capsaicin だけである。ヘルパーの登録、登録し直し、削除も、管理者のアカウントからだけ行う。すでに立てた禁止を解くことは、管理者でなくなった後もできる。"
+reason = "macOS が電源の設定の変更に求める管理者の権限を、ヘルパーを通してほかの利用者に広げないため。"
+priority = "must"
+status = "accepted"
+specs = ["SPEC-HLP-002", "SPEC-HLP-004", "SPEC-HLP-007"]
+depends_on = ["REQ-HLP-002"]
+sources = ["DEC-HLP-006"]
+
+[[requirements]]
+id = "REQ-HLP-009"
+title = "ほかのアカウントのスリープの禁止を取り消さない"
+kind = "functional"
+statement = "1台の Mac で複数のアカウントが Capsaicin を使っても、あるアカウントの解除、終了、切断、ヘルパーの登録し直しで、ほかのアカウントが続けているスリープの禁止は解けない。"
+reason = "共有の Mac で、ほかの利用者の操作によって、知らないうちに Mac が眠らないようにするため。"
+priority = "must"
+status = "accepted"
+specs = ["SPEC-HLP-002", "SPEC-HLP-005", "SPEC-HLP-007"]
+depends_on = ["REQ-HLP-006"]
+sources = ["DEC-HLP-006"]

@@ -26,6 +26,7 @@ public enum ReleaseReason: Hashable, Sendable {
     case timeLimit(TimeLimitSource)
     case batteryBelowThreshold
     case helperApprovalRevoked
+    case helperUnregistered
 }
 
 public enum BlockingRules {

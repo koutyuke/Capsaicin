@@ -13,16 +13,16 @@ struct IPCClientWireTests {
     static let responseExpectations: [ResponseExpectation] = [
         ResponseExpectation(command: .start(nil), allowed: [
             .started, .timeLimitReplaced, .alreadyBlocking, .startRejected(.helperNotInstalled), .released,
-            .cliRequestsDisabled, .unsupportedVersion,
+            .cliRequestsDisabled,
         ]),
         ResponseExpectation(command: .stop, allowed: [
-            .released, .alreadyStopped, .cliRequestsDisabled, .unsupportedVersion,
+            .released, .alreadyStopped, .cliRequestsDisabled,
         ]),
-        ResponseExpectation(command: .status, allowed: [.status, .cliRequestsDisabled, .unsupportedVersion]),
+        ResponseExpectation(command: .status, allowed: [.status, .cliRequestsDisabled]),
     ]
     static let responseOutcomes: [IPCOutcome] = [
         .started, .timeLimitReplaced, .alreadyBlocking, .startRejected(.helperNotInstalled), .released, .alreadyStopped,
-        .status, .cliRequestsDisabled, .unsupportedVersion,
+        .status, .cliRequestsDisabled,
     ]
 
     @Test(

@@ -15,8 +15,14 @@ extension SettingsRow: SettingsRowContents {
 }
 
 extension SettingsTests {
-    @Test("SPEC-HLP-004 ヘルパーの4状態で説明のカードと2行を保ち、許可の手順・状態・操作を出し分ける",
-          arguments: [HelperInstallationState.notInstalled, .requiresApproval, .installed, .unavailable])
+    @Test("SPEC-HLP-004 ヘルパーの5状態で説明のカードと2行を保ち、許可の手順・状態・操作を出し分ける",
+          arguments: [
+              HelperInstallationState.notInstalled,
+              .requiresApproval,
+              .installed,
+              .unavailable,
+              .administratorsOnly,
+          ])
     func helperRows(state: HelperInstallationState) throws {
         let fixture = AppFixture()
         let model = SettingsModel(app: fixture.model, helper: .init(state: { state }, perform: { _ in .cancelled },
@@ -49,6 +55,7 @@ extension SettingsTests {
         case .requiresApproval: "status.requiresApproval"
         case .installed: "status.usable"
         case .unavailable: "status.unavailable"
+        case .administratorsOnly: "status.administratorsOnly"
         }
         #expect(values.contains(SettingsSection.helper.text(key)))
         #expect(values.contains(SettingsSection.helper.text("helperInstall.button")) == (state == .notInstalled))

@@ -38,6 +38,14 @@ struct DurationFieldTests {
         #expect(input.value?.minutes == 1)
     }
 
+    @Test("SPEC-UI-005 時間と分の全角数字、前後の空白を受け付ける")
+    func fullwidthInput() throws {
+        var input = try DurationInput(#require(TimerDuration(minutes: 61)))
+        input.hours = "\t　１２ "
+        input.minutes = " ３4　\n"
+        #expect(input.value?.minutes == 12 * 60 + 34)
+    }
+
     @Test("SPEC-UI-005 数値欄は1分単位で入力でき、不正な入力を別の値に直さない",
           arguments: [("0", "0"), ("24", "1"), ("1", "60"), ("-1", "1"), ("abc", "0"), ("", "1"),
                       ("9999999999999999999999999", "0")])

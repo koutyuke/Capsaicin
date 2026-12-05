@@ -15,7 +15,6 @@ struct ControllerLifecycleTests {
             $0.notifiesWithLED = false
         })
         #expect(!controller.isBlocking)
-        #expect(!controller.ownsSleepDisabled)
         #expect(system.sleepDisabled)
         #expect(!system.isLEDLit)
         #expect(system.operations == [.setLEDLit(false)])
@@ -36,24 +35,22 @@ struct ControllerLifecycleTests {
         #expect(controller.misalignments.isEmpty)
     }
 
-    @Test("SPEC-HLP-005 起動後の on と off は所有をメモリー上だけで更新する")
-    func claimsAndLowersWithoutPersistence() {
+    @Test("SPEC-HLP-005 起動後の開始と解除で on と off を送り、要求を保存しない")
+    func requestsWithoutPersistence() {
         let system = FakeSystem()
         let controller = makeController(system, settings: .premise { $0.blocksManualSleep = true })
         system.clearHistory()
         #expect(controller.requestStart(from: .menu) == .started)
-        #expect(controller.ownsSleepDisabled)
         #expect(system.operations == [
-            .readSleepDisabled, .helperOn, .createAssertion(.preventUserIdleSystemSleep), .setLEDLit(true),
+            .helperOn, .createAssertion(.preventUserIdleSystemSleep), .setLEDLit(true),
         ])
         #expect(controller.requestStop(from: .menu) == .released)
-        #expect(!controller.ownsSleepDisabled)
         #expect(!system.sleepDisabled)
         #expect(system.brightnessRecord == nil)
     }
 
-    @Test("SPEC-HLP-005 SPEC-BLK-007 次のプロセスは前の所有や合わせられていない制御を引き継がない")
-    func newProcessDoesNotInheritOwnershipOrWarnings() {
+    @Test("SPEC-HLP-005 SPEC-BLK-007 次のプロセスは前の要求や合わせられていない制御を引き継がない")
+    func newProcessDoesNotInheritRequestOrWarnings() {
         let system = FakeSystem()
         let settings = Settings.premise { $0.blocksManualSleep = true }
         let first = makeController(system, settings: settings)
@@ -64,7 +61,6 @@ struct ControllerLifecycleTests {
         system.clearHistory()
         let second = makeController(system, settings: settings)
         #expect(!second.isBlocking)
-        #expect(!second.ownsSleepDisabled)
         #expect(second.misalignments.isEmpty)
         #expect(system.sleepDisabled)
         #expect(system.operations == [.setLEDLit(false)])

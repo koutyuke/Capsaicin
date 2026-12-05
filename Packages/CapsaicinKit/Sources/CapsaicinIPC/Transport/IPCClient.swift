@@ -58,7 +58,7 @@ public actor IPCConnection {
             case (.start, .started), (.start, .timeLimitReplaced), (.start, .alreadyBlocking),
                  (.start, .startRejected), (.start, .released),
                  (.stop, .released), (.stop, .alreadyStopped), (.status, .status),
-                 (_, .cliRequestsDisabled), (_, .unsupportedVersion): return response
+                 (_, .cliRequestsDisabled): return response
             default: throw IPCCoding.DecodingFailure.malformed
             }
         }

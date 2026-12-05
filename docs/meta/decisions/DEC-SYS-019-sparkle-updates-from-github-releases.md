@@ -17,7 +17,7 @@ based_on: ["DEC-SYS-004", "DEC-SYS-015", "DEC-SYS-016", "HYP-SYS-002"]
 - Release 構成だけで更新を有効にする。Debug 構成は更新を確かめない。
 - 配信するのは安定版だけである。プレリリース（`DEC-SYS-016`）は配信しない。ベータ版の経路（Sparkle のチャンネル）は作らない。
 - 各 GitHub Release に、その版の1件だけを載せた `appcast.xml` を添付する。`SUFeedURL` は `https://github.com/koutyuke/Capsaicin/releases/latest/download/appcast.xml` にする。項目の `enclosure` は、その版のタグの固定 URL（`releases/download/v<版>/…`）を指す。プレリリースにも `appcast.xml` を添付する。
-- 更新の zip と appcast を EdDSA で署名する。Info.plist で `SUVerifyUpdateBeforeExtraction` と `SURequireSignedFeed` を有効にする。秘密鍵はオーナーがログインキーチェーンを使わずに作り、リポジトリの Actions secret と、別の2か所の控えに置く。署名は、リポジトリを checkout しない macOS のジョブだけで行い、出力に `sparkle:edSignature` がなければ公開を止める。
+- 更新の zip と appcast を EdDSA で署名する。Info.plist で `SUVerifyUpdateBeforeExtraction` と `SURequireSignedFeed` を有効にする。秘密鍵はオーナーがログインキーチェーンを使わずに作り、GitHub の Environment `release` の secret（`DEC-SYS-032`）と、別の2か所の控えに置く。署名は、リポジトリを checkout しない macOS のジョブだけで行い、出力に `sparkle:edSignature` がなければ公開を止める。
 - 自動の確認は既定でオンにし、許可を求めない（`SUEnableAutomaticChecks` を YES）。自動のダウンロードとインストールは既定でオフにし、利用者が選べる（`SUAutomaticallyUpdate` を NO）。定期の確認で新しい版が見つかってもウインドウを出さず、控えめに知らせる（Sparkle の gentle reminders）。見せ方は `DEC-UI-014`、抑止との関係は `DEC-LCY-005` にある。
 - Release ワークフローで、公開する版の `CFBundleVersion` が、直前の latest の版より大きいことを確かめる。Sparkle はこの値で新旧を比べる。
 - ヘルパーの版を照合する仕組みは、今は入れない。ヘルパー、sudoers のルール、LaunchDaemon のどれかを変える版を出すときに、インストール済みのものとの不一致を見つけて既存の修復（`SPEC-HLP-004`）へ案内する仕組みを、その版に含める。照合には実行ファイルのハッシュではなく、互換性の版の番号を使う。
@@ -58,7 +58,7 @@ appcast の置き場所:
 ## 影響
 
 - Sparkle がアプリの実行時の依存になる。版は SwiftPM で固定する。同梱する Sparkle と KeyboardShortcuts のライセンスを、アプリの中で読めるようにする（`DEC-UI-014`）。
-- Release ワークフローに、appcast を作って署名する macOS のジョブが増える。オーナーは鍵を作り、Actions secret に登録し、控えを保管する。鍵をなくすと、以後の更新は利用者が手で入れ直すしかない。
+- Release ワークフローに、appcast を作って署名する macOS のジョブが増える。オーナーは鍵を作り、Environment `release` の secret に登録し、控えを保管する。鍵をなくすと、以後の更新は利用者が手で入れ直すしかない。
 - appcast はあとから添付できない。プレリリースを安定版に格上げしても配信できるよう、プレリリースにも添付する。問題のある版を取り下げるときは、appcast を持つ版が latest に戻るようにする。v0.1.0 には appcast がないので、最初の Sparkle 対応版を取り下げると、更新の確認が失敗する。
 - 取り下げても、すでに更新した利用者の版は戻らない。Sparkle は古い版へ戻さないので、次の PATCH を出して直す。
 - v0.1.0 には Sparkle が入っていないので、最初の Sparkle 対応版だけは利用者が手で入れ替える。

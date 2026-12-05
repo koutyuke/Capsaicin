@@ -10,6 +10,7 @@ struct SettingsView: View {
     let quit: () -> Void
     var bundle: Bundle = .main
     @State private var sidebarHeight: CGFloat = 0
+    @State private var editingBatteryPercent: Double?
 
     var body: some View {
         NavigationSplitView {
@@ -168,19 +169,18 @@ extension SettingsView {
                             Text(
                                 String(
                                     format: SettingsSection.sleep.text("battery.threshold.value"),
-                                    model.app.settings.batteryThreshold.percent,
+                                    Int(batteryPercent),
                                 ),
                             )
                             .monospacedDigit().foregroundStyle(.secondary).fixedSize()
                             Slider(
                                 value: Binding(
-                                    get: { Double(model.app.settings.batteryThreshold.percent) },
-                                    set: {
-                                        if let value = BatteryThreshold(percent: Int($0)) {
-                                            model.change(
-                                                \.batteryThreshold,
-                                                to: value,
-                                            )
+                                    get: { batteryPercent },
+                                    set: { percent in
+                                        if editingBatteryPercent != nil {
+                                            editingBatteryPercent = percent
+                                        } else {
+                                            saveBatteryPercent(percent)
                                         }
                                     },
                                 ), in: Double(BatteryThreshold.allowedPercents.lowerBound)
@@ -190,6 +190,13 @@ extension SettingsView {
                                 Text(SettingsSection.sleep.text("battery.threshold.label"))
                             } tick: {
                                 $0.truncatingRemainder(dividingBy: 10) == 0 ? SliderTick($0) : nil
+                            } onEditingChanged: { editing in
+                                if editing {
+                                    editingBatteryPercent = batteryPercent
+                                } else if let percent = editingBatteryPercent {
+                                    editingBatteryPercent = nil
+                                    saveBatteryPercent(percent)
+                                }
                             }
                             .labelsHidden().frame(width: 160)
                         }
@@ -200,6 +207,16 @@ extension SettingsView {
                     )
                 }
             }
+        }
+    }
+
+    private var batteryPercent: Double {
+        editingBatteryPercent ?? Double(model.app.settings.batteryThreshold.percent)
+    }
+
+    private func saveBatteryPercent(_ percent: Double) {
+        if let threshold = BatteryThreshold(percent: Int(percent)) {
+            model.change(\.batteryThreshold, to: threshold)
         }
     }
 
@@ -280,6 +297,8 @@ extension SettingsView {
                     Text(SettingsSection.helper.text("status.notInstalled")).foregroundStyle(.secondary)
                 case .unavailable:
                     Text(SettingsSection.helper.text("status.unavailable")).foregroundStyle(.secondary)
+                case .administratorsOnly:
+                    Text(SettingsSection.helper.text("status.administratorsOnly")).foregroundStyle(.secondary)
                 case .requiresApproval:
                     Label {
                         Text(SettingsSection.helper.text("status.requiresApproval"))
@@ -305,7 +324,7 @@ extension SettingsView {
                     }.buttonStyle(.bordered).disabled(model.isBusy)
                     helperButton(.remove)
                 case .installed: helperButton(.remove)
-                case .unavailable: EmptyView()
+                case .unavailable, .administratorsOnly: EmptyView()
                 }
             }
         }

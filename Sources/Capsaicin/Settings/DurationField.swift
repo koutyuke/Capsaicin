@@ -11,9 +11,15 @@ struct DurationInput: Equatable {
     }
 
     var value: TimerDuration? {
-        guard let hours = Int(hours), (0 ... 24).contains(hours),
-              let minutes = Int(minutes), (0 ... 59).contains(minutes) else { return nil }
+        guard let hours = parse(hours), (0 ... 24).contains(hours),
+              let minutes = parse(minutes), (0 ... 59).contains(minutes) else { return nil }
         return TimerDuration(minutes: hours * 60 + minutes)
+    }
+
+    private func parse(_ text: String) -> Int? {
+        text.trimmingCharacters(in: .whitespacesAndNewlines)
+            .applyingTransform(.fullwidthToHalfwidth, reverse: false)
+            .flatMap(Int.init)
     }
 
     mutating func step(_ delta: Int) {

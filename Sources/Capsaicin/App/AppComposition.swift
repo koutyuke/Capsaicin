@@ -51,7 +51,7 @@ enum AppComposition {
             model: model,
             updateLaunchAtLogin: LoginItem.update,
             reregisterHelper: {
-                await registration.reregisterIfNeeded()
+                await registration.reregisterIfNeeded(isBlocking: { model.status.isBlocking })
             },
             startServices: { await services.start() }, stopServices: { await services.stop() },
             openSettings: { services.openSettings() },
@@ -101,7 +101,7 @@ private final class AppServices {
     private var settingsWindow: SettingsWindowController?
     private var minuteTimer: Timer?
     private var deadlineTimer: Timer?
-    private var wakeObservers: [any NSObjectProtocol] = []
+    private var workspaceObservers: [any NSObjectProtocol] = []
     private var screenLock: ScreenLockObserver?
     private var settingsCloseObserver: any NSObjectProtocol?
 
@@ -146,6 +146,38 @@ private final class AppServices {
         }
     }
 
+    private func startLEDObservers() {
+        led.onReapplyFailure = { AppRuntime.log($0) }
+        // 画面のスリープ、スクリーンセーバー、画面のロックでも OS が LED を "Auto" に戻すので、それぞれで書き直す。
+        let workspaceCenter = NSWorkspace.shared.notificationCenter
+        workspaceObservers = [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification].map { name in
+            workspaceCenter.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.systemStateChanged() }
+            }
+        }
+        workspaceObservers += [
+            (NSWorkspace.sessionDidResignActiveNotification, false),
+            (NSWorkspace.sessionDidBecomeActiveNotification, true),
+        ].map { name, isActive in
+            workspaceCenter.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                // キーボード通知やタイマーより先に、受け取った切り替えを反映する。
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.led.isSessionActive = isActive
+                    if isActive {
+                        self.systemStateChanged()
+                    }
+                }
+            }
+        }
+        screenLock = ScreenLockObserver { [weak self] in
+            // 画面のスリープの直後にロックが始まることがある。眠っている間は OS が LED を消すので点けず、画面の復帰で点け直す。
+            guard CGDisplayIsAsleep(CGMainDisplayID()) == 0 else { return }
+            self?.systemStateChanged()
+        }
+        screenLock?.start()
+    }
+
     func start() async {
         settings.refreshHelper()
         prepareSettingsWindow()
@@ -176,20 +208,7 @@ private final class AppServices {
                 }
             }, onOpen: { [weak model] in model?.lidOpened() })
         } catch { AppRuntime.log(error) }
-        led.onReapplyFailure = { AppRuntime.log($0) }
-        // 画面のスリープ、スクリーンセーバー、画面のロックでも OS が LED を "Auto" に戻すので、それぞれで書き直す。
-        wakeObservers = [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification].map { name in
-            NSWorkspace.shared.notificationCenter
-                .addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                    Task { @MainActor in self?.systemStateChanged() }
-                }
-        }
-        screenLock = ScreenLockObserver { [weak self] in
-            // 画面のスリープの直後にロックが始まることがある。眠っている間は OS が LED を消すので点けず、画面の復帰で点け直す。
-            guard CGDisplayIsAsleep(CGMainDisplayID()) == 0 else { return }
-            self?.systemStateChanged()
-        }
-        screenLock?.start()
+        startLEDObservers()
         virtualKeyboard.onStateChange = { [weak self] in
             self?.model.hasVirtualKeyboard = $0
             self?.menuBar.refresh()
@@ -215,8 +234,8 @@ private final class AppServices {
         }
         settingsWindow?.close()
         settingsWindow = nil
-        wakeObservers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
-        wakeObservers = []
+        workspaceObservers.forEach(NSWorkspace.shared.notificationCenter.removeObserver)
+        workspaceObservers = []
         screenLock?.stop()
         screenLock = nil
         power.stop()

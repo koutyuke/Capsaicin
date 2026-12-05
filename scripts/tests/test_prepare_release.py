@@ -189,6 +189,38 @@ class ReleaseFlowTests(unittest.TestCase):
         self.assertEqual(material["commits"][0]["subject"], "Fix crash")
         self.assertEqual(len(material["commits"][0]["sha"]), 40)
 
+    def assert_rejected_commit_restores_state(self, kind):
+        branch = self.git("branch", "--show-current")
+        head = self.git("rev-parse", "HEAD")
+        hooks = self.repo / ".git/test-hooks"
+        hooks.mkdir()
+        self.git("config", "core.hooksPath", str(hooks))
+        hook = hooks / "pre-commit"
+        hook.write_text("#!/bin/sh\necho 'Rejected by test hook.' >&2\nexit 1\n")
+        hook.chmod(0o755)
+
+        result = self.prepare(kind)
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Rejected by test hook.", result.stderr)
+        self.assertEqual(self.git("branch", "--show-current"), branch)
+        self.assertEqual(self.git("rev-parse", "HEAD"), head)
+        self.assertEqual(self.git("branch", "--list", "release/*"), "")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertEqual((self.repo / "project.yml").read_text(), PROJECT)
+
+        hook.write_text("#!/bin/sh\nexit 0\n")
+        result = self.prepare(kind)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_rejected_release_commit_restores_develop(self):
+        self.merge_pull_request()
+        self.assert_rejected_commit_restores_state("minor")
+
+    def test_rejected_hotfix_commit_restores_project(self):
+        self.commit_hotfix()
+        self.assert_rejected_commit_restores_state("patch")
+
     def test_develop_major_and_patch_releases(self):
         self.merge_pull_request()
 

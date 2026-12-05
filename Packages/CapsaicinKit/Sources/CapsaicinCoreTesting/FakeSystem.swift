@@ -8,7 +8,6 @@ public final class FakeSystem {
     public enum Operation: Hashable, Sendable {
         case createAssertion(AssertionKind)
         case releaseAssertion(AssertionKind)
-        case readSleepDisabled
         case helperOn
         case helperOff
         case setLEDLit(Bool)
@@ -32,6 +31,7 @@ public final class FakeSystem {
     public var isHelperAwaitingApproval = false
     public var isLEDAvailable = true
     public var sleepDisabled = false
+    private var daemonRaisedSleepDisabled = false
     public private(set) var hasHelperConnection = false
     public var brightness: Float? = 0.5
     public var isKnownUnavailable = false
@@ -96,21 +96,24 @@ extension FakeSystem: PowerAssertionControlling {
 }
 
 extension FakeSystem: HelperSleepControlling {
-    public func readSleepDisabled() throws -> Bool {
-        try perform(.readSleepDisabled)
-        return sleepDisabled
-    }
-
     public func turnOn() throws {
         try perform(.helperOn)
-        sleepDisabled = true
+        guard isHelperInstalled else { throw Failure() }
+        if !sleepDisabled {
+            daemonRaisedSleepDisabled = true
+            sleepDisabled = true
+        }
         hasHelperConnection = true
     }
 
     public func turnOff() throws {
+        guard hasHelperConnection else { return }
         defer { closeConnection() }
         try perform(.helperOff)
-        sleepDisabled = false
+        if daemonRaisedSleepDisabled {
+            sleepDisabled = false
+            daemonRaisedSleepDisabled = false
+        }
     }
 
     public func closeConnection() {

@@ -37,6 +37,26 @@ private final class HeldIPCHandler: @unchecked Sendable {
 }
 
 struct IPCServerLifecycleTests {
+    @Test("SPEC-CLI-007 期限前に始まった処理は期限後も結果を返す")
+    func replyAfterDeadline() async throws {
+        let fixture = try IPCTransportFixture()
+        let spy = IPCHandlerSpy()
+        let server = IPCServer(endpoint: fixture.endpoint, timing: IPCTiming(requestRead: 0.3)) { request in
+            Thread.sleep(forTimeInterval: 0.5)
+            return spy.handle(request)
+        }
+        try await server.start()
+        do {
+            let connection = try await fixture.client().connect()
+            await #expect(throws: Never.self) {
+                let response = try await connection.request(IPCRequest(command: .status))
+                #expect(response.outcome == .status)
+            }
+            #expect(await spy.calls == 1)
+        } catch { await server.stop(); throw error }
+        await server.stop()
+    }
+
     @Test("SPEC-CLI-007 停止・世代変更・期限切れの後に古い要求を実行しない", arguments: [false, true])
     func queuedHandler(expire: Bool) async throws {
         let fixture = try IPCTransportFixture()
@@ -61,6 +81,32 @@ struct IPCServerLifecycleTests {
         await held.run()
         #expect(await spy.calls == 0)
         await server.stop()
+    }
+
+    @Test("SPEC-CLI-007 停止を見て処理を取りやめた接続は期限を待たずに閉じる")
+    func stopReleasesRejectedHandler() async throws {
+        let fixture = try IPCTransportFixture()
+        let held = HeldIPCHandler()
+        let spy = IPCHandlerSpy()
+        let server = IPCServer(endpoint: fixture.endpoint, timing: IPCTiming(),
+                               scheduleHandler: held.enqueue, handler: spy.handle)
+        try await server.start()
+        let descriptor = try fixture.makeRawConnection()
+        defer { close(descriptor) }
+        try sendRaw(descriptor, IPCCoding.encode(IPCRequest(command: .stop)))
+        await held.wait()
+        async let stopping: Void = server.stop()
+        // listener がソケット名を消した時点で、停止が handler に見える。
+        let deadline = ContinuousClock.now + .seconds(1)
+        while FileManager.default.fileExists(atPath: fixture.endpoint.socketPath), ContinuousClock.now < deadline {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        try #require(!FileManager.default.fileExists(atPath: fixture.endpoint.socketPath))
+        await held.run()
+        let wire = try await ipcBackground { try IPCSocket.read(descriptor, until: .now() + 0.5) }
+        #expect(wire.isEmpty)
+        #expect(await spy.calls == 0)
+        await stopping
     }
 
     @Test("SPEC-CLI-007 停止は受信中の接続の期限と後片付けを待つ")

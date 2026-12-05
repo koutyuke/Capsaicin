@@ -71,15 +71,30 @@ struct IPCEndpointTests {
         await #expect(throws: IPCTransportError.unsafeEndpoint) { try await server.start() }
     }
 
-    @Test("SPEC-CLI-007 sun_path は UTF-8 の長さと NUL を検査する", arguments: [String(repeating: "あ", count: 40), "bad\0path"])
-    func pathLength(path: String) {
-        #expect(throws: IPCTransportError.unsafeEndpoint) { try IPCEndpoint(testDirectory: "/" + path).address() }
+    @Test("SPEC-CLI-007 空のディレクトリ、NUL、sun_path に収まらないパスは拒む", arguments: [
+        "", "/bad\0path", "/" + String(repeating: "あ", count: 40),
+    ])
+    func unsafePath(path: String) {
+        #expect(throws: IPCTransportError.unsafeEndpoint) { try IPCEndpoint(testDirectory: path).address() }
     }
 
-    @Test("SPEC-CLI-004 Debug と Release の場所は環境変数によらず分かれる")
-    func namespaces() {
-        #expect(IPCEndpoint(namespace: .release)
-            .socketPath == "/private/tmp/io.github.koutyuke.capsaicin-\(geteuid())/ipc.sock")
-        #expect(IPCEndpoint(namespace: .debug).socketPath.hasSuffix("/ipc.debug.sock"))
+    @Test("SPEC-CLI-004 Debug と Release のソケットは利用者ごとの一時フォルダーに収まる", arguments: [
+        IPCEndpoint.Namespace.release, .debug,
+    ])
+    func namespaces(namespace: IPCEndpoint.Namespace) throws {
+        let size = confstr(_CS_DARWIN_USER_TEMP_DIR, nil, 0)
+        try #require(size > 1)
+        var buffer = [CChar](repeating: 0, count: size)
+        try #require(confstr(_CS_DARWIN_USER_TEMP_DIR, &buffer, size) == size)
+        let bytes = buffer.dropLast().map { UInt8(bitPattern: $0) }
+        let path = try #require(String(validating: bytes, as: UTF8.self))
+        let socketName = namespace == .debug ? "ipc.debug.sock" : "ipc.sock"
+        let expected = URL(filePath: path)
+            .appending(component: "io.github.koutyuke.capsaicin")
+            .appending(component: socketName)
+        let endpoint = IPCEndpoint(namespace: namespace)
+        #expect(endpoint.socketPath == expected.path)
+        #expect(!endpoint.socketPath.hasPrefix("/private/tmp/"))
+        #expect(throws: Never.self) { try endpoint.address() }
     }
 }

@@ -49,7 +49,7 @@ PR #26 をマージしたとき、Release ワークフローは成功として�
 ## 影響
 
 - `.github/workflows/release.yml` を公開だけにし、`.github/workflows/release-preview.yml` と `.github/workflows/release-appcast.yml` を足す。`docs/manual/release.md` に、公開を確かめるときにジョブの結果と GitHub Release を見ることと、ワークフローの誤りで公開できなかったときの直し方を足す。
-- Sparkle の秘密鍵（`DEC-SYS-019`）を、マージのときだけでなく、リリース用と hotfix の PR を更新するたびに使う。鍵を渡すのは、checkout をせずリポジトリのコードを動かさない appcast のジョブだけである。ただし `pull_request` のイベントでは、ワークフローの定義を PR のマージ用の ref から読むので、マージ前のブランチの定義で鍵を扱う機会が増える。リポジトリに書き込める人は、もともとほかのワークフローで secret を読めるので、その人たちに対する境界は変わらない。Developer ID と公証の secret も、確認用のビルドで同じように扱っている。確認用の appcast は、PR の head からビルドして署名と公証をした DMG を指すもので、Actions の artifact として残る。
+- Sparkle の秘密鍵（`DEC-SYS-019`）を、マージのときだけでなく、リリース用と hotfix の PR を更新するたびに使う。鍵を渡すのは、checkout をせずリポジトリのコードを動かさない appcast のジョブだけである。ただし `pull_request` のイベントでは、ワークフローの定義を PR のマージ用の ref から読むので、マージ前のブランチの定義で鍵を扱う機会が増える。鍵を使うジョブは Environment `release` の承認を要するので（`DEC-SYS-032`）、マージ前の定義で鍵に届くにはオーナーの承認が要る。Developer ID と公証の secret も、確認用のビルドで同じように扱っている。確認用の appcast は、PR の head からビルドして署名と公証をした DMG を指すもので、Actions の artifact として残る。
 - 確認用のビルドは、appcast の分だけ数分遅くなる。
 - 確認用のビルドは、appcast にリリースノートを埋め込むため、PR の本文が空だと失敗する。
 - Publish のジョブが正しく動くかは、マージするまで確かめられない（`HYP-SYS-007`）。

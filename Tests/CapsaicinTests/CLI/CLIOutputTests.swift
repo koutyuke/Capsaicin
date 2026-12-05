@@ -125,9 +125,8 @@ struct CLIOutputTests {
         #expect(output.standardError == "error: couldn't turn on sleep prevention: the battery is below 35%\n")
     }
 
-    @Test("SPEC-CLI-007 CLI 無効とバージョン違いは、抑止中でも標準出力に何も出さない", arguments: [
+    @Test("SPEC-CLI-007 CLI 無効は、抑止中でも標準出力に何も出さない", arguments: [
         (IPCOutcome.cliRequestsDisabled, "commands from the CLI are turned off in Capsaicin Settings"),
-        (.unsupportedVersion, "this command and the running Capsaicin are different versions"),
     ])
     func requestRejected(outcome: IPCOutcome, reason: String) throws {
         let output = try render(outcome, status: active())
@@ -140,7 +139,7 @@ struct CLIOutputTests {
 extension CLIOutputTests {
     @Test("SPEC-CLI-003 SPEC-CLI-007 全結果で制御、輝度の記録の保存・削除の順に警告を標準エラーへ出す",
           arguments: [IPCOutcome.started, .timeLimitReplaced, .alreadyBlocking, .released, .alreadyStopped, .status,
-                      .cliRequestsDisabled, .unsupportedVersion, .startRejected(.batteryBelowThreshold),
+                      .cliRequestsDisabled, .startRejected(.batteryBelowThreshold),
                       .startRejected(.helperNotInstalled),
                       .startRejected(.mechanismsFailed([.idleSleepAssertion]))],
           [MisalignmentDirection.leftApplied, .notApplied])

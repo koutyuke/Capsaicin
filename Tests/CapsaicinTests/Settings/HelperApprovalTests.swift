@@ -27,12 +27,11 @@ struct HelperApprovalTests {
         #expect(fixture.savedSettings.isEmpty)
     }
 
-    @Test("SPEC-HLP-004 SPEC-HLP-006 戻せないので削除しない場合も登録解除の失敗も、削除の失敗としてやり直し方を伝える",
-          arguments: [false, true])
-    func removalErrors(needsReadback: Bool) async {
+    @Test("SPEC-HLP-004 SPEC-HLP-006 登録解除に失敗したら削除の失敗としてやり直し方を伝える")
+    func removalError() async {
         let fixture = AppFixture()
         let model = SettingsModel(app: fixture.model, helper: .init(state: { .installed }, perform: { operation in
-            .failure(operation: operation, details: "private test details", needsSleepDisabledReadback: needsReadback)
+            .failure(operation: operation, details: "private test details")
         }, completed: { _, _ in }))
         model.confirm = { _ in true }
         var errors: [[String]] = []
@@ -43,20 +42,46 @@ struct HelperApprovalTests {
         #expect(fixture.savedSettings.isEmpty)
     }
 
-    @Test("SPEC-HLP-001 SPEC-HLP-006 未設置で App Translocation ならエラーを出し、使用不可なら設置を始めない",
-          arguments: [HelperInstallationState.unavailable, .notInstalled])
-    func installationPreflight(state: HelperInstallationState) async {
+    @Test("SPEC-HLP-001 SPEC-HLP-004 SPEC-HLP-006 対象外の場所では操作ごとのエラーを確認前に出す",
+          arguments: [HelperManagementOperation.install, .remove])
+    func locationError(operation: HelperManagementOperation) async {
         let fixture = AppFixture()
-        let model = SettingsModel(app: fixture.model, helper: .init(state: { state }, perform: { _ in
-            Issue.record("使えない場所やビルドで登録した")
-            return .success
-        }, completed: { _, _ in }, isTranslocated: { state == .notInstalled }))
-        model.confirm = { _ in Issue.record("登録できないのに確認した"); return true }
-        var errors: [String] = []
-        model.showError = { title, _ in errors.append(title) }
-        await model.manage(.install)
-        #expect(errors ==
-            (state == .notInstalled ? [SettingsSection.helper.text("error.helperTranslocated.title")] : []))
+        let model = SettingsModel(app: fixture.model, helper: .init(
+            state: { operation == .install ? .notInstalled : .installed },
+            perform: { _ in Issue.record("対象外の場所から操作した"); return .success },
+            completed: { _, _ in }, canManageFromBundleLocation: { false },
+        ))
+        model.confirm = { _ in Issue.record("対象外の場所で確認を出した"); return true }
+        var errors: [[String]] = []
+        model.showError = { title, message in errors.append([title, message]) }
+        await model.manage(operation)
+        let title = operation == .install ? "error.helperInstall.title" : "error.helperRemove.title"
+        #expect(errors == [[SettingsSection.helper.text(title),
+                            SettingsSection.helper.text("error.helperOutsideApplications.message")]])
+        #expect(!model.isBusy && fixture.savedSettings.isEmpty)
+    }
+
+    @Test("SPEC-HLP-004 確認中に管理者の所属を失うと登録・削除を行わない",
+          arguments: [HelperManagementOperation.install, .remove], [false, true])
+    func checksAccessBeforeAndAfterConfirmation(operation: HelperManagementOperation, startsAsAdmin: Bool) async {
+        let fixture = AppFixture()
+        let available: HelperInstallationState = operation == .install ? .notInstalled : .installed
+        var state: HelperInstallationState = startsAsAdmin ? available : .administratorsOnly
+        let model = SettingsModel(app: fixture.model, helper: .init(
+            state: { state },
+            perform: { _ in Issue.record("管理者でないアカウントで操作した"); return .success },
+            completed: { _, _ in },
+        ))
+        var confirmations = 0
+        model.confirm = { _ in
+            confirmations += 1
+            state = .administratorsOnly
+            return true
+        }
+        model.showError = { _, _ in Issue.record("操作できない状態でアラートを出した") }
+        await model.manage(operation)
+        #expect(confirmations == (startsAsAdmin ? 1 : 0))
+        #expect(model.helperState == .administratorsOnly)
         #expect(!model.isBusy && fixture.savedSettings.isEmpty)
     }
 }

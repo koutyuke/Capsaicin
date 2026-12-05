@@ -109,12 +109,8 @@ extension BlockingController {
         misalignments = MechanismAlignment.misalignments(
             targets: targets,
             observed: observed,
-            ownsSleepDisabled: ownsSleepDisabled,
             controllable: controllableMechanisms,
         )
-        if helperCleanupLost, targets.contains(.systemSleepDisabled) {
-            misalignments[.systemSleepDisabled] = .notApplied
-        }
     }
 
     @discardableResult

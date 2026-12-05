@@ -85,8 +85,8 @@ struct HUDContentTests {
         #expect(try replaced.announcement == "スリープ防止 オン、\(#require(replaced.detail))")
         status.session = BlockingSession(timeLimit: nil)
         let noTime = try content(.timeLimitReplaced(.menu), status: status)
-        #expect(noTime.detail == nil)
-        #expect(noTime.announcement == "スリープ防止 オン")
+        #expect(noTime.detail == "時間指定なし")
+        #expect(noTime.announcement == "スリープ防止 オン、時間指定なし")
     }
 
     @Test("SPEC-HUD-002 タイマーの解除理由は由来から決める")
@@ -121,7 +121,7 @@ struct HUDContentTests {
         let value = try content(.released(.batteryBelowThreshold), status: status)
         #expect(value.symbol == "custom.capsaicin.led")
         #expect(value.tone == .normal)
-        #expect(value.detail == "バッテリー20%")
+        #expect(value.detail == "バッテリー残量20%未満")
     }
 
     @Test("SPEC-HUD-001 SPEC-HUD-002 バックグラウンド項目をオフにした解除は、両言語で理由を表示する",
@@ -136,6 +136,22 @@ struct HUDContentTests {
         #expect(value.state == (language == "ja" ? "スリープ防止 オフ" : "Sleep prevention off"))
         #expect(value.detail == (language == "ja"
                 ? "バックグラウンド実行オフ" : "Background activity off"))
+    }
+
+    @Test("SPEC-HUD-001 SPEC-HUD-002 ヘルパーが外されて解除したときは開始拒否と同じ理由を表示する",
+          arguments: ["en", "ja"])
+    func helperUnregistered(language: String) throws {
+        let event = BlockingEvent.released(.helperUnregistered)
+        let bundle = try localizedAppBundle(language)
+        let value = try #require(HUDContent.make(for: event, status: status, bundle: bundle))
+        let rejection = try #require(HUDContent.make(
+            for: .startRejected(.menu, .helperNotInstalled), status: status, bundle: bundle,
+        ))
+        #expect(MenuHUDRouting.shouldPresent(event))
+        #expect(value.symbol == "custom.capsaicin.led")
+        #expect(value.tone == .normal)
+        #expect(value.detail == rejection.detail)
+        #expect(value.detail == (language == "ja" ? "ヘルパーが無効" : "Helper not enabled"))
     }
 
     @Test("SPEC-HUD-002 開始拒否は理由を区別する")
@@ -164,6 +180,7 @@ struct HUDContentTests {
             .timeLimit(.specifiedTime),
             .batteryBelowThreshold,
             .helperApprovalRevoked,
+            .helperUnregistered,
         ] {
             let value = try content(.released(reason), status: status)
             #expect(value.detail == "一部を戻せませんでした")
