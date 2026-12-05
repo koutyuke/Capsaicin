@@ -123,7 +123,9 @@ struct SettingsTests {
     @Test("SPEC-SET-001 前回のセクションと固定サイズ、標準タイトルバーを使い、フルスクリーンの上にも開ける")
     func window() throws {
         _ = NSApplication.shared
-        let defaults = try #require(UserDefaults(suiteName: "SettingsTests-" + UUID().uuidString))
+        let temporaryDefaults = try TemporarySettingsDefaults()
+        defer { temporaryDefaults.remove() }
+        let defaults = temporaryDefaults.defaults
         let selection = SettingsSelection(defaults: defaults)
         #expect(selection.section == .general)
         selection.section = .feedback
@@ -165,9 +167,10 @@ struct SettingsTests {
         let output = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(".build/settings")
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
-        let defaults = try #require(UserDefaults(suiteName: "SettingsRender-" + UUID().uuidString))
+        let temporaryDefaults = try TemporarySettingsDefaults()
+        defer { temporaryDefaults.remove() }
+        let defaults = temporaryDefaults.defaults
         let selection = SettingsSelection(defaults: defaults)
-        defer { defaults.removeObject(forKey: "settingsSection") }
         #expect(SettingsSection.allCases.map(\.rawValue) == [
             "general",
             "sleep",
