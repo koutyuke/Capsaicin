@@ -1,23 +1,45 @@
 import AppKit
 import SwiftUI
 
-/// 「フィードバック」の各セクションの先頭に置く、説明文とイラストのカード。
+/// 「フィードバック」の各セクションの先頭に置く、見出しと説明文とイラストのカード。
 struct SettingsFeedbackBanner<Illustration: View>: View {
+    let title: String
     let text: String
     @ViewBuilder var illustration: () -> Illustration
 
     var body: some View {
-        HStack(spacing: 16) {
-            Text(text).font(.callout).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(alignment: .top, spacing: 16) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.headline).accessibilityAddTraits(.isHeader)
+                Text(text).font(.callout).foregroundStyle(.secondary)
+            }
+            // 行の余白（10 pt）と合わせて、カードの端から 12 pt 離す。
+            .padding([.leading, .vertical], 2)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
             // システム設定と同じく、イラストはカードの右端と上下端まで広げ、カードの角で切り取らせる。
             // 負の余白は、grouped の Form が行に持たせる余白（上下左右 10 pt）を打ち消す。
-            illustration().frame(width: 200, height: 116, alignment: .topLeading)
+            // 文がイラストより高くなったときも下端まで届くよう、行の高さまで伸ばす。
+            illustration()
+                .frame(width: FeedbackIllustrationLayout.width)
+                .frame(
+                    minHeight: FeedbackIllustrationLayout.height,
+                    idealHeight: FeedbackIllustrationLayout.height,
+                    maxHeight: .infinity,
+                )
                 .padding(.trailing, -10).padding(.vertical, -10)
                 .accessibilityHidden(true)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
+}
+
+/// 2つのイラストの寸法。キーボードと画面の縮小図の左端をそろえ、画面の縮小図は上下と右の余白を等しくする。
+private enum FeedbackIllustrationLayout {
+    static let width: CGFloat = 200
+    static let height: CGFloat = 126
+    static let leading: CGFloat = 20
+    static let edge: CGFloat = 12
 }
 
 /// LED と HUD のイラストが同じ周期で動くよう、共通の時計から求めた1周期の中の経過秒から、各部の状態を決める。
@@ -90,27 +112,48 @@ private struct FeedbackTimeline<Content: View>: View {
 /// キーボードの左側を描き、Caps Lock の LED を点灯・消灯させる。点いた直後だけ輪を広げ、その後は点いたまま保つ。
 /// 実際の LED は点滅しないので、点灯中に明るさを揺らさない。
 struct LEDIllustration: View {
+    private static let key: CGFloat = 28
+    private static let gap: CGFloat = 5
+
     var body: some View {
         FeedbackTimeline { time in
-            ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 10).fill(.quinary)
-                    .frame(width: 260, height: 130)
-                VStack(alignment: .leading, spacing: 5) {
-                    keys(first: 36)
-                    keys(first: 46).overlay(alignment: .topLeading) { led(time: time).offset(x: 5, y: 5) }
-                        .zIndex(1)
-                    keys(first: 58)
-                }.padding(8)
+            // 各行の左端のキーは、Mac のキーボードと同じ幅にする。Caps Lock の行を縦の中央に置き、
+            // 上下と右に向かって透明にして、イラストの端で消す。
+            VStack(alignment: .leading, spacing: Self.gap) {
+                keys([1]) // ` と数字
+                keys([1.5]) // tab
+                keys([1.75]).overlay(alignment: .topLeading) { led(time: time).offset(x: 5, y: 5) }
+                    .zIndex(1)
+                keys([2.25]) // shift
+                keys([1, 1, 1, 1.25, 6]) // fn、control、option、command、スペース
             }
-            .offset(x: 16, y: 16)
+            .padding(8)
+            .background(.quinary, in: RoundedRectangle(cornerRadius: 10))
+            .padding(.leading, FeedbackIllustrationLayout.leading)
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .leading)
+            .mask {
+                LinearGradient(
+                    stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.35),
+                            .init(color: .black, location: 0.65), .init(color: .clear, location: 1)],
+                    startPoint: .top, endPoint: .bottom,
+                )
+            }
+            .mask {
+                LinearGradient(
+                    stops: [.init(color: .black, location: 0.5), .init(color: .clear, location: 1)],
+                    startPoint: .leading, endPoint: .trailing,
+                )
+            }
         }
     }
 
-    private func keys(first: CGFloat) -> some View {
-        HStack(spacing: 5) {
-            ForEach(0 ..< 7) { index in
+    /// 先頭のキーを文字キー何個分の幅かで並べ、残りを文字キーで右端の外まで埋める。
+    private func keys(_ widths: [CGFloat]) -> some View {
+        let widths = widths + Array(repeating: 1, count: 8 - widths.count)
+        return HStack(spacing: Self.gap) {
+            ForEach(widths.indices, id: \.self) { index in
                 RoundedRectangle(cornerRadius: 4).fill(.quaternary)
-                    .frame(width: index == 0 ? first : 24, height: 24)
+                    .frame(width: widths[index] * (Self.key + Self.gap) - Self.gap, height: Self.key)
             }
         }
     }
@@ -141,8 +184,8 @@ struct HUDIllustration: View {
                 hud(symbol: symbol, time: time)
                     .frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 12)
             }
-            .frame(width: 160, height: 92)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.leading, FeedbackIllustrationLayout.leading)
+            .padding([.vertical, .trailing], FeedbackIllustrationLayout.edge)
         }
     }
 

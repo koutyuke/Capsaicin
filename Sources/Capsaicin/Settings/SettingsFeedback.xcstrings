@@ -18,6 +18,23 @@
         }
       }
     },
+    "hud.description.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HUD Feedback"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HUDによるフィードバック"
+          }
+        }
+      }
+    },
     "hud.group.title" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -65,6 +82,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スリープ防止がオンの間、キーボードのCaps Lock LEDを点灯させます。入力状態には影響しないため、普段通りのキー入力のまま目印として活用できます。"
+          }
+        }
+      }
+    },
+    "led.description.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LED Feedback"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LEDによるフィードバック"
           }
         }
       }
