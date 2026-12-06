@@ -223,7 +223,10 @@ extension SettingsView {
     @ViewBuilder
     private var feedback: some View {
         Section(SettingsSection.feedback.text("led.group.title")) {
-            SettingsFeedbackBanner(text: SettingsSection.feedback.text("led.description")) {
+            SettingsFeedbackBanner(
+                title: SettingsSection.feedback.text("led.description.title"),
+                text: SettingsSection.feedback.text("led.description"),
+            ) {
                 LEDIllustration()
             }
         }
@@ -238,7 +241,10 @@ extension SettingsView {
             }
         }
         Section(SettingsSection.feedback.text("hud.group.title")) {
-            SettingsFeedbackBanner(text: SettingsSection.feedback.text("hud.description")) {
+            SettingsFeedbackBanner(
+                title: SettingsSection.feedback.text("hud.description.title"),
+                text: SettingsSection.feedback.text("hud.description"),
+            ) {
                 HUDIllustration()
             }
         }
