@@ -223,11 +223,15 @@ extension SettingsView {
     @ViewBuilder
     private var feedback: some View {
         Section(SettingsSection.feedback.text("led.group.title")) {
-            SettingsFeedbackBanner(text: SettingsSection.feedback.text("led.description")) {
+            SettingsFeedbackBanner(
+                title: SettingsSection.feedback.text("led.description.title"),
+                text: SettingsSection.feedback.text("led.description"),
+                symbol: "custom.capsaicin.led.fill",
+            ) {
                 LEDIllustration()
             }
+            toggle(.feedback, "led", \.notifiesWithLED, child: true)
         }
-        Section { toggle(.feedback, "led", \.notifiesWithLED, symbol: "custom.capsaicin.led.fill") }
         if model.app.hasVirtualKeyboard {
             Section {
                 SettingsRow(
@@ -238,11 +242,15 @@ extension SettingsView {
             }
         }
         Section(SettingsSection.feedback.text("hud.group.title")) {
-            SettingsFeedbackBanner(text: SettingsSection.feedback.text("hud.description")) {
+            SettingsFeedbackBanner(
+                title: SettingsSection.feedback.text("hud.description.title"),
+                text: SettingsSection.feedback.text("hud.description"),
+                symbol: "capsule.bottomhalf.filled",
+            ) {
                 HUDIllustration()
             }
+            toggle(.feedback, "hud", \.showsHUD, child: true)
         }
-        Section { toggle(.feedback, "hud", \.showsHUD, symbol: "capsule.bottomhalf.filled") }
     }
 
     @ViewBuilder

@@ -1,23 +1,52 @@
 import AppKit
 import SwiftUI
 
-/// 「フィードバック」の各セクションの先頭に置く、説明文とイラストのカード。
 struct SettingsFeedbackBanner<Illustration: View>: View {
+    let title: String
     let text: String
+    let symbol: String
     @ViewBuilder var illustration: () -> Illustration
 
     var body: some View {
-        HStack(spacing: 16) {
-            Text(text).font(.callout).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(alignment: .top, spacing: 16) {
+            HStack(alignment: .titleCenter, spacing: 8) {
+                Image(symbol: symbol, bundle: Bundle(for: SettingsWindowController.self))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 20)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).accessibilityAddTraits(.isHeader)
+                        .alignmentGuide(.titleCenter) { $0[VerticalAlignment.center] }
+                    Text(text).font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            .padding(.vertical, FeedbackBannerLayout.textInset - FeedbackBannerLayout.formRowInset)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
             // システム設定と同じく、イラストはカードの右端と上下端まで広げ、カードの角で切り取らせる。
             // 負の余白は、grouped の Form が行に持たせる余白（上下左右 10 pt）を打ち消す。
-            illustration().frame(width: 200, height: 116, alignment: .topLeading)
-                .padding(.trailing, -10).padding(.vertical, -10)
+            illustration()
+                .frame(width: FeedbackBannerLayout.illustrationWidth)
+                .frame(
+                    minHeight: FeedbackBannerLayout.illustrationHeight,
+                    idealHeight: FeedbackBannerLayout.illustrationHeight,
+                    maxHeight: .infinity,
+                )
+                .padding(.trailing, -FeedbackBannerLayout.formRowInset)
+                .padding(.vertical, -FeedbackBannerLayout.formRowInset)
                 .accessibilityHidden(true)
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
+}
+
+private enum FeedbackBannerLayout {
+    static let formRowInset: CGFloat = 10
+    static let textInset: CGFloat = 12
+    static let illustrationWidth: CGFloat = 200
+    static let illustrationHeight: CGFloat = 126
+    static let drawingLeading: CGFloat = 20
+    static let screenInset: CGFloat = 12
 }
 
 /// LED と HUD のイラストが同じ周期で動くよう、共通の時計から求めた1周期の中の経過秒から、各部の状態を決める。
@@ -90,27 +119,51 @@ private struct FeedbackTimeline<Content: View>: View {
 /// キーボードの左側を描き、Caps Lock の LED を点灯・消灯させる。点いた直後だけ輪を広げ、その後は点いたまま保つ。
 /// 実際の LED は点滅しないので、点灯中に明るさを揺らさない。
 struct LEDIllustration: View {
+    private static let key: CGFloat = 28
+    private static let gap: CGFloat = 5
+    private static let keysPerRow = 8
+    private static let numberRow: [CGFloat] = [1]
+    private static let tabRow: [CGFloat] = [1.5]
+    private static let capsLockRow: [CGFloat] = [1.75]
+    private static let shiftRow: [CGFloat] = [2.25]
+    private static let modifierRow: [CGFloat] = [1, 1, 1, 1.25, 6]
+
     var body: some View {
         FeedbackTimeline { time in
-            ZStack(alignment: .topLeading) {
-                RoundedRectangle(cornerRadius: 10).fill(.quinary)
-                    .frame(width: 260, height: 130)
-                VStack(alignment: .leading, spacing: 5) {
-                    keys(first: 36)
-                    keys(first: 46).overlay(alignment: .topLeading) { led(time: time).offset(x: 5, y: 5) }
-                        .zIndex(1)
-                    keys(first: 58)
-                }.padding(8)
+            VStack(alignment: .leading, spacing: Self.gap) {
+                keys(Self.numberRow)
+                keys(Self.tabRow)
+                keys(Self.capsLockRow).overlay(alignment: .topLeading) { led(time: time).offset(x: 5, y: 5) }
+                    .zIndex(1)
+                keys(Self.shiftRow)
+                keys(Self.modifierRow)
             }
-            .offset(x: 16, y: 16)
+            .padding(8)
+            .background(.quinary, in: RoundedRectangle(cornerRadius: 10))
+            .padding(.leading, FeedbackBannerLayout.drawingLeading)
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .leading)
+            .mask {
+                LinearGradient(
+                    stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.35),
+                            .init(color: .black, location: 0.65), .init(color: .clear, location: 1)],
+                    startPoint: .top, endPoint: .bottom,
+                )
+            }
+            .mask {
+                LinearGradient(
+                    stops: [.init(color: .black, location: 0.5), .init(color: .clear, location: 1)],
+                    startPoint: .leading, endPoint: .trailing,
+                )
+            }
         }
     }
 
-    private func keys(first: CGFloat) -> some View {
-        HStack(spacing: 5) {
-            ForEach(0 ..< 7) { index in
+    private func keys(_ leadingKeyUnits: [CGFloat]) -> some View {
+        let units = leadingKeyUnits + Array(repeating: 1, count: Self.keysPerRow - leadingKeyUnits.count)
+        return HStack(spacing: Self.gap) {
+            ForEach(units.indices, id: \.self) { index in
                 RoundedRectangle(cornerRadius: 4).fill(.quaternary)
-                    .frame(width: index == 0 ? first : 24, height: 24)
+                    .frame(width: units[index] * (Self.key + Self.gap) - Self.gap, height: Self.key)
             }
         }
     }
@@ -141,8 +194,8 @@ struct HUDIllustration: View {
                 hud(symbol: symbol, time: time)
                     .frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 12)
             }
-            .frame(width: 160, height: 92)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.leading, FeedbackBannerLayout.drawingLeading)
+            .padding([.vertical, .trailing], FeedbackBannerLayout.screenInset)
         }
     }
 

@@ -49,7 +49,8 @@ enum AppComposition {
         )
         return AppRuntime(
             model: model,
-            updateLaunchAtLogin: LoginItem.update,
+            // Debug の保存値は全 worktree で共有されるので、Debug はログイン項目に登録せず、残った登録を外す。
+            updateLaunchAtLogin: isDebug ? { _ in try LoginItem.update(false) } : LoginItem.update,
             reregisterHelper: {
                 await registration.reregisterIfNeeded(isBlocking: { model.status.isBlocking })
             },

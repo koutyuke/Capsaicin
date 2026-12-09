@@ -29,7 +29,7 @@
 - **Sleep Prevention**: Prevent idle sleep, display sleep, manual sleep, and more—all within a single app.
 - **Keep Awake with Display Closed**: Control behavior when closing your MacBook's display. In addition to default system sleep, you can choose display sleep, keep the screen on, or set screen brightness to 0 when closed.
 - **Automatic Deactivation**: Automatically restore normal sleep settings via timers, a scheduled time of day, or when the battery level drops low.
-- **Multiple Ways to Control**: Start and end sleep prevention from the menu bar, configurable hotkeys, or the command line (CLI).
+- **Multiple Ways to Control**: Start and end sleep prevention from the menu bar, a configurable hotkey (⌃⌥⌘C by default), or the command line (CLI).
 - **HUD Notifications**: Receive on-screen notifications for status toggles and app warnings.
 - **Status via Caps Lock LED**: The Caps Lock LED lights up while sleep prevention is active, allowing you to check the status without looking at the screen. The actual Caps Lock typing state is not modified, and Input Monitoring permissions are not required.
 - **Minimal Root Privileges**: Privileged operations requiring root are isolated into a small helper tool; root access is never requested for anything else.

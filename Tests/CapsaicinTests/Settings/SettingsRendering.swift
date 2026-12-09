@@ -27,7 +27,9 @@ extension SettingsTests {
         let fixture = AppFixture()
         let model = SettingsModel(app: fixture.model, helper: .init(state: { state }, perform: { _ in .cancelled },
                                                                     completed: { _, _ in }))
-        let defaults = try #require(UserDefaults(suiteName: "HelperRows-" + UUID().uuidString))
+        let temporaryDefaults = try TemporarySettingsDefaults()
+        defer { temporaryDefaults.remove() }
+        let defaults = temporaryDefaults.defaults
         let view = SettingsView(model: model, hotkey: HotkeyController(save: { _ in true }),
                                 selection: SettingsSelection(defaults: defaults), quit: {}).helper
         let approvalHelp = SettingsSection.helper.text("status.requiresApproval.help")
@@ -68,7 +70,9 @@ extension SettingsTests {
     @Test("SPEC-SET-002 SPEC-SET-006 バッテリーは独立した見出しを持ち、内蔵バッテリーがなければグループごと出さない",
           arguments: [false, true], [false, true])
     func batteryGroup(hasBattery: Bool, enabled: Bool) throws {
-        let defaults = try #require(UserDefaults(suiteName: "SettingsBattery-" + UUID().uuidString))
+        let temporaryDefaults = try TemporarySettingsDefaults()
+        defer { temporaryDefaults.remove() }
+        let defaults = temporaryDefaults.defaults
         let view = SettingsView(
             model: makeModel(hasBattery: hasBattery, conditionsEnabled: enabled),
             hotkey: HotkeyController(save: { _ in true }), selection: SettingsSelection(defaults: defaults), quit: {},
@@ -112,10 +116,11 @@ extension SettingsTests {
     @Test("SPEC-SET-005 SPEC-UI-005 説明文は項目名で足りない行だけに置き、親がオフでも増やさない",
           arguments: [false, true], [false, true])
     func sleepInfoButtons(hasLid: Bool, conditionsEnabled: Bool) throws {
-        let defaults = try #require(UserDefaults(suiteName: "SettingsInfo-" + UUID().uuidString))
+        let temporaryDefaults = try TemporarySettingsDefaults()
+        defer { temporaryDefaults.remove() }
+        let defaults = temporaryDefaults.defaults
         let selection = SettingsSelection(defaults: defaults)
         selection.section = .sleep
-        defer { defaults.removeObject(forKey: "settingsSection") }
         let model = makeModel(hasLid: hasLid, conditionsEnabled: conditionsEnabled)
         let view = SettingsView(
             model: model,
@@ -196,7 +201,9 @@ extension SettingsTests {
     func aboutQuit() async throws {
         _ = NSApplication.shared
         let app = try appBundle()
-        let defaults = try #require(UserDefaults(suiteName: "AboutQuit-" + UUID().uuidString))
+        let temporaryDefaults = try TemporarySettingsDefaults()
+        defer { temporaryDefaults.remove() }
+        let defaults = temporaryDefaults.defaults
         let selection = SettingsSelection(defaults: defaults)
         var quits = 0
         // Form の仮想 AX ノードはプロセス内では列挙できないため、同じフッターを単独で描画する。

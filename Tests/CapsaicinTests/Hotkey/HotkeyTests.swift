@@ -20,6 +20,27 @@ struct HotkeyTests {
         #expect(!controller.hasError && controller.shortcut == nil && saved == nil)
     }
 
+    @Test("SPEC-SET-002 SPEC-KEY-002 既定値は⌃⌥⌘Cで、記録欄で受け付ける組み合わせである")
+    func initialShortcut() {
+        let shortcut = KeyboardShortcuts.Shortcut(.c, modifiers: [.control, .option, .command])
+        #expect(HotkeyController.name.initialShortcut == shortcut)
+        #expect(HotkeyController { _ in true }.assign(shortcut))
+    }
+
+    @Test("SPEC-KEY-002 外した割り当ては、起動し直しても既定値に戻さない")
+    func removedInitialShortcut() throws {
+        let initial = try #require(HotkeyController.name.initialShortcut)
+        // 本物の名前の保存値に触れないよう、同じ既定値を持つ使い捨ての名前を起動ごとに作り直す。
+        let rawValue = "capsaicinTests-" + UUID().uuidString
+        // 既定値のない名前で外すと保存値ごと消えるので、後片付けに使う。
+        let cleanup = try #require(KeyboardShortcuts.Name(rawValue: rawValue))
+        defer { KeyboardShortcuts.setShortcut(nil, for: cleanup) }
+        let firstLaunch = KeyboardShortcuts.Name(rawValue, initial: initial)
+        #expect(KeyboardShortcuts.getShortcut(for: firstLaunch) == initial)
+        KeyboardShortcuts.setShortcut(nil, for: firstLaunch)
+        #expect(KeyboardShortcuts.getShortcut(for: KeyboardShortcuts.Name(rawValue, initial: initial)) == nil)
+    }
+
     @Test("SPEC-KEY-002 DEC-KEY-001 修飾キーなしとCaps Lockは保存しない")
     func invalidKeys() {
         let controller = HotkeyController { _ in Issue.record("不正なキーを保存しない"); return true }

@@ -70,8 +70,9 @@ extension SettingsTests {
           arguments: ["done", "return", "escape"])
     func licenseSheet(dismissal: String) async throws {
         _ = NSApplication.shared
-        let defaults = try #require(UserDefaults(suiteName: "AboutLicenseView-" + UUID().uuidString))
-        defer { defaults.removeObject(forKey: "settingsSection") }
+        let temporaryDefaults = try TemporarySettingsDefaults()
+        defer { temporaryDefaults.remove() }
+        let defaults = temporaryDefaults.defaults
         let selection = SettingsSelection(defaults: defaults)
         selection.section = .about
         let app = try appBundle()
