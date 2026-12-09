@@ -6,7 +6,11 @@ import SwiftUI
 @MainActor
 @Observable
 final class HotkeyController {
-    static let name = KeyboardShortcuts.Name("toggleSleepBlocking")
+    /// 既定値を持たせる理由と、保存値がない既存の利用者への影響は DEC-KEY-003。
+    static let name = KeyboardShortcuts.Name(
+        "toggleSleepBlocking",
+        initial: KeyboardShortcuts.Shortcut(.c, modifiers: [.control, .option, .command]),
+    )
     private(set) var shortcut: KeyboardShortcuts.Shortcut?
     private(set) var hasError = false
     private let save: (KeyboardShortcuts.Shortcut?) -> Bool
