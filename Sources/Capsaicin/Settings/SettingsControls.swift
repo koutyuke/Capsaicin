@@ -8,7 +8,7 @@ extension Image {
     }
 }
 
-private extension VerticalAlignment {
+extension VerticalAlignment {
     /// 項目名の中心。説明文があっても、アイコンと右の操作を項目名の行にそろえる。
     enum TitleCenter: AlignmentID {
         static func defaultValue(in dimensions: ViewDimensions) -> CGFloat {

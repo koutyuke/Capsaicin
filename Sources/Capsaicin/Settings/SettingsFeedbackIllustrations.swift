@@ -4,15 +4,23 @@ import SwiftUI
 struct SettingsFeedbackBanner<Illustration: View>: View {
     let title: String
     let text: String
+    let symbol: String
     @ViewBuilder var illustration: () -> Illustration
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.headline).accessibilityAddTraits(.isHeader)
-                Text(text).font(.callout).foregroundStyle(.secondary)
+            HStack(alignment: .titleCenter, spacing: 8) {
+                Image(symbol: symbol, bundle: Bundle(for: SettingsWindowController.self))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 20)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).accessibilityAddTraits(.isHeader)
+                        .alignmentGuide(.titleCenter) { $0[VerticalAlignment.center] }
+                    Text(text).font(.callout).foregroundStyle(.secondary)
+                }
             }
-            .padding([.leading, .vertical], FeedbackBannerLayout.textInset - FeedbackBannerLayout.formRowInset)
+            .padding(.vertical, FeedbackBannerLayout.textInset - FeedbackBannerLayout.formRowInset)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             // システム設定と同じく、イラストはカードの右端と上下端まで広げ、カードの角で切り取らせる。
