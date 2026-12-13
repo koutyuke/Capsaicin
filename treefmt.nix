@@ -13,6 +13,7 @@
   settings = {
     global.excludes = [
       "docs/**"
+      "site/**"
       ".t3-code/**"
       ".build/**"
       "**/.build/**"

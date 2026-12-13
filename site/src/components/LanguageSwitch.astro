@@ -1,0 +1,14 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+interface Props {
+  locale: "en" | "ja";
+  page: string;
+}
+
+const { locale, page } = Astro.props;
+---
+
+<a href={getRelativeLocaleUrl(locale, page)} lang={locale} hreflang={locale}>
+  {locale === "ja" ? "日本語" : "English"}
+</a>

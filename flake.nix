@@ -25,6 +25,8 @@
         packages = with pkgs; [
           just
           xcodegen
+          nodejs_24
+          pnpm
           swiftformat
           swiftlint
           clang-tools
