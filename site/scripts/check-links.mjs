@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 import { check, LinkState } from "linkinator";
 
-import config from "./astro.config.mjs";
+import config from "../astro.config.mjs";
 
 // hreflang などの絶対 URL も公開前の HTML で検査するため、書き換え先のポートを指定する。
 const port = 4322;
