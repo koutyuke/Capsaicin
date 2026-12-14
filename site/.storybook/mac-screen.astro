@@ -1,0 +1,29 @@
+---
+// mac/ の部品は MacBook の画面の中に置かれる前提で、文字の設定と、
+// スリープ防止の状態による表示の切り替えを MacBook から受け取る。ストーリーではここで与える。
+interface Props {
+  blockSize?: string;
+  inlineSize?: string;
+  preventing?: boolean;
+}
+
+const { blockSize, inlineSize, preventing = false } = Astro.props;
+---
+
+<div class="screen" style={{ blockSize, inlineSize }} data-preventing={String(preventing)} data-hud="shown">
+  <slot />
+</div>
+
+<style>
+  .screen {
+    color: rgb(0 0 0 / 85%);
+    font-family: var(--font-mac);
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  [data-preventing="true"] :global([data-when="off"]),
+  [data-preventing="false"] :global([data-when="on"]) {
+    display: none;
+  }
+</style>
