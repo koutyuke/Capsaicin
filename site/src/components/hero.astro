@@ -132,7 +132,7 @@ const s = strings(Astro.currentLocale).hero;
       }
     }
 
-    /* MacBook は margin-inline: auto で中央に置き、最小幅より狭いときは右端を揃えて左をはみ出させる。 */
+    /* 余白があれば MacBook の margin-inline: auto が優先され、幅が足りないときだけ flex-end が効く。 */
     .preview {
       container-type: inline-size;
       display: flex;

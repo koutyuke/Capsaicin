@@ -23,7 +23,7 @@ export default defineConfig({
       weights: [500, 600, 800],
       styles: ["normal"],
       subsets: ["latin"],
-      // Chrome の system-ui は日本語を含まず、sans-serif では W3 と W6 しかないヒラギノ角ゴ ProN になる。全ウェイトがあるヒラギノ角ゴシックをその前に置く。
+      // macOS 版 Chrome で日本語の太さが W3 と W6 に限られないよう、sans-serif より先に Hiragino Sans を指定する。
       fallbacks: ["system-ui", "Hiragino Sans", "sans-serif"],
     },
     {
@@ -33,7 +33,6 @@ export default defineConfig({
       weights: [600],
       styles: ["normal"],
       fallbacks: ["cursive"],
-      // デモの手書きのヒントにしか使わないので、その文字だけを読み込む。
       options: {
         experimental: {
           glyphs: [...new Set(["en", "ja"].flatMap((locale) => [...strings(locale).mac.hint]))],
