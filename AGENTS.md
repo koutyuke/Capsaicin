@@ -46,6 +46,7 @@ Nix は以下のツールを `flake.lock` で固定して供給する。Swift �
 | ツール                                 | 用途                                                                |
 | -------------------------------------- | ------------------------------------------------------------------- |
 | just、XcodeGen                         | コマンドの入口、`project.yml` からの Xcode プロジェクト生成         |
+| Node.js 24、pnpm                       | Web サイトの開発、依存関係の管理、検証、ビルド                      |
 | SwiftFormat（nicklockwood）、SwiftLint | Swift の整形、整形以外の lint                                       |
 | clang-tools                            | C の clang-format                                                   |
 | Prettier、markdownlint-cli2            | Markdown・YAML・JSON の整形、Markdown の lint                       |
@@ -58,6 +59,8 @@ Nix は以下のツールを `flake.lock` で固定して供給する。Swift �
 | lefthook                               | Git フックの実行と、実行環境に lefthook があることの確認            |
 
 アプリは `Sources/Capsaicin/`、CLI は `Sources/capsaicin-cli/`、C ヘルパーは `Sources/capsaicin-helper/` に置く。SwiftPM の3モジュールは `Packages/CapsaicinKit/` に置く。ソースはディレクトリ単位で指定しているので、既存フォルダーへの Swift ファイル追加で `project.yml` を編集する必要はない。ビルドとアプリのテストは必ずプロジェクト生成を先に実行する。
+
+Web サイトは `site/` に置き、Astro で静的な HTML を生成する。ルートの treefmt と markdownlint は `site/` を対象から外す。
 
 String Catalog は機能フォルダーごとに別のテーブルを置き、`Text` の `tableName` で指定する。雛形は `Sources/Capsaicin/MenuBar/MenuBar.xcstrings`、開発言語は `en` である。すべてのキーに英語と日本語の値を持たせる。Xcode は String Catalog を開くたびに独自の形（`"key" : value`、末尾の改行なし）で書き直すので、その形を正として自動整形の対象から除く。手で編集するときもこの形に合わせる。`bundle.localizedString(forKey:)` などでコードから動的に引くキーは、Xcode がコードから見つけられず `stale` を付けるので、`"extractionState" : "manual"` を付ける。`fmt-check` は `stale` のキーが残っていると失敗する。CLI の内部ターゲット名は `CapsaicinCLI` とする。アプリ名と大小文字だけが違うターゲット名にすると、中間出力が衝突するためである。生成物の名前は `capsaicin` のままである。
 
@@ -95,9 +98,11 @@ Git で追跡するスキルは、このリポジトリの手順に依存する 
 | `fmt-check`        | 一時コピー上で treefmt を実行し、元のファイルを変えずに各言語と justfile の整形差分を検出する。String Catalog に `stale` のキーがないことも確かめる                                         |
 | `lint-code`        | SwiftLint、markdownlint-cli2、ShellCheck、Ruff、statix、deadnix を実行する                                                                                                                  |
 | `lint-docs`        | `docs/documentation-management.md` が定める文書の構造と参照を検査する                                                                                                                       |
-| `lint-build-tools` | CI が Nix を使わずに入れる `just` と XcodeGen の版（`.github/build-tools.env`）が `flake.lock` の版と一致するかを確かめる                                                                   |
+| `lint-build-tools` | devShell の just、XcodeGen、Node.js の版を `.github/build-tools.env` と、pnpm の版を `site/package.json` の `packageManager` と照合する。Sparkle の版は `project.yml` と照合する            |
 | `lint`             | `lint-code`、`lint-docs`、`lint-build-tools` を実行する                                                                                                                                     |
 | `check`            | `fmt-check`、`lint`、`test` を順に実行する                                                                                                                                                  |
+
+Web サイトの検証は `just check` とは別に、devShell の `site/` で `pnpm install --frozen-lockfile` の後に `pnpm run check` を実行する。整形、lint、型、ビルド、内部リンクと画像の参照を検査する。ルートからは `nix develop --command bash -c 'cd site && pnpm install --frozen-lockfile && pnpm run check'` で実行できる。
 
 文書の移行と衝突しないよう、`docs/` は自動整形と Markdown lint の対象から除き、`lint-docs` で構造を検査する。`*.tpl.*` は文書の構造検査から除く。移行中の文書で検査が落ちても、チケットの範囲外のファイルを直してはならない。
 

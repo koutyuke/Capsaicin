@@ -59,11 +59,21 @@ jobs:
       - name: Run ${{ matrix.recipe }}
         run: just ${{ matrix.recipe }}
 
+  website:
+    name: Website checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/website-checks
+
   # CI の合否はこのジョブだけで判断する。どれかが失敗・取り消し・スキップなら失敗にする。
   passed:
     name: All checks passed
     if: always()
-    needs: [lint, test]
+    needs: [lint, test, website]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

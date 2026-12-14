@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: false
+
+# Linkinator 8.1.0 が指定する glob 13 系には GHSA-c6wh-w8c3-cv3g と GHSA-qxr8-q827-836c の修正版がない。
+overrides:
+  "linkinator@8.1.0>glob": "15.0.3"

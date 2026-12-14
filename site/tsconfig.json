@@ -1,0 +1,8 @@
+{
+  "extends": ["astro/tsconfigs/base", "@tsconfig/strictest/tsconfig.json"],
+  "compilerOptions": {
+    "moduleDetection": "force",
+    "erasableSyntaxOnly": true
+  },
+  "include": [".astro/types.d.ts", ".storybook", "src"]
+}
