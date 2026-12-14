@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "fmt": "eslint . --fix && prettier --write .",
-    "check": "prettier --check . && eslint . && stylelint 'src/**/*.{css,astro}' && astro check && pnpm run build && pnpm run check:links",
+    "check": "prettier --check . && eslint . && stylelint 'src/**/*.{css,astro}' && astro check && pnpm run build && pnpm run check:app-strings && pnpm run check:links",
+    "check:app-strings": "node scripts/check-app-strings.mjs",
     "check:links": "node scripts/check-links.mjs",
     "sb": "storybook dev -p 6006"
   },

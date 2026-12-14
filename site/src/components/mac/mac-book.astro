@@ -49,8 +49,8 @@ const s = strings(Astro.currentLocale).mac;
       <div class="hud">
         <Hud />
       </div>
-      <div class="dimmer"></div>
     </div>
+    <div class="dimmer"></div>
   </div>
 </div>
 
@@ -157,6 +157,7 @@ const s = strings(Astro.currentLocale).mac;
       --visible-shift: max(0px, (100cqi - var(--slot-width)) / 2);
       --screen-radius: 2.5cqi;
 
+      position: relative;
       padding: var(--bezel) var(--bezel) 0;
       border-radius: calc(var(--screen-radius) + var(--bezel)) calc(var(--screen-radius) + var(--bezel)) 0 0;
       background: #0c0c0e;
@@ -245,8 +246,11 @@ const s = strings(Astro.currentLocale).mac;
       pointer-events: none;
     }
 
+    /* 画面の中に置くと、角の縁で画面の背景と一緒に切り抜かれ、覆いきれない背景が透ける。画面の外から1px大きく重ねる。 */
     .dimmer {
-      inset: 0;
+      position: absolute;
+      inset: calc(var(--bezel) - 1px) calc(var(--bezel) - 1px) 0;
+      border-radius: calc(var(--screen-radius) + 1px) calc(var(--screen-radius) + 1px) 0 0;
       background: black;
       opacity: 0;
       pointer-events: none;

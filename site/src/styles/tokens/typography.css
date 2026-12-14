@@ -1,0 +1,20 @@
+:root {
+  --font-sans: var(--font-inter);
+  --font-mac: -apple-system, blinkmacsystemfont, var(--font-inter);
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-6xl: clamp(2.25rem, 1.35rem + 3.75vi, 3.75rem);
+  --leading-2: 1.25rem;
+  --leading-3: 1.5rem;
+  --leading-4: 1.75rem;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-extrabold: 800;
+  --text-sm-medium: var(--font-weight-medium) var(--font-size-sm) / var(--leading-2) var(--font-sans);
+  --text-base-medium: var(--font-weight-medium) var(--font-size-base) / var(--leading-3) var(--font-sans);
+  --text-base-semibold: var(--font-weight-semibold) var(--font-size-base) / var(--leading-3) var(--font-sans);
+  --text-lg-medium: var(--font-weight-medium) var(--font-size-lg) / var(--leading-4) var(--font-sans);
+  --text-lg-semibold: var(--font-weight-semibold) var(--font-size-lg) / var(--leading-4) var(--font-sans);
+  --text-6xl-extrabold: var(--font-weight-extrabold) var(--font-size-6xl) / 1 var(--font-sans);
+}

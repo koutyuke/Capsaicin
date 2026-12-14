@@ -1,21 +1,9 @@
-@import url("@radix-ui/colors/tomato.css");
-@import url("@radix-ui/colors/tomato-dark.css") (prefers-color-scheme: dark);
-
-:root {
-  color-scheme: light dark;
-
-  --background: var(--tomato-1);
-  --text: var(--tomato-12);
-  --accent: var(--tomato-11);
-
-  background: var(--background);
-  color: var(--text);
-  font:
-    112.5%/1.6 system-ui,
-    sans-serif;
-}
-
-a {
-  color: var(--accent);
-  text-underline-offset: 0.2em;
-}
+@import url("./reset.css") layer(reset);
+@import url("@radix-ui/colors/slate.css") layer(tokens);
+@import url("@radix-ui/colors/red.css") layer(tokens);
+@import url("@radix-ui/colors/pink.css") layer(tokens);
+@import url("./tokens/color.css") layer(tokens);
+@import url("./tokens/typography.css") layer(tokens);
+@import url("./tokens/space.css") layer(tokens);
+@import url("./tokens/motion.css") layer(tokens);
+@import url("./base.css") layer(base);
