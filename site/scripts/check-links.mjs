@@ -4,7 +4,6 @@ import { check, LinkState } from "linkinator";
 
 import config from "../astro.config.mjs";
 
-// hreflang などの絶対 URL も公開前の HTML で検査するため、書き換え先のポートを指定する。
 const port = 4322;
 const local = `http://127.0.0.1:${port}/`;
 const published = new RegExp(`^${RegExp.escape(config.site)}/`);

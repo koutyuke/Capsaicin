@@ -1,0 +1,22 @@
+---
+interface Props {
+  width: string;
+}
+
+const { width } = Astro.props;
+---
+
+<span class="skeleton" style={{ inlineSize: width }}></span>
+
+<style>
+  @layer components {
+    .skeleton {
+      display: block;
+      flex: none;
+      max-inline-size: 100%;
+      block-size: 6px;
+      border-radius: var(--radius-full);
+      background: var(--skeleton-color, rgb(0 0 0 / 14%));
+    }
+  }
+</style>

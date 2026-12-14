@@ -1,0 +1,110 @@
+---
+import CheckmarkCircle from "../../icons/sf/checkmark.circle.fill.svg";
+import Skeleton from "./skeleton.astro";
+import Window from "./window.astro";
+---
+
+<Window toolbar>
+  <span slot="titlebar" class="title">
+    <Skeleton width="96px" />
+  </span>
+  <div class="messages">
+    <div class="request">
+      <Skeleton width="148px" />
+      <Skeleton width="96px" />
+    </div>
+    <div class="reply">
+      <Skeleton width="200px" />
+      <Skeleton width="168px" />
+      <ul>
+        <li>
+          <CheckmarkCircle class="done" />
+          <Skeleton width="112px" />
+        </li>
+        <li>
+          <CheckmarkCircle class="done" />
+          <Skeleton width="92px" />
+        </li>
+        <li class="running">
+          <span class="spinner"></span>
+          <Skeleton width="132px" />
+        </li>
+      </ul>
+    </div>
+  </div>
+</Window>
+
+<style>
+  @layer components {
+    .title {
+      flex: 1;
+    }
+
+    .messages {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 20px;
+      padding: 8px 20px 24px;
+    }
+
+    .request {
+      --skeleton-color: rgb(10 132 255 / 35%);
+
+      display: grid;
+      gap: 8px;
+      align-self: end;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgb(10 132 255 / 10%);
+    }
+
+    .reply {
+      display: grid;
+      gap: 8px;
+    }
+
+    ul {
+      display: grid;
+      gap: 8px;
+      margin-block-start: 8px;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .done {
+      color: #34c759;
+      font-size: 13px;
+    }
+
+    .running {
+      --skeleton-color: rgb(0 0 0 / 24%);
+    }
+
+    .spinner {
+      inline-size: 13px;
+      block-size: 13px;
+      border: 2px solid rgb(0 0 0 / 12%);
+      border-block-start-color: rgb(0 0 0 / 60%);
+      border-radius: 50%;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .spinner {
+        animation: spin 0.9s linear infinite;
+      }
+    }
+
+    @keyframes spin {
+      to {
+        rotate: 1turn;
+      }
+    }
+  }
+</style>

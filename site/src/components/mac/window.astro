@@ -1,0 +1,83 @@
+---
+interface Props {
+  active?: boolean;
+  toolbar?: boolean;
+}
+
+const { active = false, toolbar = false } = Astro.props;
+---
+
+<div class:list={["window", { active }]}>
+  <div class:list={["titlebar", { toolbar }]}>
+    <span class="lights">
+      <span></span>
+      <span></span>
+      <span></span>
+    </span>
+    <slot name="titlebar" />
+  </div>
+  <slot />
+</div>
+
+<style>
+  @layer components {
+    .window {
+      display: flex;
+      flex-direction: column;
+      block-size: 100%;
+      overflow: clip;
+      border-radius: 16px;
+      background: white;
+      box-shadow:
+        0 0 0 0.5px rgb(0 0 0 / 18%),
+        0 8px 28px rgb(0 0 0 / 18%);
+
+      &.active {
+        box-shadow:
+          0 0 0 0.5px rgb(0 0 0 / 22%),
+          0 22px 60px rgb(0 0 0 / 30%);
+      }
+    }
+
+    .titlebar {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 12px;
+      block-size: 28px;
+      padding-inline: 9px;
+
+      &.toolbar {
+        block-size: 52px;
+        padding-inline: 18px;
+      }
+    }
+
+    .lights {
+      display: flex;
+      gap: 8px;
+
+      span {
+        inline-size: 12px;
+        block-size: 12px;
+        border-radius: 50%;
+        background: #dddde0;
+        box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 10%);
+      }
+    }
+
+    .active .lights span {
+      &:nth-child(1) {
+        background: #ff5f57;
+      }
+
+      &:nth-child(2) {
+        background: #febc2e;
+      }
+
+      &:nth-child(3) {
+        background: #28c840;
+      }
+    }
+  }
+</style>
