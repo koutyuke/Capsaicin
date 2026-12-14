@@ -10,7 +10,7 @@
     "fmt": "eslint . --fix && prettier --write .",
     "check": "prettier --check . && eslint . && stylelint 'src/**/*.{css,astro}' && astro check && pnpm run build && pnpm run check:links",
     "check:links": "node scripts/check-links.mjs",
-    "storybook": "storybook dev -p 6006"
+    "sb": "storybook dev -p 6006"
   },
   "dependencies": {
     "@lucide/astro": "^1.91.0",
