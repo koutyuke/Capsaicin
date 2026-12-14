@@ -23,7 +23,8 @@ export default defineConfig({
       weights: [500, 600, 800],
       styles: ["normal"],
       subsets: ["latin"],
-      fallbacks: ["system-ui", "sans-serif"],
+      // Chrome の system-ui は日本語を含まず、sans-serif では W3 と W6 しかないヒラギノ角ゴ ProN になる。全ウェイトがあるヒラギノ角ゴシックをその前に置く。
+      fallbacks: ["system-ui", "Hiragino Sans", "sans-serif"],
     },
     {
       provider: fontProviders.google(),

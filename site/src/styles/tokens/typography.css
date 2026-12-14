@@ -1,6 +1,6 @@
 :root {
   --font-sans: var(--font-inter);
-  --font-mac: -apple-system, blinkmacsystemfont, var(--font-inter);
+  --font-mac: system-ui, var(--font-inter);
   --font-size-sm: 0.875rem;
   --font-size-base: 1rem;
   --font-size-lg: 1.125rem;
