@@ -8,19 +8,20 @@ const menuBar = catalog("MenuBar");
 const hud = catalog("HUD");
 
 const sources = {
-  "menu.headerActive": menuBar["menu.header.active"],
-  "menu.headerIdle": menuBar["menu.header.idle"],
-  "menu.start": menuBar["menu.start"],
-  "menu.startSubtitle": menuBar["menu.start.subtitle.none"],
-  "menu.stop": menuBar["menu.stop"],
-  off: hud["hud.state.off"],
-  on: hud["hud.state.on"],
+  "mac.menu.headerActive": menuBar["menu.header.active"],
+  "mac.menu.headerIdle": menuBar["menu.header.idle"],
+  "mac.menu.start": menuBar["menu.start"],
+  "mac.menu.startSubtitle": menuBar["menu.start.subtitle.none"],
+  "mac.menu.stop": menuBar["menu.stop"],
+  "mac.off": hud["hud.state.off"],
+  "mac.on": hud["hud.state.on"],
+  "shutoff.choices.manual": menuBar["menu.noTimeLimit"],
 };
 
 for (const locale of ["en", "ja"]) {
-  const mac = strings(locale).mac;
+  const site = strings(locale);
   for (const [path, entry] of Object.entries(sources)) {
-    const actual = path.split(".").reduce((value, key) => value[key], mac);
-    assert.equal(actual, entry?.localizations?.[locale]?.stringUnit?.value, `mac.${path} (${locale})`);
+    const actual = path.split(".").reduce((value, key) => value[key], site);
+    assert.equal(actual, entry?.localizations?.[locale]?.stringUnit?.value, `${path} (${locale})`);
   }
 }

@@ -1,0 +1,15 @@
+---
+import { strings } from "../i18n/strings";
+import DurationTimeline from "./duration-timeline.astro";
+import FeatureSection from "./feature-section.astro";
+
+const s = strings(Astro.currentLocale).shutoff;
+---
+
+<FeatureSection id="shutoff-title" raised topic={s.topic} title={s.title}>
+  <Fragment slot="description">
+    {`${s.body} `}
+    <strong>{s.emphasis}</strong>
+  </Fragment>
+  <DurationTimeline />
+</FeatureSection>
