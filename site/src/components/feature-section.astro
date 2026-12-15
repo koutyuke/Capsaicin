@@ -1,0 +1,77 @@
+---
+interface Props {
+  id: string;
+  raised?: boolean;
+  title: { first: string; second: string };
+  topic: string;
+}
+
+const { id, raised = false, title, topic } = Astro.props;
+---
+
+<section class:list={{ raised }} aria-labelledby={id}>
+  <p class="topic">{topic}</p>
+  <h2 id={id}>
+    {title.first}
+    <br />
+    {title.second}
+  </h2>
+  <p class="description">
+    <slot name="description" />
+  </p>
+  <div class="demo">
+    <slot />
+  </div>
+</section>
+
+<style>
+  @layer components {
+    section {
+      padding-block: var(--space-32);
+      padding-inline: var(--space-4);
+      overflow: clip;
+      background: var(--color-surface);
+      text-align: center;
+    }
+
+    .raised {
+      --color-surface: var(--color-bg-raised);
+    }
+
+    .topic {
+      margin-block-end: var(--space-4);
+      color: var(--color-accent);
+      font: var(--text-lg-semibold);
+    }
+
+    h2 {
+      color: var(--color-text);
+      font: var(--text-7xl-extrabold);
+
+      &:lang(ja) {
+        word-break: auto-phrase;
+      }
+    }
+
+    .description {
+      max-inline-size: 45rem;
+      margin-block-start: var(--space-10);
+      margin-inline: auto;
+      color: var(--color-text-subtle);
+      font: var(--text-lg-medium);
+
+      :global(strong) {
+        color: var(--color-text);
+        font-weight: var(--font-weight-semibold);
+      }
+
+      :global(strong:lang(ja)) {
+        display: block;
+      }
+    }
+
+    .demo {
+      margin-block-start: var(--space-10);
+    }
+  }
+</style>

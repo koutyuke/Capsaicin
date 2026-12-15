@@ -4,6 +4,9 @@
   --color-bg: var(--slate-1);
   --color-bg-raised: var(--slate-2);
   --color-bg-control: var(--slate-4);
+
+  /* いま載っている面の色。背景を変えるセクションがこの値を上書きし、中の要素は面に溶け込む色としてこれを使う。 */
+  --color-surface: var(--color-bg);
   --color-text: var(--slate-12);
   --color-text-muted: var(--slate-11);
   --color-text-subtle: var(--slate-10);
