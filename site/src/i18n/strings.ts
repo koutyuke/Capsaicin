@@ -41,7 +41,7 @@ const ja: typeof en = {
   hero: {
     allDownloads: "すべてのバージョン",
     download: "Mac版をダウンロード",
-    lead: "アイドル状態のスリープ、ディスプレイの自動オフ、MacBookを閉じたときの動きまで自由自在に。必要なときだけ起こしておける、Macのためのスリープ管理アプリです。",
+    lead: "アイドル状態や、ディスプレイの自動オフ、MacBookを閉じたときのスリープを自由自在に。必要なときだけ起こしておける、Macのためのスリープ管理アプリです。",
     requirements: "Appleシリコン · macOS 26以降",
     source: "オープンソース（MIT）",
     sponsor: "支援する",
