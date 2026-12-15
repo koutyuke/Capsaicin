@@ -3,6 +3,7 @@
 
   --color-bg: var(--slate-1);
   --color-bg-raised: var(--slate-2);
+  --color-bg-control: var(--slate-4);
   --color-text: var(--slate-12);
   --color-text-muted: var(--slate-11);
   --color-text-subtle: var(--slate-10);
