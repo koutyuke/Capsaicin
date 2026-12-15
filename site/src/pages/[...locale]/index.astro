@@ -2,6 +2,11 @@
 import AutomaticShutoff from "../../components/automatic-shutoff.astro";
 import Hero from "../../components/hero.astro";
 import Layout from "../../layouts/layout.astro";
+
+// 既定の言語（en）は接頭辞を付けずに / へ出す。
+export function getStaticPaths() {
+  return [{ params: { locale: undefined } }, { params: { locale: "ja" } }];
+}
 ---
 
 <Layout>
