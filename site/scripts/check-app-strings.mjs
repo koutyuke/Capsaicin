@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { strings } from "../src/i18n/strings.ts";
+import { strings } from "../src/shared/i18n/strings.ts";
 
 const catalog = (name) => JSON.parse(readFileSync(`../Sources/Capsaicin/${name}/${name}.xcstrings`, "utf8")).strings;
 const menuBar = catalog("MenuBar");

@@ -1,5 +1,5 @@
-import MacScreen from "../../../.storybook/mac-screen.astro";
-import preview from "../../../.storybook/preview";
+import MacScreen from "../../../../../.storybook/mac-screen.astro";
+import preview from "../../../../../.storybook/preview";
 import Skeleton from "./skeleton.astro";
 
 const meta = preview.meta({

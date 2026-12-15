@@ -1,9 +1,9 @@
 ---
 import { InfinityIcon } from "@lucide/astro";
 
-import { strings } from "../i18n/strings";
+import { strings } from "../../../../shared/i18n/strings";
+import SegmentedControl from "../segmented-control.astro";
 import { clock, position } from "./duration";
-import SegmentedControl from "./segmented-control.astro";
 
 const locale = Astro.currentLocale ?? "en";
 const s = strings(locale).shutoff;

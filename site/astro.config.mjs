@@ -2,7 +2,7 @@ import process from "node:process";
 
 import { defineConfig, fontProviders } from "astro/config";
 
-import { strings } from "./src/i18n/strings.ts";
+import { strings } from "./src/shared/i18n/strings.ts";
 
 const base = "/Capsaicin";
 

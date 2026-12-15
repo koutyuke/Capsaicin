@@ -4,9 +4,9 @@ import "../styles/global.css";
 import { Font, getImage } from "astro:assets";
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 
-import icon from "../assets/capsaicin-icon.png";
-import SiteHeader from "../components/site-header.astro";
-import { strings } from "../i18n/strings";
+import icon from "../shared/assets/capsaicin-icon.png";
+import { strings } from "../shared/i18n/strings";
+import SiteHeader from "./site-header.astro";
 
 const locale = Astro.currentLocale ?? "en";
 const s = strings(locale);

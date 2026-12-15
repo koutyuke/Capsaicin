@@ -2,9 +2,9 @@
 import { Image } from "astro:assets";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
-import icon from "../assets/capsaicin-icon.png";
-import { repository, strings } from "../i18n/strings";
-import GitHubIcon from "../icons/github.svg";
+import icon from "../shared/assets/capsaicin-icon.png";
+import GitHubIcon from "../shared/assets/github.svg";
+import { repository, strings } from "../shared/i18n/strings";
 
 const s = strings(Astro.currentLocale);
 ---

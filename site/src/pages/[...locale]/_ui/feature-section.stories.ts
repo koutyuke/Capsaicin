@@ -1,4 +1,4 @@
-import preview from "../../.storybook/preview";
+import preview from "../../../../.storybook/preview";
 import FeatureSection from "./feature-section.astro";
 
 const meta = preview.meta({ component: FeatureSection, parameters: { layout: "fullscreen" } });

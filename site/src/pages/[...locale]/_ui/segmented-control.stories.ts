@@ -1,4 +1,4 @@
-import preview from "../../.storybook/preview";
+import preview from "../../../../.storybook/preview";
 import SegmentedControl from "./segmented-control.astro";
 
 const meta = preview.meta({ component: SegmentedControl });
