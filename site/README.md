@@ -1,0 +1,102 @@
+# Capsaicin の Web サイト
+
+`site/` は、Capsaicin を紹介する Web サイトのソースである。Astro で英語と日本語の静的な HTML を生成し、GitHub Pages の `https://koutyuke.github.io/Capsaicin/` で公開する。技術の選定と言語の URL は [`DEC-SYS-035`](../docs/meta/decisions/DEC-SYS-035-website-stack-and-locale-urls.md)、CI と公開は [`DEC-SYS-034`](../docs/meta/decisions/DEC-SYS-034-website-ci-and-pages.md)、ソースの置き方の規約は [`DEC-SYS-036`](../docs/meta/decisions/DEC-SYS-036-website-source-layout.md) にある。
+
+## 開発する
+
+devShell に入り、`site/` で次を実行する。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run dev
+```
+
+開発サーバーは `http://localhost:4321/` で開き、英語のページ `/en/` へ移る。開発中は `base` を付けないので、URL に公開時の `/Capsaicin/` は入らない。
+
+| コマンド         | 実行すること                                             |
+| ---------------- | -------------------------------------------------------- |
+| `pnpm run dev`   | 開発サーバーを起動する                                   |
+| `pnpm run sb`    | Storybook を `http://localhost:6006/` で起動する         |
+| `pnpm run fmt`   | ESLint の自動修正と Prettier の整形をかける              |
+| `pnpm run check` | 整形、lint、型、ビルド、アプリとの文言、リンクを検査する |
+| `pnpm run build` | 公開用の HTML を `dist/Capsaicin/` に出力する            |
+
+## 全体の構成
+
+```text
+site/
+├── astro.config.mjs          公開 URL、base、i18n、フォント
+├── scripts/                  pnpm run check が使う検査
+├── .storybook/               Storybook の設定と、ストーリー用の部品
+└── src/
+    ├── pages/
+    │   ├── index.astro       / を英語のページへ転送する
+    │   └── [locale]/
+    │       ├── index.astro   言語ごとのホーム
+    │       └── _ui/          ホームの区画（hero/、automatic-shutoff/）
+    ├── layouts/              <html> の骨格とヘッダー
+    ├── shared/               汎用の部品、共有のアセット、文言の辞書
+    └── styles/               リセット、デザイントークン、要素の既定
+```
+
+## 言語ごとのページ
+
+言語の一覧は `src/shared/i18n/strings.ts` の `locales` が持ち、先頭の `en` を既定の言語にする。`astro.config.mjs` の i18n はこの一覧を読み、どの言語の URL にも言語コードを付ける（`prefixDefaultLocale: true`）。
+
+`src/pages/[locale]/index.astro` は、`getStaticPaths` で `locales` から `/en/` と `/ja/` を生成する。ページを足すときは `src/pages/[locale]/{ルート}/index.astro` を作り、同じように `getStaticPaths` を書くと、両方の言語のページができる。コンポーネントは、URL から決まる `Astro.currentLocale` で言語を知る。`src/pages/index.astro` は、`/` に英語のページへすぐに移る転送用の HTML を出す。
+
+画面の文言は `strings(locale)` で引く。日本語の辞書は英語の辞書と同じ型を持つので、キーの過不足は `astro check` が見つける。デモのうちアプリと同じ文言（メニュー、HUD、時間の制限の選択肢）は、`scripts/check-app-strings.mjs` がアプリの String Catalog（`Sources/Capsaicin/MenuBar/MenuBar.xcstrings`、`Sources/Capsaicin/HUD/HUD.xcstrings`）と照合する。
+
+## ページの組み立て
+
+`SiteLayout`（`src/layouts/site-layout.astro`）が、`<html>`、`<head>`、ヘッダーを出す。`<head>` には、題名、favicon、`hreflang`、フォントの preload、cascade layers の順序が入る。ページは `SiteLayout` の中に区画を並べる。
+
+ホームは `Hero` と `AutomaticShutoff` の2つの区画でできている。`Hero`（`_ui/hero/`）は製品の説明と、MacBook の画面を CSS で描いたデモを持ち、デモの部品（メニューバー、Capsaicin のメニュー、HUD、ウインドウ）は `_ui/hero/mac/` にある。`AutomaticShutoff`（`_ui/automatic-shutoff/`）は、時間の制限を選ぶと終わる時刻が動くデモで、機能を紹介する区画の枠 `FeatureSection`（`_ui/feature-section.astro`）に収めている。
+
+## ブラウザーで動くスクリプト
+
+JavaScript を持つのは次の3つのコンポーネントである。
+
+- `mac-book.astro`: デモでのスリープの抑止の切り替え、HUD の表示、画面が暗くなって消えるまでの時間
+- `duration-timeline.astro`: 選んだ時間の制限に合わせた、終わる時刻の表示
+- `segmented-control.astro`: 選んだ項目に合わせた背景の位置
+
+どれも `data-*` 属性で目印を付けた要素を `querySelectorAll` で探し、見つけた要素ごとにイベントの処理を登録する。状態は `data-*` 属性と CSS のカスタムプロパティに書き、見た目の変化は CSS が受け持つ。
+
+## スタイル
+
+`src/styles/global.css` が、リセット、デザイントークン、要素の既定を、それぞれ `reset`、`tokens`、`base` の cascade layer に読み込む。デザイントークンは Radix Colors と `src/styles/tokens/` の色、文字、余白、動きである。レイヤーの順序（`reset, tokens, base, components, utilities`）は `SiteLayout` の `<head>` の先頭に書く。バンドルした CSS の中の並びはファイルの置き場所で変わるので、優先順位を先に決めておくためである。
+
+コンポーネントのスタイルは、各 `.astro` の `<style>`（scoped CSS）に `@layer components` で書き、色や余白はトークンのカスタムプロパティで指定する。`--color-surface` は、いま載っている面の色を表す。背景を変える区画がこの値を上書きし、中の要素は面に溶け込む色としてこれを使う。
+
+## フォントとアセット
+
+フォントは Astro の fonts API で読み込む。本文は Inter（`--font-inter`）で、日本語は Hiragino Sans などのシステムのフォントで表示する。デモの手書き風の注記に使う Caveat（`--font-hand`）は、両方の言語の注記に使う文字だけを読み込む。Mac のデモの文字は `--font-mac` を使う。
+
+画像は `astro:assets` で変換し、SVG はコンポーネントとして import する。アイコンは Lucide（`@lucide/astro`）、`src/shared/assets/` のブランドのアイコン、`_ui/hero/mac/assets/` の SF Symbols のシンボルである。
+
+## Storybook
+
+ストーリーは対象のコンポーネントの隣に置く。表示名は `.storybook/main.ts` がファイルのパスから作り、層、ページ、コンポーネントの順に並べる。`ui` と `_ui`、`[locale]` のような動的な段は省き、続けて同じ名前になる段は1つにする。`[locale]` の直下のページは `Home` と呼ぶ。たとえば `src/pages/[locale]/_ui/hero/mac/menu-bar.stories.ts` は `Pages/Home/Hero/Mac/MenuBar` になる。
+
+`.storybook/` には、ほかに次のファイルがある。
+
+- `preview.ts`: `global.css` を読み込む
+- `story-rules.ts`: `storybook dev` が読み込まない `astro:i18n` を差し替える
+- `mac-screen.astro`: Mac のデモの部品を単独で表示するための画面の枠。文字の指定と、スリープを止めているかの状態（`data-preventing`）を与える
+
+Lucide のアイコンのように moduleId を持たないコンポーネントをストーリーの引数に渡すと、`[object Object]` と表示される。引数には、プロジェクトの SVG のようにファイルから import したものを渡す。`storybook build` は `astro:i18n` のエラー（`i18nNotEnabled`）で失敗するので、Storybook は `pnpm run sb` で手元だけで使う。
+
+## 検査
+
+`pnpm run check` は次の順に実行し、失敗したところで止まる。CI のジョブ「Website checks」も同じコマンドを実行する。
+
+1. Prettier で整形を検査する
+2. ESLint で TypeScript、Astro のテンプレート、アクセシビリティ、import の順序を検査する
+3. Stylelint で CSS と `.astro` の `<style>` を検査する
+4. `astro check` で型を検査する
+5. ビルドする
+6. アプリの String Catalog と文言を照合する（`check:app-strings`）
+7. ビルドした HTML の内部リンク、ページ内のアンカー、CSS の参照を linkinator で確かめる（`check:links`）。外部のリンクは確かめない
+
+`astro check` は、ストーリーが import する `.astro`、`.svg`、`.png` のパスの誤りを見つけない。Astro がこれらをワイルドカードのモジュールとして宣言しているためである。ファイルを動かしたら、Storybook でストーリーが表示されるかを確かめる。
