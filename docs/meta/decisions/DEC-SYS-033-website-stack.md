@@ -2,9 +2,9 @@
 schema: decision
 id: DEC-SYS-033
 title: Web サイトを site/ の Astro で静的に作り、Node.js と pnpm で開発する
-status: accepted
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by: ["DEC-SYS-035"]
 requirements: []
 based_on: []
 ---
