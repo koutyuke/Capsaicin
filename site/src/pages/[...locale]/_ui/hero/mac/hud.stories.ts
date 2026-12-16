@@ -1,5 +1,5 @@
-import MacScreen from "../../../../../.storybook/mac-screen.astro";
-import preview from "../../../../../.storybook/preview";
+import MacScreen from "../../../../../../.storybook/mac-screen.astro";
+import preview from "../../../../../../.storybook/preview";
 import Hud from "./hud.astro";
 
 const meta = preview.meta({ component: Hud });
