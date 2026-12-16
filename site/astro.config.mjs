@@ -2,7 +2,7 @@ import process from "node:process";
 
 import { defineConfig, fontProviders } from "astro/config";
 
-import { strings } from "./src/shared/i18n/strings.ts";
+import { locales, strings } from "./src/shared/i18n/strings.ts";
 
 const base = "/Capsaicin";
 
@@ -12,8 +12,9 @@ export default defineConfig({
   trailingSlash: "always",
   outDir: `./dist${base}`,
   i18n: {
-    defaultLocale: "en",
-    locales: ["en", "ja"],
+    defaultLocale: locales[0],
+    locales: [...locales],
+    routing: { prefixDefaultLocale: true },
   },
   fonts: [
     {
@@ -35,7 +36,7 @@ export default defineConfig({
       fallbacks: ["cursive"],
       options: {
         experimental: {
-          glyphs: [...new Set(["en", "ja"].flatMap((locale) => [...strings(locale).mac.hint]))],
+          glyphs: [...new Set(locales.flatMap((locale) => [...strings(locale).mac.hint]))],
         },
       },
     },

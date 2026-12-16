@@ -80,6 +80,9 @@ const ja: typeof en = {
   },
 };
 
+// 先頭が既定の言語。
+export const locales = ["en", "ja"] as const;
+
 export const repository = "https://github.com/koutyuke/Capsaicin";
 export const sponsors = "https://github.com/sponsors/koutyuke";
 
