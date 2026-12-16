@@ -1,5 +1,5 @@
-import AppleIcon from "../_assets/apple.svg";
-import preview from "../../../../.storybook/preview";
+import preview from "../../../.storybook/preview";
+import AppleIcon from "../assets/apple.svg";
 import Button from "./button.astro";
 
 const meta = preview.meta({
