@@ -51,7 +51,9 @@ site/
 
 `SiteLayout`（`src/layouts/site-layout.astro`）が、`<html>`、`<head>`、ヘッダーを出す。`<head>` には、題名、favicon、`hreflang`、フォントの preload、cascade layers の順序が入る。ページは `SiteLayout` の中に区画を並べる。
 
-ホームは `Hero` と `AutomaticShutoff` の2つの区画でできている。`Hero`（`_ui/hero/`）は製品の説明と、MacBook の画面を CSS で描いたデモを持ち、デモの部品（メニューバー、Capsaicin のメニュー、HUD、ウインドウ）は `_ui/hero/mac/` にある。`AutomaticShutoff`（`_ui/automatic-shutoff/`）は、時間の制限を選ぶと終わる時刻が動くデモで、機能を紹介する区画の枠 `FeatureSection`（`_ui/feature-section.astro`）に収めている。
+ホームは `Hero` と `AutomaticShutoff` の2つの区画でできている。`Hero`（`_ui/hero/`）は製品の説明と、MacBook の画面を CSS で描いたデモを持ち、デモの部品（メニューバー、Capsaicin のメニュー、HUD、ウインドウ）は `_ui/hero/mac/` にある。`AutomaticShutoff`（`_ui/automatic-shutoff/`）は、時間の制限を選ぶと終わる時刻が動くデモを持つ。
+
+区画は、ルートを `aria-labelledby` で見出しを指す `<section>` にし、見出しを `<h2>` にする。そのほかの要素の並びとレイアウトは区画ごとに決めてよいが、CSS を外しても読み上げの順で意味が通るようにする。
 
 ## ブラウザーで動くスクリプト
 
@@ -68,6 +70,10 @@ JavaScript を持つのは次の3つのコンポーネントである。
 `src/styles/global.css` が、リセット、デザイントークン、要素の既定を、それぞれ `reset`、`tokens`、`base` の cascade layer に読み込む。デザイントークンは Radix Colors と `src/styles/tokens/` の色、文字、余白、動きである。レイヤーの順序（`reset, tokens, base, components, utilities`）は `SiteLayout` の `<head>` の先頭に書く。バンドルした CSS の中の並びはファイルの置き場所で変わるので、優先順位を先に決めておくためである。
 
 コンポーネントのスタイルは、各 `.astro` の `<style>`（scoped CSS）に `@layer components` で書き、色や余白はトークンのカスタムプロパティで指定する。`--color-surface` は、いま載っている面の色を表す。背景を変える区画がこの値を上書きし、中の要素は面に溶け込む色としてこれを使う。
+
+区画どうしで揃える文字と余白は、`_ui/section.module.css` の `--section-*` に置く。区画は CSS Modules として import し、ルートの `<section>` に `section` クラスを付けると、その中でだけ `--section-*` を使える。区画に固有の値を `global.css` のトークンに入れないためである。
+
+`--section-align` は、画面幅に応じた区画の揃え方（広い画面では `center`、`48rem` 未満では `start`）を持つ。切り替える幅はメディアクエリでしか書けないので、このファイルだけに置く。どの要素をこの値に従わせるかは区画が決め、`text-align`、`align-items`、`justify-items` などに渡す。従わせない要素は、区画の中で揃え方を直接書く。
 
 ## フォントとアセット
 

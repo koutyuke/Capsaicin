@@ -1,4 +1,6 @@
 ---
+import styles from "../section.module.css";
+
 import { ArrowUpRight, Heart } from "@lucide/astro";
 import { Image } from "astro:assets";
 
@@ -12,7 +14,7 @@ import MacBook from "./mac/mac-book.astro";
 const s = strings(Astro.currentLocale).hero;
 ---
 
-<section aria-labelledby="hero-title">
+<section aria-labelledby="hero-title" class={styles["section"]}>
   <Image class="icon" src={icon} alt="" width={96} height={96} densities={[1, 2, 3]} loading="eager" />
   <h1 id="hero-title">
     {s.title.first}
@@ -54,8 +56,8 @@ const s = strings(Astro.currentLocale).hero;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding-block-start: var(--space-32);
-      padding-inline: var(--space-4);
+      padding-block-start: var(--section-padding-block);
+      padding-inline: var(--section-padding-inline);
       overflow: clip;
       border-block-end: 1px solid var(--color-border);
       text-align: center;
