@@ -13,7 +13,7 @@ const en = {
     requirements: "Apple silicon · macOS 26 or later",
     source: "Open source (MIT)",
     sponsor: "Sponsor",
-    title: { accent: "your", after: " terms.", before: "on ", first: "Keep your Mac awake," },
+    title: { accent: "Your", after: " terms.", before: "on ", first: "Keep your Mac awake," },
   },
   mac: {
     hint: "Try it!",
@@ -76,7 +76,7 @@ const ja: typeof en = {
     event: { off: "オフ", on: "オン", subject: "スリープ防止 " },
     legend: "時間指定の表示例",
     title: { first: "必要な間だけ。", second: "終われば元どおり。" },
-    topic: "スリープ防止の自動解除",
+    topic: "自動解除",
   },
 };
 
