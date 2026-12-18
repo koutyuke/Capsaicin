@@ -6,9 +6,11 @@
   --font-size-lg: 1.125rem;
   --font-size-6xl: clamp(2.25rem, 1.35rem + 3.75vi, 3.75rem);
   --font-size-7xl: clamp(2rem, 0.6rem + 6vi, 4.5rem);
+  --font-size-8xl: clamp(1.5rem, 0.4rem + 8vi, 6rem);
   --leading-2: 1.25rem;
   --leading-3: 1.5rem;
   --leading-4: 1.75rem;
+  --tracking-tight: -0.015em;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-extrabold: 800;
@@ -19,5 +21,6 @@
   --text-lg-semibold: var(--font-weight-semibold) var(--font-size-lg) / var(--leading-4) var(--font-sans);
   --text-6xl-semibold: var(--font-weight-semibold) var(--font-size-6xl) / 1 var(--font-sans);
   --text-6xl-extrabold: var(--font-weight-extrabold) var(--font-size-6xl) / 1 var(--font-sans);
+  --text-7xl-semibold: var(--font-weight-semibold) var(--font-size-7xl) / 1 var(--font-sans);
   --text-7xl-extrabold: var(--font-weight-extrabold) var(--font-size-7xl) / 1 var(--font-sans);
 }

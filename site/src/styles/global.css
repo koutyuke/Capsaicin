@@ -1,6 +1,7 @@
 @import url("./reset.css") layer(reset);
 @import url("@radix-ui/colors/slate.css") layer(tokens);
 @import url("@radix-ui/colors/red.css") layer(tokens);
+@import url("@radix-ui/colors/orange.css") layer(tokens);
 @import url("@radix-ui/colors/pink.css") layer(tokens);
 @import url("./tokens/color.css") layer(tokens);
 @import url("./tokens/typography.css") layer(tokens);
