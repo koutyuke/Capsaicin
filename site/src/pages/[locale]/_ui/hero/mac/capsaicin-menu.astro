@@ -93,9 +93,13 @@ const s = strings(Astro.currentLocale).mac.menu;
 
     button {
       cursor: pointer;
-      transition:
-        background var(--duration-fast) var(--ease-standard),
-        color var(--duration-fast) var(--ease-standard);
+
+      &,
+      :is(.subtitle, kbd) {
+        transition:
+          background var(--duration-fast) var(--ease-standard),
+          color var(--duration-fast) var(--ease-standard);
+      }
 
       &:hover,
       &:focus-visible {
