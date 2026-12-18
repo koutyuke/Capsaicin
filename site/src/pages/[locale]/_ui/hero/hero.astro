@@ -68,10 +68,13 @@ const s = strings(Astro.currentLocale).hero;
     h1 {
       margin-block-start: var(--space-8);
       color: var(--color-text);
-      font: var(--text-6xl-extrabold);
+      font: var(--text-6xl-semibold);
+      letter-spacing: var(--tracking-tight);
 
       em {
-        color: var(--color-accent);
+        background: var(--color-accent-gradient);
+        background-clip: text;
+        color: transparent;
         font-style: normal;
       }
     }
@@ -81,6 +84,7 @@ const s = strings(Astro.currentLocale).hero;
       margin-block-start: var(--space-4);
       color: var(--color-text-subtle);
       font: var(--text-lg-medium);
+      text-wrap: pretty;
     }
 
     .actions {
