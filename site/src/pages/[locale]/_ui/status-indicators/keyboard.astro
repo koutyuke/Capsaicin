@@ -1,0 +1,217 @@
+---
+type Legend = { kind: "char"; text: string } | { kind: "glyph"; d: string; led?: true };
+
+type Key = { width: number; legend?: Legend };
+
+const char = (text: string): Key => ({ width: 34, legend: { kind: "char", text } });
+
+// 単位は、スペースブラックの MacBook Pro 14インチを真上から写した製品画像（幅 814px）の画素。
+// 刻印の座標は、それぞれのキーの左上からの位置。
+// 数字の段と最下段は縁だけが写るので、刻印を描かない。
+const rows: { top: number; keys: Key[] }[] = [
+  { top: 95, keys: [{ width: 34 }, { width: 34 }, { width: 34 }, { width: 34 }] },
+  {
+    top: 134,
+    keys: [
+      { width: 54.5, legend: { kind: "glyph", d: "M5.5 24.5h6.6M9.8 22.2l2.3 2.3-2.3 2.3M13.1 21.6v5.8" } },
+      char("Q"),
+      char("W"),
+    ],
+  },
+  {
+    top: 173,
+    keys: [
+      {
+        width: 64.25,
+        legend: { kind: "glyph", d: "M9.5 19.6l3.3 3.5h-1.7v1.3H7.9v-1.3H6.2ZM7.9 25.6h3.2v1.8H7.9Z", led: true },
+      },
+      char("A"),
+      char("S"),
+    ],
+  },
+  {
+    top: 212,
+    keys: [{ width: 84.25, legend: { kind: "glyph", d: "M10 20.5l3.8 3.9H12v2.1H8v-2.1H6.2Z" } }, char("Z"), char("X")],
+  },
+  { top: 251, keys: [{ width: 34 }, { width: 34 }, { width: 34 }, { width: 44.5 }] },
+];
+
+const keys = rows.flatMap(({ top, keys }) => {
+  let x = 118.5;
+  return keys.map((key) => {
+    const placed = { ...key, x, top };
+    x += key.width + 6.25;
+    return placed;
+  });
+});
+---
+
+<div class="keyboard" aria-hidden="true">
+  {/* Caps Lock のキーを中心に切り出す。 */}
+  <svg viewBox="50.125 122.5 201 134" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="kb-case" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="298">
+        <stop offset="0" stop-color="#5f5d60"></stop>
+        <stop offset="0.1" stop-color="#5c5a5d"></stop>
+        <stop offset="0.45" stop-color="#575558"></stop>
+        <stop offset="0.88" stop-color="#4a484b"></stop>
+        <stop offset="0.96" stop-color="#434144"></stop>
+      </linearGradient>
+      <pattern id="kb-grille" width="2" height="2" patternUnits="userSpaceOnUse">
+        <circle cx="1.5" cy="1.5" r="0.5" fill-opacity="0.45"></circle>
+      </pattern>
+      <clipPath id="kb-well">
+        <rect x="111.3" y="0" width="600" height="290.8" rx="9.5"></rect>
+      </clipPath>
+      <linearGradient id="kb-wall-left" gradientUnits="userSpaceOnUse" x1="111.3" y1="0" x2="116.8" y2="0">
+        <stop offset="0" stop-color="#040405"></stop>
+        <stop offset="0.2" stop-color="#050506"></stop>
+        <stop offset="0.4" stop-color="#09090a"></stop>
+        <stop offset="0.6" stop-color="#0f0f10"></stop>
+        <stop offset="1" stop-color="#18181a"></stop>
+      </linearGradient>
+      {/* 文字のないキーは平らで、奥の行ほど明るい。 */}
+      <linearGradient id="kb-flat" gradientUnits="userSpaceOnUse" x1="0" y1="134" x2="0" y2="284">
+        <stop offset="0.11" stop-color="#242426"></stop>
+        <stop offset="0.37" stop-color="#222224"></stop>
+        <stop offset="0.63" stop-color="#1f1f21"></stop>
+        <stop offset="0.89" stop-color="#1c1c1e"></stop>
+      </linearGradient>
+      <linearGradient id="kb-flat-edge" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0.03" stop-color="#fff" stop-opacity="0.1"></stop>
+        <stop offset="0.031" stop-color="#fff" stop-opacity="0"></stop>
+        <stop offset="0.969" stop-color="#fff" stop-opacity="0"></stop>
+        <stop offset="0.97" stop-color="#fff" stop-opacity="0.045"></stop>
+      </linearGradient>
+      {/* 文字のキーはくぼんでいて、手前の縁に向かって明るくなる。 */}
+      <linearGradient id="kb-char" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0.03" stop-color="#323234"></stop>
+        <stop offset="0.031" stop-color="#1b1b1d"></stop>
+        <stop offset="0.5" stop-color="#202022"></stop>
+        <stop offset="0.85" stop-color="#252527"></stop>
+        <stop offset="0.969" stop-color="#2a2a2c"></stop>
+        <stop offset="0.97" stop-color="#373739"></stop>
+      </linearGradient>
+      <radialGradient id="kb-char-glow" cx="0.5" cy="1" r="0.7" gradientTransform="matrix(1 0 0 0.8 0 0.2)">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.055"></stop>
+        <stop offset="0.3" stop-color="#fff" stop-opacity="0.03"></stop>
+        <stop offset="0.6" stop-color="#fff" stop-opacity="0.01"></stop>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+      </radialGradient>
+      <radialGradient id="kb-led-glow">
+        <stop offset="0" stop-color="#3ce664" stop-opacity="0.9"></stop>
+        <stop offset="0.12" stop-color="#3ce664" stop-opacity="0.6"></stop>
+        <stop offset="0.35" stop-color="#3ce664" stop-opacity="0.18"></stop>
+        <stop offset="1" stop-color="#3ce664" stop-opacity="0"></stop>
+      </radialGradient>
+    </defs>
+
+    <rect x="76" y="0" width="700" height="500" fill="url(#kb-case)"></rect>
+    <rect x="76" y="0" width="1" height="500" fill="#6b696c" fill-opacity="0.91"></rect>
+    <rect x="78" y="58" width="30" height="224" fill="url(#kb-grille)"></rect>
+    <g clip-path="url(#kb-well)">
+      <rect x="111.3" y="0" width="600" height="291" fill="#18181a"></rect>
+      <rect x="111.3" y="0" width="5.5" height="291" fill="url(#kb-wall-left)"></rect>
+    </g>
+
+    {keys.map(({ x, top, width, legend }) => {
+      const char = legend?.kind === "char";
+      return (
+        <>
+          {/* 輪郭の線は、内側の半分をキーの面で隠して外側だけに出す。 */}
+          <rect
+            x={x}
+            y={top}
+            width={width}
+            height="33"
+            rx="2.75"
+            fill={char ? "url(#kb-char)" : "url(#kb-flat)"}
+            stroke="#070708"
+            stroke-width="2"
+            paint-order="stroke"
+          />
+          <rect
+            x={x}
+            y={top}
+            width={width}
+            height="33"
+            rx="2.75"
+            fill={char ? "url(#kb-char-glow)" : "url(#kb-flat-edge)"}
+          />
+          {legend && (
+            <g class="legend" transform={`translate(${x} ${top})`}>
+              {legend.kind === "char" ? (
+                <text x={width / 2} y="20.3" text-anchor="middle">
+                  {legend.text}
+                </text>
+              ) : (
+                <>
+                  {legend.led && (
+                    <>
+                      <circle cx="7" cy="7.3" r="11" fill="url(#kb-led-glow)" />
+                      <circle cx="7" cy="7.3" r="1.4" fill="#dcffe3" />
+                    </>
+                  )}
+                  <path class="glyph" d={legend.d} />
+                </>
+              )}
+            </g>
+          )}
+        </>
+      );
+    })}
+  </svg>
+  <div class="dof"></div>
+  <div class="vignette"></div>
+</div>
+
+<style>
+  @layer components {
+    /* MacBook の左端より外側は、キーボードになじむ暗い色で埋める。 */
+    .keyboard {
+      position: relative;
+      block-size: 100%;
+      overflow: clip;
+      background: #111113;
+    }
+
+    svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      font-family: var(--font-mac);
+    }
+
+    .legend {
+      fill: #cfcfd1;
+      font-size: 10.8px;
+      font-weight: 400;
+    }
+
+    .glyph {
+      fill: none;
+      stroke: #cfcfd1;
+      stroke-width: 0.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .dof,
+    .vignette {
+      --focus: ellipse 60% 65% at 50% 50%;
+
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .dof {
+      backdrop-filter: blur(4px);
+      mask-image: radial-gradient(var(--focus), transparent 50%, black 100%);
+    }
+
+    .vignette {
+      background: radial-gradient(var(--focus), transparent 45%, rgb(0 0 0 / 45%) 110%);
+    }
+  }
+</style>

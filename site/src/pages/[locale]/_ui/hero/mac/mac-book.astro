@@ -1,9 +1,11 @@
 ---
+import styles from "../../wallpaper.module.css";
+
 import { strings } from "../../../../../shared/i18n/strings";
+import Hud from "../../hud/hud.astro";
 import CapsaicinMenu from "./capsaicin-menu.astro";
 import ChatWindow from "./chat-window.astro";
 import CopyWindow from "./copy-window.astro";
-import Hud from "./hud.astro";
 import MenuBar from "./menu-bar.astro";
 
 const s = strings(Astro.currentLocale).mac;
@@ -19,7 +21,7 @@ const s = strings(Astro.currentLocale).mac;
   data-hud="hidden"
 >
   <div class="lid">
-    <div class="screen">
+    <div class:list={["screen", styles["wallpaper"]]}>
       <div class="chat" aria-hidden="true">
         <ChatWindow />
       </div>
@@ -172,11 +174,6 @@ const s = strings(Astro.currentLocale).mac;
       block-size: 420px;
       overflow: clip;
       border-radius: var(--screen-radius) var(--screen-radius) 0 0;
-      background:
-        radial-gradient(60% 75% at 12% 18%, oklch(86% 0.09 245deg) 0%, transparent 70%),
-        radial-gradient(55% 70% at 88% 12%, oklch(89% 0.08 340deg) 0%, transparent 70%),
-        radial-gradient(70% 75% at 75% 95%, oklch(90% 0.08 30deg) 0%, transparent 70%),
-        radial-gradient(60% 65% at 22% 92%, oklch(87% 0.09 295deg) 0%, transparent 70%), oklch(95% 0.03 320deg);
       color: rgb(0 0 0 / 85%);
       font-family: var(--font-mac);
       font-size: 13px;

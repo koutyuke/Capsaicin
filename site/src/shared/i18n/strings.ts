@@ -52,6 +52,17 @@ const en = {
     title: { first: "As long as you need.", second: "Then back to normal." },
     topic: "Automatic shutoff",
   },
+  statusIndicators: {
+    body: {
+      after: "You keep typing as usual. Just a tiny light on the key stays on, letting you know your Mac is awake.",
+      before: "The moment you turn it on, a quick HUD shows how long it’ll last.",
+      emphasis: "After that, your keyboard’s Caps Lock LED takes over as a quiet reminder.",
+    },
+    hud: { caption: "Check the end time without opening the menu.", detail: "Until 1:00 PM", title: "HUD. " },
+    keyboard: { caption: "See that it’s on, even in full screen.", title: "Caps Lock LED. " },
+    title: { first: "First on screen.", second: "Then at your fingertips." },
+    topic: "Status indicators",
+  },
 };
 
 const ja: typeof en = {
@@ -108,6 +119,17 @@ const ja: typeof en = {
     legend: "時間指定の表示例",
     title: { first: "必要な間だけ。", second: "終われば元どおり。" },
     topic: "自動解除",
+  },
+  statusIndicators: {
+    body: {
+      after: "入力はいつも通り。キーの小さな光だけが、Macが起きていることを伝え続けます。",
+      before: "オンにした瞬間は、いつまで続くかをHUDが画面に表示。",
+      emphasis: "そのあとは、キーボードのCaps Lock LEDが静かな目印になります。",
+    },
+    hud: { caption: "メニューを開かずに、終了時刻を確認できます。", detail: "13:00まで", title: "HUD。" },
+    keyboard: { caption: "フルスクリーン表示でも、オンになっていることがわかります。", title: "Caps Lock LED。" },
+    title: { first: "切り替えは画面に。", second: "そのあとは指先に。" },
+    topic: "スリープ防止の状態",
   },
 };
 

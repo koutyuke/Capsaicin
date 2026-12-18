@@ -1,8 +1,13 @@
 ---
-import { strings } from "../../../../../shared/i18n/strings";
-import LedFill from "./assets/custom.capsaicin.led.fill.svg";
-import Led from "./assets/custom.capsaicin.led.svg";
+import LedFill from "../../_assets/custom.capsaicin.led.fill.svg";
+import Led from "../../_assets/custom.capsaicin.led.svg";
+import { strings } from "../../../../shared/i18n/strings";
 
+interface Props {
+  detail?: string;
+}
+
+const { detail } = Astro.props;
 const s = strings(Astro.currentLocale).mac;
 
 const off = Array.from(s.off);
@@ -29,7 +34,10 @@ const tail = {
     <span>{head}</span>
     <span class="tail" data-hud-tail>
       <span data-state="off">{tail.off}</span>
-      <span data-state="on">{tail.on}</span>
+      <span data-state="on">
+        {tail.on}
+        {detail && <span class="detail">{detail}</span>}
+      </span>
     </span>
   </span>
 </div>
@@ -89,6 +97,18 @@ const tail = {
 
     .tail {
       justify-items: start;
+    }
+
+    .detail {
+      color: rgb(0 0 0 / 50%);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+
+      &::before {
+        content: "·";
+        padding-inline: 6px;
+        color: rgb(0 0 0 / 26%);
+      }
     }
 
     :global([data-preventing="true"]) [data-state="off"],

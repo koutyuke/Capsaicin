@@ -1,0 +1,121 @@
+---
+import styles from "../section.module.css";
+
+import { strings } from "../../../../shared/i18n/strings";
+import Desktop from "./desktop.astro";
+import Keyboard from "./keyboard.astro";
+
+const s = strings(Astro.currentLocale).statusIndicators;
+---
+
+<section class={styles["section"]} aria-labelledby="status-indicators-title">
+  <p class="topic">{s.topic}</p>
+  <h2 id="status-indicators-title">
+    {s.title.first}
+    <br />
+    {s.title.second}
+  </h2>
+  <p class="description">
+    {`${s.body.before} `}
+    <strong>{s.body.emphasis}</strong>
+    {` ${s.body.after}`}
+  </p>
+  <div class="gallery">
+    <figure>
+      <div class="tile">
+        <Keyboard />
+      </div>
+      <figcaption>
+        <strong>{s.keyboard.title}</strong>
+        {s.keyboard.caption}
+      </figcaption>
+    </figure>
+    <figure>
+      <div class="tile">
+        <Desktop detail={s.hud.detail} />
+      </div>
+      <figcaption>
+        <strong>{s.hud.title}</strong>
+        {s.hud.caption}
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  @layer components {
+    section {
+      --color-surface: var(--color-bg-raised);
+
+      display: grid;
+      justify-items: var(--section-align);
+      padding-block: var(--section-padding-block);
+      padding-inline: var(--section-padding-inline);
+      overflow: clip;
+      background: var(--color-surface);
+      text-align: var(--section-align);
+    }
+
+    .topic {
+      margin-block-end: var(--space-4);
+      background: var(--color-accent-gradient);
+      background-clip: text;
+      color: transparent;
+      font: var(--section-topic-font);
+    }
+
+    h2 {
+      color: var(--color-text);
+      font: var(--section-title-font);
+      letter-spacing: var(--tracking-tight);
+
+      &:lang(ja) {
+        word-break: auto-phrase;
+      }
+    }
+
+    .description {
+      max-inline-size: var(--section-body-max-inline-size);
+      margin-block-start: var(--space-10);
+      color: var(--color-text-subtle);
+      font: var(--section-body-font);
+    }
+
+    strong {
+      color: var(--color-text);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    .description strong:lang(ja) {
+      display: block;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+      gap: var(--space-6);
+      justify-self: center;
+      inline-size: min(100%, 48rem);
+      margin-block-start: var(--space-16);
+      text-align: start;
+    }
+
+    .tile {
+      aspect-ratio: 3 / 2;
+      border-radius: 1.5rem;
+      overflow: clip;
+      container-type: inline-size;
+      isolation: isolate;
+    }
+
+    figcaption {
+      padding: var(--space-5) var(--space-4) 0;
+      color: var(--color-text-subtle);
+      font: var(--text-base-medium);
+
+      &:lang(ja) {
+        word-break: auto-phrase;
+      }
+    }
+  }
+</style>

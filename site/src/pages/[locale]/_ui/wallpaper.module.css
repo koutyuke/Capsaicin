@@ -1,0 +1,9 @@
+@layer components {
+  .wallpaper {
+    background:
+      radial-gradient(60% 75% at 12% 18%, oklch(86% 0.09 245deg) 0%, transparent 70%),
+      radial-gradient(55% 70% at 88% 12%, oklch(89% 0.08 340deg) 0%, transparent 70%),
+      radial-gradient(70% 75% at 75% 95%, oklch(90% 0.08 30deg) 0%, transparent 70%),
+      radial-gradient(60% 65% at 22% 92%, oklch(87% 0.09 295deg) 0%, transparent 70%), oklch(95% 0.03 320deg);
+  }
+}
