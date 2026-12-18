@@ -34,7 +34,7 @@ site/
     │   └── [locale]/
     │       ├── index.astro   言語ごとのホーム
     │       ├── _assets/      ホームの複数の区画で使う LED のシンボル
-    │       └── _ui/          ホームの区画（hero/、automatic-shutoff/、display-closed/、status-indicators/）と共通の部品
+    │       └── _ui/          ホームの区画（hero/、automatic-shutoff/、display-closed/、status-indicators/、controls/）と共通の部品
     ├── layouts/              <html> の骨格とヘッダー
     ├── shared/               汎用の部品、共有のアセット、文言の辞書
     └── styles/               リセット、デザイントークン、要素の既定
@@ -48,24 +48,26 @@ site/
 
 画面の文言は `strings(locale)` で引く。日本語の辞書は英語の辞書と同じ型を持つので、キーの過不足は `astro check` が見つける。
 
-`scripts/check-app-strings.mjs` では、メニュー、HUD、時間の制限の選択肢、「ディスプレイを閉じたとき」の項目名と選択肢を、アプリの次の String Catalog と照合する。
+`scripts/check-app-strings.mjs` では、メニュー、HUD、時間の制限の選択肢、「ディスプレイを閉じたとき」の項目名と選択肢、設定のグループ名「ホットキー」「コマンドライン」を、アプリの次の String Catalog と照合する。
 
 - `Sources/Capsaicin/MenuBar/MenuBar.xcstrings`
 - `Sources/Capsaicin/HUD/HUD.xcstrings`
 - `Sources/Capsaicin/Settings/SettingsSleep.xcstrings`
+- `Sources/Capsaicin/Settings/SettingsControls.xcstrings`
 
 ## ページの組み立て
 
 `SiteLayout`（`src/layouts/site-layout.astro`）が、`<html>`、`<head>`、ヘッダーを出す。`<head>` には、題名、favicon、`hreflang`、フォントの preload、cascade layers の順序が入る。ページは `SiteLayout` の中に区画を並べる。
 
-ホームは次の4つの区画でできている。
+ホームは次の5つの区画でできている。
 
 - `Hero`（`_ui/hero/`）では、製品の説明と、MacBook の画面を CSS で描いたデモを表示する。メニューバー、Capsaicin のメニュー、ウインドウは `_ui/hero/mac/` にある。
 - `AutomaticShutoff`（`_ui/automatic-shutoff/`）では、時間の制限を選ぶとデモの終了時刻が変わる。
 - `DisplayClosed`（`_ui/display-closed/`）では、横から見た MacBook を SVG で描き、「ディスプレイを閉じたとき」の3つの選択肢を紹介する。
 - `StatusIndicators`（`_ui/status-indicators/`）では、Caps Lock の LED が点いたキーボードと、終了時刻を出した HUD を並べる。キーボードは製品画像をもとに SVG で描く。
+- `Controls`（`_ui/controls/`）では、メニューバー、ホットキー、コマンドラインからスリープ防止を切り替える方法を3枚のカードで紹介する。
 
-`Hero` と `StatusIndicators` では、HUD（`_ui/hud/`）、壁紙（`_ui/wallpaper.module.css`）、LED のシンボル（`_assets/`）を共有する。
+`Hero` と `StatusIndicators` では、HUD（`_ui/hud/`）と壁紙（`_ui/wallpaper.module.css`）を共有する。LED のシンボル（`_assets/`）は `Controls` でも使う。
 
 区画は、ルートを `aria-labelledby` で見出しを指す `<section>` にし、見出しを `<h2>` にする。そのほかの要素の並びとレイアウトは区画ごとに決めてよいが、CSS を外しても読み上げの順で意味が通るようにする。
 

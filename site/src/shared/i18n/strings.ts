@@ -1,5 +1,14 @@
 const en = {
   title: "Capsaicin | Keep your Mac awake, on your terms.",
+  controls: {
+    body: "One click in the menu bar. A hotkey that keeps your hands on the keyboard. And with the CLI, you can control it straight from Terminal or build it right into your scripts.",
+    cli: "Command Line",
+    emphasis: "However you’re working, switch the way that feels most natural.",
+    hotkey: { label: "Control-Option-Command-C", title: "Hotkey" },
+    menuBar: "Menu Bar",
+    title: { first: "With a click, a key,", second: "or a command." },
+    topic: "Controls",
+  },
   displayClosed: {
     body: {
       after: "You decide what the display does, too. Turn it off, set brightness to 0, or even let it stay on.",
@@ -67,6 +76,15 @@ const en = {
 
 const ja: typeof en = {
   title: "Capsaicin | Macのスリープを、思いのままに。",
+  controls: {
+    body: "メニューバーからクリックひとつで。ホットキーなら、キーボードから手を離さずに。さらにCLIを使えば、ターミナルからの操作やスクリプトへの組み込みまでこなせます。",
+    cli: "コマンドライン",
+    emphasis: "そのときの作業に合わせて、いちばん自然な方法で切り替えられます。",
+    hotkey: { label: "Control＋Option＋Command＋C", title: "ホットキー" },
+    menuBar: "メニューバー",
+    title: { first: "マウスでも、キーでも、", second: "コマンドでも。" },
+    topic: "スリープ防止の切り替え",
+  },
   displayClosed: {
     body: {
       after:

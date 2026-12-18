@@ -6,9 +6,12 @@ import { strings } from "../src/shared/i18n/strings.ts";
 const catalog = (path) => JSON.parse(readFileSync(`../Sources/Capsaicin/${path}.xcstrings`, "utf8")).strings;
 const menuBar = catalog("MenuBar/MenuBar");
 const hud = catalog("HUD/HUD");
+const settingsControls = catalog("Settings/SettingsControls");
 const settingsSleep = catalog("Settings/SettingsSleep");
 
 const sources = {
+  "controls.cli": settingsControls["cli.group.title"],
+  "controls.hotkey.title": settingsControls["hotkey.group.title"],
   "displayClosed.choices.keepOn.label": settingsSleep["lidClose.keepOn"],
   "displayClosed.choices.turnOff.label": settingsSleep["lidClose.turnOff"],
   "displayClosed.choices.zeroBrightness.label": settingsSleep["lidClose.zeroBrightness"],

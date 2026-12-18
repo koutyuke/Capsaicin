@@ -2,6 +2,7 @@
 import { SiteLayout } from "../../layouts";
 import { locales } from "../../shared/i18n/strings";
 import AutomaticShutoff from "./_ui/automatic-shutoff/automatic-shutoff.astro";
+import Controls from "./_ui/controls/controls.astro";
 import DisplayClosed from "./_ui/display-closed/display-closed.astro";
 import Hero from "./_ui/hero/hero.astro";
 import StatusIndicators from "./_ui/status-indicators/status-indicators.astro";
@@ -16,4 +17,5 @@ export function getStaticPaths() {
   <AutomaticShutoff />
   <DisplayClosed />
   <StatusIndicators />
+  <Controls />
 </SiteLayout>

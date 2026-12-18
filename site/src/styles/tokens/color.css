@@ -3,7 +3,9 @@
 
   --color-bg: var(--slate-1);
   --color-bg-raised: var(--slate-2);
+  --color-bg-tile: var(--slate-3);
   --color-bg-control: var(--slate-4);
+  --color-mac-menu-highlight: rgb(0 0 0 / 10%);
 
   /* いま載っている面の色。背景を変えるセクションがこの値を上書きし、中の要素は面に溶け込む色としてこれを使う。 */
   --color-surface: var(--color-bg);
