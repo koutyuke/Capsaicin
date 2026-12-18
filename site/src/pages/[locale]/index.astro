@@ -2,6 +2,7 @@
 import { SiteLayout } from "../../layouts";
 import { locales } from "../../shared/i18n/strings";
 import AutomaticShutoff from "./_ui/automatic-shutoff/automatic-shutoff.astro";
+import DisplayClosed from "./_ui/display-closed/display-closed.astro";
 import Hero from "./_ui/hero/hero.astro";
 
 export function getStaticPaths() {
@@ -12,4 +13,5 @@ export function getStaticPaths() {
 <SiteLayout>
   <Hero />
   <AutomaticShutoff />
+  <DisplayClosed />
 </SiteLayout>

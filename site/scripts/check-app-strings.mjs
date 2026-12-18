@@ -3,11 +3,16 @@ import { readFileSync } from "node:fs";
 
 import { strings } from "../src/shared/i18n/strings.ts";
 
-const catalog = (name) => JSON.parse(readFileSync(`../Sources/Capsaicin/${name}/${name}.xcstrings`, "utf8")).strings;
-const menuBar = catalog("MenuBar");
-const hud = catalog("HUD");
+const catalog = (path) => JSON.parse(readFileSync(`../Sources/Capsaicin/${path}.xcstrings`, "utf8")).strings;
+const menuBar = catalog("MenuBar/MenuBar");
+const hud = catalog("HUD/HUD");
+const settingsSleep = catalog("Settings/SettingsSleep");
 
 const sources = {
+  "displayClosed.choices.keepOn.label": settingsSleep["lidClose.keepOn"],
+  "displayClosed.choices.turnOff.label": settingsSleep["lidClose.turnOff"],
+  "displayClosed.choices.zeroBrightness.label": settingsSleep["lidClose.zeroBrightness"],
+  "displayClosed.setting": settingsSleep["lidClose.label"],
   "mac.menu.headerActive": menuBar["menu.header.active"],
   "mac.menu.headerIdle": menuBar["menu.header.idle"],
   "mac.menu.start": menuBar["menu.start"],

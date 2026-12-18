@@ -1,0 +1,113 @@
+---
+import styles from "../section.module.css";
+
+import { strings } from "../../../../shared/i18n/strings";
+import MacBookSide from "./mac-book-side.astro";
+
+const s = strings(Astro.currentLocale).displayClosed;
+const options = ["turnOff", "zeroBrightness", "keepOn"] as const;
+---
+
+<section class={styles["section"]} aria-labelledby="display-closed-title">
+  <p class="topic">{s.topic}</p>
+  <h2 id="display-closed-title">
+    {s.title.first}
+    <br />
+    {s.title.second}
+  </h2>
+  <div class="demo">
+    <MacBookSide />
+  </div>
+  <p class="description">
+    {`${s.body.before} `}
+    <strong>{s.body.emphasis}</strong>
+    {` ${s.body.after}`}
+  </p>
+  <ul class="options" aria-label={s.setting}>
+    {options.map((key) => (
+      <li>
+        <span class="label">{s.choices[key].label}</span>
+        <span class="caption">{s.choices[key].caption}</span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  @layer components {
+    section {
+      display: grid;
+      justify-items: var(--section-align);
+      padding-block: var(--section-padding-block);
+      padding-inline: var(--section-padding-inline);
+      text-align: var(--section-align);
+    }
+
+    .topic,
+    .label {
+      background: var(--color-accent-gradient);
+      background-clip: text;
+      color: transparent;
+    }
+
+    .topic {
+      margin-block-end: var(--space-4);
+      font: var(--section-topic-font);
+    }
+
+    h2 {
+      color: var(--color-text);
+      font: var(--section-title-font);
+      letter-spacing: var(--tracking-tight);
+
+      &:lang(ja) {
+        word-break: auto-phrase;
+      }
+    }
+
+    .demo {
+      justify-self: center;
+      inline-size: min(100%, 48rem);
+      margin-block-start: var(--space-10);
+    }
+
+    .description {
+      max-inline-size: var(--section-body-max-inline-size);
+      margin-block-start: var(--space-10);
+      color: var(--color-text-subtle);
+      font: var(--section-body-font);
+    }
+
+    strong {
+      color: var(--color-text);
+      font-weight: var(--font-weight-semibold);
+
+      &:lang(ja) {
+        display: block;
+      }
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: var(--section-align);
+      gap: var(--space-6) var(--space-16);
+      margin-block-start: var(--space-10);
+      padding: 0;
+      list-style: none;
+    }
+
+    .label {
+      display: block;
+      font: var(--text-4xl-semibold);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    .caption {
+      display: block;
+      margin-block-start: var(--space-1);
+      color: var(--color-text);
+      font: var(--text-sm-medium);
+    }
+  }
+</style>

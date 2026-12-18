@@ -9,7 +9,6 @@ const base = "/Capsaicin";
 export default defineConfig({
   site: "https://koutyuke.github.io",
   base: process.env.NODE_ENV === "development" ? undefined : base,
-  trailingSlash: "always",
   outDir: `./dist${base}`,
   i18n: {
     defaultLocale: locales[0],
@@ -24,7 +23,6 @@ export default defineConfig({
       weights: [500, 600, 800],
       styles: ["normal"],
       subsets: ["latin"],
-      // macOS 版 Chrome で日本語の太さが W3 と W6 に限られないよう、sans-serif より先に Hiragino Sans を指定する。
       fallbacks: ["system-ui", "Hiragino Sans", "sans-serif"],
     },
     {

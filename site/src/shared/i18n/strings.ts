@@ -1,5 +1,20 @@
 const en = {
   title: "Capsaicin | Keep your Mac awake, on your terms.",
+  displayClosed: {
+    body: {
+      after: "You decide what the display does, too. Turn it off, set brightness to 0, or even let it stay on.",
+      before: "Go ahead and step away during a long build, a big download, or an AI task.",
+      emphasis: "Your MacBook keeps everything running, even while closed.",
+    },
+    choices: {
+      keepOn: { caption: "Screen stays on, brightness unchanged", label: "Stay on" },
+      turnOff: { caption: "Screen goes to sleep", label: "Turn display off" },
+      zeroBrightness: { caption: "Screen stays on, but dark", label: "Set brightness to 0" },
+    },
+    setting: "When display is closed",
+    title: { first: "Display closed.", second: "Work uninterrupted." },
+    topic: "MacBook display",
+  },
   header: {
     download: "Download",
     getNow: "Get Now",
@@ -41,6 +56,22 @@ const en = {
 
 const ja: typeof en = {
   title: "Capsaicin | Macのスリープを、思いのままに。",
+  displayClosed: {
+    body: {
+      after:
+        "閉じたときの画面も自由自在。ディスプレイだけをオフにしたり、明るさを0にしたり、オンのままにすることだって。",
+      before: "長いビルドや大容量のダウンロード、AIの作業中に席を離れたくなっても大丈夫。",
+      emphasis: "MacBookを閉じたままでも、進行中の処理を途切れさせません。",
+    },
+    choices: {
+      keepOn: { caption: "画面はついたまま、明るさもそのまま", label: "オンのまま" },
+      turnOff: { caption: "画面はスリープ", label: "ディスプレイをオフ" },
+      zeroBrightness: { caption: "画面はついたまま、真っ暗に", label: "明るさを0" },
+    },
+    setting: "ディスプレイを閉じたとき",
+    title: { first: "画面を閉じても、", second: "作業は止まらない。" },
+    topic: "ディスプレイを閉じたとき",
+  },
   header: {
     download: "ダウンロード",
     getNow: "Get Now",
