@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 import { strings } from "../src/shared/i18n/strings.ts";
 
@@ -31,5 +31,23 @@ for (const locale of ["en", "ja"]) {
   for (const [path, entry] of Object.entries(sources)) {
     const actual = path.split(".").reduce((value, key) => value[key], site);
     assert.equal(actual, entry?.localizations?.[locale]?.stringUnit?.value, `${path} (${locale})`);
+  }
+}
+
+// FAQ の回答が引用する項目名（“…” と「…」）は、どれかの String Catalog に同じ値がなければならない。
+const catalogs = readdirSync("../Sources/Capsaicin", { recursive: true })
+  .filter((path) => path.endsWith(".xcstrings"))
+  .map((path) => catalog(path.replace(/\.xcstrings$/, "")));
+
+for (const locale of ["en", "ja"]) {
+  const names = new Set(
+    catalogs.flatMap((entries) =>
+      Object.values(entries).map((entry) => entry.localizations?.[locale]?.stringUnit?.value),
+    ),
+  );
+  for (const { answer } of strings(locale).faq.items) {
+    for (const [, name] of answer.matchAll(/[“「]([^”」]+)[”」]/g)) {
+      assert.ok(names.has(name), `faq: “${name}” (${locale}) is not in the app's String Catalogs`);
+    }
   }
 }

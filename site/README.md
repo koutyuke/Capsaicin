@@ -34,7 +34,7 @@ site/
     │   └── [locale]/
     │       ├── index.astro   言語ごとのホーム
     │       ├── _assets/      ホームの複数の区画で使う LED のシンボル
-    │       └── _ui/          ホームの区画（hero/、automatic-shutoff/、display-closed/、status-indicators/、controls/）と共通の部品
+    │       └── _ui/          ホームの区画（hero/、automatic-shutoff/、display-closed/、status-indicators/、controls/、faq/）と共通の部品
     ├── layouts/              <html> の骨格とヘッダー
     ├── shared/               汎用の部品、共有のアセット、文言の辞書
     └── styles/               リセット、デザイントークン、要素の既定
@@ -55,17 +55,20 @@ site/
 - `Sources/Capsaicin/Settings/SettingsSleep.xcstrings`
 - `Sources/Capsaicin/Settings/SettingsControls.xcstrings`
 
+よくある質問の回答が “…” や「…」で引用する項目名は、`Sources/Capsaicin/` のすべての String Catalog のどれかの値と一致することを確かめる。
+
 ## ページの組み立て
 
 `SiteLayout`（`src/layouts/site-layout.astro`）が、`<html>`、`<head>`、ヘッダーを出す。`<head>` には、題名、favicon、`hreflang`、フォントの preload、cascade layers の順序が入る。ページは `SiteLayout` の中に区画を並べる。
 
-ホームは次の5つの区画でできている。
+ホームは次の6つの区画でできている。
 
 - `Hero`（`_ui/hero/`）では、製品の説明と、MacBook の画面を CSS で描いたデモを表示する。メニューバー、Capsaicin のメニュー、ウインドウは `_ui/hero/mac/` にある。
 - `AutomaticShutoff`（`_ui/automatic-shutoff/`）では、時間の制限を選ぶとデモの終了時刻が変わる。
 - `DisplayClosed`（`_ui/display-closed/`）では、横から見た MacBook を SVG で描き、「ディスプレイを閉じたとき」の3つの選択肢を紹介する。
 - `StatusIndicators`（`_ui/status-indicators/`）では、Caps Lock の LED が点いたキーボードと、終了時刻を出した HUD を並べる。キーボードは製品画像をもとに SVG で描く。
 - `Controls`（`_ui/controls/`）では、メニューバー、ホットキー、コマンドラインからスリープ防止を切り替える方法を3枚のカードで紹介する。
+- `Faq`（`_ui/faq/`）では、よくある質問を `<details>` の開閉で並べる。
 
 `Hero` と `StatusIndicators` では、HUD（`_ui/hud/`）と壁紙（`_ui/wallpaper.module.css`）を共有する。LED のシンボル（`_assets/`）は `Controls` でも使う。
 

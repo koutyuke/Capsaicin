@@ -1,0 +1,166 @@
+---
+import styles from "../section.module.css";
+
+import { strings } from "../../../../shared/i18n/strings";
+
+const s = strings(Astro.currentLocale).faq;
+---
+
+<section class={styles["section"]} aria-labelledby="faq-title">
+  <p class="topic">{s.topic}</p>
+  <h2 id="faq-title">{s.title}</h2>
+  <ul>
+    {s.items.map((item) => (
+      <li>
+        <details>
+          <summary>
+            {item.question}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v16M4 12h16" />
+            </svg>
+          </summary>
+          <div class="answer">
+            <p>{item.answer}</p>
+            {item.command && (
+              <code lang="en">
+                <span aria-hidden="true">$ </span>
+                <span>{item.command}</span>
+              </code>
+            )}
+          </div>
+        </details>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  @layer components {
+    section {
+      --color-surface: var(--color-bg-raised);
+
+      display: grid;
+      justify-items: var(--section-align);
+      padding-block: var(--section-padding-block);
+      padding-inline: var(--section-padding-inline);
+      background: var(--color-surface);
+      text-align: var(--section-align);
+    }
+
+    .topic {
+      margin-block-end: var(--space-4);
+      background: var(--color-accent-gradient);
+      background-clip: text;
+      color: transparent;
+      font: var(--section-topic-font);
+    }
+
+    h2 {
+      color: var(--color-text);
+      font: var(--section-title-font);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    ul {
+      justify-self: center;
+      inline-size: min(100%, 48rem);
+      margin-block-start: var(--space-16);
+      padding: 0;
+      list-style: none;
+      text-align: start;
+    }
+
+    li {
+      border-block-end: 1px solid var(--color-border-subtle);
+    }
+
+    details {
+      interpolate-size: allow-keywords;
+
+      /* ::details-content に対応しないブラウザーでは、動きなしで開閉する。 */
+      &::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size var(--duration-slow) var(--ease-standard),
+          content-visibility var(--duration-slow) var(--ease-standard) allow-discrete;
+      }
+
+      &[open]::details-content {
+        block-size: auto;
+      }
+    }
+
+    summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-6);
+      padding-block: var(--space-5);
+      color: var(--color-text);
+      font: var(--text-2xl-semibold);
+      letter-spacing: var(--tracking-tight);
+      list-style: none;
+      cursor: pointer;
+
+      /* Safari は list-style では開閉の三角を消さない。 */
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    svg {
+      flex: none;
+      inline-size: var(--space-6);
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      transition: rotate var(--duration-slow) var(--ease-standard);
+
+      [open] & {
+        rotate: 45deg;
+      }
+    }
+
+    .answer {
+      display: grid;
+      justify-items: start;
+      gap: var(--space-4);
+      padding-block-end: var(--space-6);
+    }
+
+    p {
+      max-inline-size: var(--section-body-max-inline-size);
+      color: var(--color-text-subtle);
+      font: var(--section-body-font);
+    }
+
+    summary:lang(ja),
+    p:lang(ja) {
+      word-break: auto-phrase;
+    }
+
+    code {
+      max-inline-size: 100%;
+      padding: var(--space-4);
+      overflow-x: auto;
+      border-radius: 0.75rem;
+      background: var(--color-solid);
+      color: var(--color-text-on-solid);
+      font:
+        var(--font-size-sm) / var(--leading-2) ui-monospace,
+        monospace;
+      white-space: nowrap;
+      user-select: none;
+
+      span[aria-hidden] {
+        color: var(--color-text-subtle);
+      }
+
+      span:last-child {
+        user-select: all;
+      }
+    }
+  }
+</style>

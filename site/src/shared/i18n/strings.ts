@@ -24,6 +24,52 @@ const en = {
     title: { first: "Display closed.", second: "Work uninterrupted." },
     topic: "MacBook display",
   },
+  faq: {
+    items: [
+      {
+        answer:
+          "Yes. Capsaicin is free and open source under the MIT License, and its source code is available on GitHub.",
+        question: "Is Capsaicin free?",
+      },
+      {
+        answer: "Yes. Run this command in Terminal. It also installs the capsaicin command.",
+        command: "brew install --cask koutyuke/tap/capsaicin",
+        question: "Can I install Capsaicin with Homebrew?",
+      },
+      {
+        answer:
+          "Install the helper from “Helper” in Settings, then set “When display is closed” to any option other than “Put Mac to sleep (default)”. While sleep prevention is on, your MacBook stays awake even when you close it. Installing the helper requires an administrator account.",
+        question: "How do I keep my MacBook awake with the display closed?",
+      },
+      {
+        answer:
+          "Sleep when the display is closed can only be stopped through a system-wide setting, and changing it requires administrator privileges. The helper does just one thing: it turns that setting on and off when Capsaicin asks. Regular sleep prevention works without it, and you can remove the helper anytime from “Helper” in Settings.",
+        question: "Why does the helper need administrator privileges?",
+      },
+      {
+        answer:
+          "Yes. Turn on “Allow display to turn off automatically” in the menu’s “Quick Settings” or in “Sleep” in Settings. The display then turns off as usual, while your Mac keeps running.",
+        question: "Can the display turn off while my Mac stays awake?",
+      },
+      {
+        answer:
+          "By default, sleep prevention turns off automatically when your battery drops below 20% and your Mac isn’t connected to a power adapter. You can change the level in “Sleep” in Settings.",
+        question: "Will Capsaicin drain my battery?",
+      },
+      {
+        answer:
+          "Not at the same time. Their sleep settings can conflict with Capsaicin’s, so sleep may not be prevented or restored as expected. Quit the other app completely before opening Capsaicin.",
+        question: "Can I use Capsaicin alongside other keep-awake apps?",
+      },
+      {
+        answer:
+          "Make sure “Light up Caps Lock LED while preventing sleep” is on in “Feedback” in Settings. If it is, a key remapping app such as Karabiner-Elements may be controlling the LED. Turn off Caps Lock LED control in that app’s settings.",
+        question: "Why doesn’t the Caps Lock LED light up?",
+      },
+    ],
+    title: "Questions? Answers.",
+    topic: "Support",
+  },
   header: {
     download: "Download",
     getNow: "Get Now",
@@ -100,6 +146,53 @@ const ja: typeof en = {
     setting: "ディスプレイを閉じたとき",
     title: { first: "画面を閉じても、", second: "作業は止まらない。" },
     topic: "ディスプレイを閉じたとき",
+  },
+  faq: {
+    items: [
+      {
+        answer:
+          "もちろん、すべての機能を無料で使えます。MITライセンスのオープンソースで、ソースコードもGitHubで公開しています。",
+        question: "無料で使える？",
+      },
+      {
+        answer:
+          "はい、ターミナルで次のコマンドを実行するだけです。アプリ本体と一緒に、CLIのcapsaicinコマンドも入ります。",
+        command: "brew install --cask koutyuke/tap/capsaicin",
+        question: "Homebrewでもインストールできる？",
+      },
+      {
+        answer:
+          "まず設定の「ヘルパー」を開いて、管理者のアカウントで有効にします。あとは「ディスプレイを閉じたとき」で「Macをスリープ（標準）」以外を選ぶだけ。スリープ防止をオンにしておけば、画面を閉じてもMacBookはそのまま動き続けます。",
+        question: "MacBookを閉じたまま動かすには？",
+      },
+      {
+        answer:
+          "MacBookを閉じたときのスリープはmacOS全体の設定に関わるため、切り替えるには管理者権限が必要です。ヘルパーはこの設定のオン・オフだけを受け持つ小さなプログラムで、それ以外の操作は一切しません。普段のスリープ防止ならヘルパーなしでも使えますし、設定の「ヘルパー」からいつでも削除できます。",
+        question: "なぜヘルパーに管理者権限が必要なの？",
+      },
+      {
+        answer:
+          "もちろんです。メニューの「クイック設定」または設定の「スリープ」にある「ディスプレイの自動オフを許可」をオンにしてください。画面はいつも通り自動で消えて、Mac本体はスリープせずに動き続けます。",
+        question: "Macは動かしたまま、画面だけオフにできる？",
+      },
+      {
+        answer:
+          "心配いりません。初期設定では、電源につながっていない状態でバッテリーが20%を下回ると、スリープ防止が自動でオフになります。この残量の目安は、設定の「スリープ」からいつでも変えられます。",
+        question: "うっかりバッテリーを使い切らない？",
+      },
+      {
+        answer:
+          "併用はおすすめしません。スリープの制御がぶつかって、うまく効かなかったり、オフにしても元の状態に戻らなくなったりすることがあります。ほかのアプリは完全に終了してからCapsaicinを開いてください。",
+        question: "ほかのスリープ防止アプリと一緒に使える？",
+      },
+      {
+        answer:
+          "まずは設定の「フィードバック」で、「スリープ防止中にCaps LockのLEDを点灯」がオンになっているか確認してみてください。オンでも光らないときは、Karabiner-Elementsなどキー配列を変えるアプリが干渉していることがあります。そのアプリの設定で、Caps Lock LEDの制御をオフにしてください。",
+        question: "Caps LockのLEDが光らないときは？",
+      },
+    ],
+    title: "質問にお答えします。",
+    topic: "サポート",
   },
   header: {
     download: "ダウンロード",
