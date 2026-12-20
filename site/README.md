@@ -36,7 +36,7 @@ site/
     │       ├── _assets/      ホームの複数の区画で使う LED のシンボル
     │       └── _ui/          ホームの区画（hero/、automatic-shutoff/、display-closed/、status-indicators/、controls/、faq/、closing/）と共通の部品
     ├── layouts/              <html> の骨格、ヘッダー、フッター
-    ├── shared/               汎用の部品、共有のアセット、文言の辞書
+    ├── shared/               汎用の部品、共有のアセット、外部リンク、文言の辞書
     └── styles/               リセット、デザイントークン、要素の既定
 ```
 
@@ -61,7 +61,7 @@ site/
 
 `SiteLayout`（`src/layouts/site-layout.astro`）が、`<html>`、`<head>`、ヘッダー、フッターを出す。`<head>` には、題名、favicon、`hreflang`、フォントの preload、cascade layers の順序が入る。ページは `SiteLayout` の中に区画を並べる。
 
-最新版へのリンク（`src/shared/i18n/strings.ts` の `latestRelease`）は、ページを開くと `SiteLayout` が GitHub API で最新のリリースを引き、その DMG の URL に差し替える。押すとリリースのページを開かずに DMG を保存する。API を使えないときは、リリースのページを開く。
+最新版へのリンク（`src/shared/config/links.ts` の `latestRelease`）は、ページを開くと `SiteLayout` が GitHub API で最新のリリースを引き、その DMG の URL に差し替える。押すとリリースのページを開かずに DMG を保存する。API を使えないときは、リリースのページを開く。
 
 ページ本体の `<main>` は下端の角を丸めた面で、フッター（`src/layouts/site-footer.astro`）はその裏の黒い面に置く。フッターが画面に入ってくる間は、中身を `view-timeline` で上へずらし、`<main>` が離れるにつれてせり上がって見せる。対応しないブラウザーと、動きを減らす設定では、フッターは普通にスクロールする。
 

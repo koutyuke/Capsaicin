@@ -1,10 +1,11 @@
 import preview from "../../../.storybook/preview";
 import AppleIcon from "../assets/apple.svg";
+import { latestRelease } from "../config/links";
 import Button from "./button.astro";
 
 const meta = preview.meta({
   component: Button,
-  args: { href: "https://github.com/koutyuke/Capsaicin/releases/latest" },
+  args: { href: latestRelease },
 });
 
 const label = "Download for Mac";

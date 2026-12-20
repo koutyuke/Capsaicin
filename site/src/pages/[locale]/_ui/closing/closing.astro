@@ -5,7 +5,8 @@ import { Image } from "astro:assets";
 
 import AppleIcon from "../../../../shared/assets/apple.svg";
 import icon from "../../../../shared/assets/capsaicin-icon.png";
-import { latestRelease, strings } from "../../../../shared/i18n/strings";
+import { latestRelease } from "../../../../shared/config/links";
+import { strings } from "../../../../shared/i18n/strings";
 import Button from "../../../../shared/ui/button.astro";
 
 const { closing: s, download } = strings(Astro.currentLocale);

@@ -2,7 +2,8 @@
 import { Image } from "astro:assets";
 
 import icon from "../shared/assets/capsaicin-icon.png";
-import { latestRelease, repository, sponsors, strings } from "../shared/i18n/strings";
+import { latestRelease, releases, repository, sponsors } from "../shared/config/links";
+import { strings } from "../shared/i18n/strings";
 import LanguageSwitch from "./language-switch.astro";
 
 interface Props {
@@ -18,7 +19,7 @@ const groups = [
     heading: s.download,
     links: [
       { href: latestRelease, label: s.latest },
-      { href: `${repository}/releases`, label: download.all },
+      { href: releases, label: download.all },
       { href: `${repository}#homebrew`, label: "Homebrew" },
     ],
   },
