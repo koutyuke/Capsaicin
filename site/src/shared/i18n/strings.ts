@@ -2,13 +2,9 @@ const en = {
   tagline: "Keep your Mac awake, on your terms.",
   closing: { title: { first: "A spicy kick to keep", second: "your Mac awake." } },
   controls: {
-    body: "However you’re working, switch the way that feels most natural.",
-    captions: {
-      cli: "Control it from Terminal or build it into your scripts.",
-      hotkey: "Switch without taking your hands off the keyboard.",
-      menuBar: "Turn sleep prevention on or off with a single click.",
-    },
+    body: "One click in the menu bar, a hotkey without leaving the keyboard, or the CLI in Terminal and scripts.",
     cli: "Command Line",
+    emphasis: "However you’re working, switch the way that feels most natural.",
     hotkey: { label: "Control-Option-Command-C", title: "Hotkey" },
     menuBar: "Menu Bar",
     title: { first: "With a click, a key,", second: "or a command." },
@@ -16,6 +12,7 @@ const en = {
   },
   displayClosed: {
     body: {
+      after: "Choose how the display behaves while the lid is shut.",
       before: "Go ahead and step away during a long build, a big download, or an AI task.",
       emphasis: "Your MacBook keeps everything running, even while closed.",
     },
@@ -122,11 +119,12 @@ const en = {
   sponsor: "Sponsor",
   statusIndicators: {
     body: {
+      after: "You keep typing as usual. Just a tiny light on the key stays on, letting you know your Mac is awake.",
       before: "The moment you turn it on, a quick HUD shows how long it’ll last.",
       emphasis: "After that, your keyboard’s Caps Lock LED takes over as a quiet reminder.",
     },
     hud: { caption: "Check the end time without opening the menu.", detail: "Until 1:00 PM", title: "HUD. " },
-    keyboard: { caption: "Type as usual—a tiny light shows it’s on, even in full screen.", title: "Caps Lock LED. " },
+    keyboard: { caption: "See that it’s on, even in full screen.", title: "Caps Lock LED. " },
     title: { first: "First on screen.", second: "Then at your fingertips." },
     topic: "Status Indicators",
   },
@@ -136,13 +134,9 @@ const ja: typeof en = {
   tagline: "Macのスリープを、思いのままに。",
   closing: { title: { first: "Macに、", second: "眠れない刺激を。" } },
   controls: {
-    body: "そのときの作業に合わせて、いちばん自然な方法で切り替えられます。",
-    captions: {
-      cli: "ターミナルからの操作や、スクリプトへの組み込みまで。",
-      hotkey: "キーボードから手を離さずに、すばやく切り替え。",
-      menuBar: "クリックひとつで、すぐにオン・オフ。",
-    },
+    body: "メニューバーからクリックひとつで。ホットキーならキーボードから手を離さず、CLIならターミナルやスクリプトから。",
     cli: "コマンドライン",
+    emphasis: "そのときの作業に合わせて、いちばん自然な方法で切り替えられます。",
     hotkey: { label: "Control＋Option＋Command＋C", title: "ホットキー" },
     menuBar: "メニューバー",
     title: { first: "マウスでも、キーでも、", second: "コマンドでも。" },
@@ -150,6 +144,7 @@ const ja: typeof en = {
   },
   displayClosed: {
     body: {
+      after: "閉じたときの画面の挙動も、好みに合わせて選べます。",
       before: "長いビルドや大容量のダウンロード、AIの作業中に席を離れたくなっても大丈夫。",
       emphasis: "MacBookを閉じたままでも、進行中の処理を途切れさせません。",
     },
@@ -257,14 +252,12 @@ const ja: typeof en = {
   sponsor: "Sponsor",
   statusIndicators: {
     body: {
+      after: "入力はいつも通り。キーの小さな光だけが、Macが起きていることを伝え続けます。",
       before: "オンにした瞬間は、いつまで続くかをHUDが画面に表示。",
       emphasis: "そのあとは、キーボードのCaps Lock LEDが静かな目印になります。",
     },
     hud: { caption: "メニューを開かずに、終了時刻を確認できます。", detail: "13:00まで", title: "HUD。" },
-    keyboard: {
-      caption: "入力はいつも通り。フルスクリーン表示でも、キーの小さな光でオンになっていることがわかります。",
-      title: "Caps Lock LED。",
-    },
+    keyboard: { caption: "フルスクリーン表示でも、オンになっていることがわかります。", title: "Caps Lock LED。" },
     title: { first: "切り替えは画面に。", second: "そのあとは指先に。" },
     topic: "Status Indicators",
   },
