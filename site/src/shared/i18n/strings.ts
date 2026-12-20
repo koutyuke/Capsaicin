@@ -260,8 +260,11 @@ const ja: typeof en = {
 };
 
 export const locales = ["en", "ja"] as const;
-export const defaultLocale = "en" satisfies (typeof locales)[number];
+export type Locale = (typeof locales)[number];
+export const defaultLocale = "en" satisfies Locale;
+
+const dictionaries: Record<Locale, typeof en> = { en, ja };
 
 export function strings(locale: string | undefined) {
-  return locale === "ja" ? ja : en;
+  return dictionaries[locales.find((code) => code === locale) ?? defaultLocale];
 }

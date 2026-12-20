@@ -5,11 +5,11 @@ import { Font, getImage } from "astro:assets";
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 
 import icon from "../shared/assets/capsaicin-icon.png";
-import { strings } from "../shared/i18n/strings";
+import { defaultLocale, locales, strings } from "../shared/i18n/strings";
 import SiteFooter from "./site-footer.astro";
 import SiteHeader from "./site-header.astro";
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? defaultLocale;
 const s = strings(locale);
 const pathWithoutLocale = Astro.url.pathname.slice(getRelativeLocaleUrl(locale).length);
 const favicon = await getImage({ src: icon, width: 32, height: 32, format: "png" });
@@ -25,8 +25,9 @@ const favicon = await getImage({ src: icon, width: 32, height: 32, format: "png"
     </style>
     <title>{`Capsaicin | ${s.tagline}`}</title>
     <link rel="icon" type="image/png" sizes="32x32" href={favicon.src} />
-    <link rel="alternate" hreflang="en" href={getAbsoluteLocaleUrl("en", pathWithoutLocale)} />
-    <link rel="alternate" hreflang="ja" href={getAbsoluteLocaleUrl("ja", pathWithoutLocale)} />
+    {locales.map((code) => (
+      <link rel="alternate" hreflang={code} href={getAbsoluteLocaleUrl(code, pathWithoutLocale)} />
+    ))}
     <Font cssVariable="--font-inter" preload />
     <Font cssVariable="--font-hand" preload />
   </head>

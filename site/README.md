@@ -42,11 +42,11 @@ site/
 
 ## 言語ごとのページ
 
-言語の一覧は `src/shared/i18n/strings.ts` の `locales` が持ち、先頭の `en` を既定の言語にする。`astro.config.mjs` の i18n はこの一覧を読み、どの言語の URL にも言語コードを付ける（`prefixDefaultLocale: true`）。
+`src/shared/i18n/strings.ts` の `locales` に対応する言語を、`defaultLocale` に既定の言語（`en`）を指定する。`astro.config.mjs` の i18n はこの一覧を読み、どの言語の URL にも言語コードを付ける（`prefixDefaultLocale: true`）。
 
 `src/pages/[locale]/index.astro` は、`getStaticPaths` で `locales` から `/en/` と `/ja/` を生成する。ページを足すときは `src/pages/[locale]/{ルート}/index.astro` を作り、同じように `getStaticPaths` を書くと、両方の言語のページができる。コンポーネントは、URL から決まる `Astro.currentLocale` で言語を知る。`src/pages/index.astro` は、`/` に英語のページへすぐに移る転送用の HTML を出す。
 
-画面の文言は `strings(locale)` で引く。日本語の辞書は英語の辞書と同じ型を持つので、キーの過不足は `astro check` が見つける。
+画面の文言は `strings(locale)` で引く。言語が未指定か一覧にない場合は、既定の言語の辞書を使う。`astro check` で、`locales` の各言語に辞書があるか、キーが英語の辞書と揃っているかを確かめる。
 
 `scripts/check-app-strings.mjs` では、メニュー、HUD、時間の制限の選択肢、「ディスプレイを閉じたとき」の項目名と選択肢、設定のグループ名「ホットキー」「コマンドライン」を、アプリの次の String Catalog と照合する。
 

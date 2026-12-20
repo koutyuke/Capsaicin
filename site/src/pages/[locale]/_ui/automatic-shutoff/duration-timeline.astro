@@ -1,11 +1,11 @@
 ---
 import { InfinityIcon } from "@lucide/astro";
 
-import { strings } from "../../../../shared/i18n/strings";
+import { defaultLocale, strings } from "../../../../shared/i18n/strings";
 import SegmentedControl from "../../../../shared/ui/segmented-control.astro";
 import { clock, durations, finishPosition, isTenMinuteMark, periodMinutes } from "./duration";
 
-const locale = Astro.currentLocale ?? "en";
+const locale = Astro.currentLocale ?? defaultLocale;
 const s = strings(locale).shutoff;
 const start = clock(locale, 0);
 const finish = clock(locale, durations.hour);

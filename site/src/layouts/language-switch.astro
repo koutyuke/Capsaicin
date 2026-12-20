@@ -2,14 +2,14 @@
 import { ChevronDown, Globe } from "@lucide/astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
-import { locales, strings } from "../shared/i18n/strings";
+import { type Locale, locales, strings } from "../shared/i18n/strings";
 
 interface Props {
   page: string;
 }
 
 const { page } = Astro.props;
-const names = { en: "English", ja: "日本語" } satisfies Record<(typeof locales)[number], string>;
+const names = { en: "English", ja: "日本語" } satisfies Record<Locale, string>;
 ---
 
 <label class="language-switch">

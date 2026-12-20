@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 
-import { strings } from "../src/shared/i18n/strings.ts";
+import { locales, strings } from "../src/shared/i18n/strings.ts";
 
 const catalog = (path) => JSON.parse(readFileSync(`../Sources/Capsaicin/${path}.xcstrings`, "utf8")).strings;
 const menuBar = catalog("MenuBar/MenuBar");
@@ -26,7 +26,7 @@ const sources = {
   "shutoff.choices.manual": menuBar["menu.noTimeLimit"],
 };
 
-for (const locale of ["en", "ja"]) {
+for (const locale of locales) {
   const site = strings(locale);
   for (const [path, entry] of Object.entries(sources)) {
     const actual = path.split(".").reduce((value, key) => value[key], site);
@@ -38,7 +38,7 @@ const catalogs = readdirSync("../Sources/Capsaicin", { recursive: true })
   .filter((path) => path.endsWith(".xcstrings"))
   .map((path) => catalog(path.replace(/\.xcstrings$/, "")));
 
-for (const locale of ["en", "ja"]) {
+for (const locale of locales) {
   const names = new Set(
     catalogs.flatMap((entries) =>
       Object.values(entries).map((entry) => entry.localizations?.[locale]?.stringUnit?.value),

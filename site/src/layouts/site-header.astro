@@ -5,13 +5,13 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import icon from "../shared/assets/capsaicin-icon.png";
 import GitHubIcon from "../shared/assets/github.svg";
 import { latestRelease, repository } from "../shared/config/links";
-import { strings } from "../shared/i18n/strings";
+import { defaultLocale, strings } from "../shared/i18n/strings";
 
 const s = strings(Astro.currentLocale);
 ---
 
 <header>
-  <a class="brand" href={getRelativeLocaleUrl(Astro.currentLocale ?? "en")} aria-label={s.header.home}>
+  <a class="brand" href={getRelativeLocaleUrl(Astro.currentLocale ?? defaultLocale)} aria-label={s.header.home}>
     <Image src={icon} alt="" width={24} height={24} densities={[1, 2, 3]} loading="eager" />
     Capsaicin
   </a>
