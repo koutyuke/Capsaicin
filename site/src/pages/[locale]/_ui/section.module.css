@@ -2,8 +2,6 @@
   .section {
     --section-padding-block: var(--space-32);
     --section-padding-inline: var(--space-6);
-    --section-topic-font: var(--text-lg-semibold);
-    --section-title-font: var(--text-7xl-semibold);
     --section-body-font: var(--text-lg-medium);
     --section-body-max-inline-size: 45rem;
     --section-align: center;
@@ -12,6 +10,42 @@
   @media (width < 48rem) {
     .section {
       --section-align: start;
+    }
+  }
+}
+
+@layer components {
+  .topic {
+    margin-block-end: var(--space-4);
+    background: var(--color-accent-gradient);
+    background-clip: text;
+    color: transparent;
+    font: var(--text-lg-semibold);
+  }
+
+  .title {
+    color: var(--color-text);
+    font: var(--text-7xl-semibold);
+    letter-spacing: var(--tracking-tight);
+
+    &:lang(ja) {
+      word-break: auto-phrase;
+    }
+  }
+
+  .description {
+    max-inline-size: var(--section-body-max-inline-size);
+    margin-block-start: var(--space-10);
+    color: var(--color-text-subtle);
+    font: var(--section-body-font);
+
+    strong {
+      color: var(--color-text);
+      font-weight: var(--font-weight-semibold);
+
+      &:lang(ja) {
+        display: block;
+      }
     }
   }
 }

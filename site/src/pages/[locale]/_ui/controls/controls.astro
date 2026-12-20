@@ -15,15 +15,15 @@ const cursorHotspotInViewBox = { x: 4, y: 4 };
 ---
 
 <section class={styles["section"]} aria-labelledby="controls-title">
-  <p class="topic" data-reveal="pending">
+  <p class={styles["topic"]} data-reveal="pending">
     {s.topic}
   </p>
-  <h2 id="controls-title" data-reveal="pending">
+  <h2 class={styles["title"]} id="controls-title" data-reveal="pending">
     {s.title.first}
     <br />
     {s.title.second}
   </h2>
-  <p class="description" data-reveal="pending">
+  <p class:list={[styles["description"], "description"]} data-reveal="pending">
     {`${s.body} `}
     <strong>{s.emphasis}</strong>
   </p>
@@ -65,39 +65,8 @@ const cursorHotspotInViewBox = { x: 4, y: 4 };
       text-align: var(--section-align);
     }
 
-    .topic {
-      margin-block-end: var(--space-4);
-      background: var(--color-accent-gradient);
-      background-clip: text;
-      color: transparent;
-      font: var(--section-topic-font);
-    }
-
-    h2 {
-      color: var(--color-text);
-      font: var(--section-title-font);
-      letter-spacing: var(--tracking-tight);
-    }
-
-    .description {
-      max-inline-size: var(--section-body-max-inline-size);
-      margin-block-start: var(--space-10);
-      color: var(--color-text-subtle);
-      font: var(--section-body-font);
-    }
-
-    h2:lang(ja),
     .description:lang(ja) {
       word-break: auto-phrase;
-    }
-
-    strong {
-      color: var(--color-text);
-      font-weight: var(--font-weight-semibold);
-
-      &:lang(ja) {
-        display: block;
-      }
     }
 
     ul {

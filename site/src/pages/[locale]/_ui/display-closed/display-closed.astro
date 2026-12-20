@@ -9,10 +9,10 @@ const options = ["turnOff", "zeroBrightness", "keepOn"] as const;
 ---
 
 <section class={styles["section"]} aria-labelledby="display-closed-title">
-  <p class="topic" data-reveal="pending">
+  <p class={styles["topic"]} data-reveal="pending">
     {s.topic}
   </p>
-  <h2 id="display-closed-title" data-reveal="pending">
+  <h2 class={styles["title"]} id="display-closed-title" data-reveal="pending">
     {s.title.first}
     <br />
     {s.title.second}
@@ -20,7 +20,7 @@ const options = ["turnOff", "zeroBrightness", "keepOn"] as const;
   <div class="demo" data-reveal="pending">
     <MacBookSide />
   </div>
-  <p class="description" data-reveal="pending">
+  <p class={styles["description"]} data-reveal="pending">
     {`${s.body.before} `}
     <strong>{s.body.emphasis}</strong>
     {` ${s.body.after}`}
@@ -45,48 +45,10 @@ const options = ["turnOff", "zeroBrightness", "keepOn"] as const;
       text-align: var(--section-align);
     }
 
-    .topic,
-    .label {
-      background: var(--color-accent-gradient);
-      background-clip: text;
-      color: transparent;
-    }
-
-    .topic {
-      margin-block-end: var(--space-4);
-      font: var(--section-topic-font);
-    }
-
-    h2 {
-      color: var(--color-text);
-      font: var(--section-title-font);
-      letter-spacing: var(--tracking-tight);
-
-      &:lang(ja) {
-        word-break: auto-phrase;
-      }
-    }
-
     .demo {
       justify-self: center;
       inline-size: min(100%, 48rem);
       margin-block-start: var(--space-10);
-    }
-
-    .description {
-      max-inline-size: var(--section-body-max-inline-size);
-      margin-block-start: var(--space-10);
-      color: var(--color-text-subtle);
-      font: var(--section-body-font);
-    }
-
-    strong {
-      color: var(--color-text);
-      font-weight: var(--font-weight-semibold);
-
-      &:lang(ja) {
-        display: block;
-      }
     }
 
     .options {
@@ -101,6 +63,9 @@ const options = ["turnOff", "zeroBrightness", "keepOn"] as const;
 
     .label {
       display: block;
+      background: var(--color-accent-gradient);
+      background-clip: text;
+      color: transparent;
       font: var(--text-4xl-semibold);
       letter-spacing: var(--tracking-tight);
     }

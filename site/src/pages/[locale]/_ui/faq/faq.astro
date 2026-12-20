@@ -8,10 +8,10 @@ const s = strings(Astro.currentLocale).faq;
 ---
 
 <section class={styles["section"]} aria-labelledby="faq-title">
-  <p class="topic" data-reveal="pending">
+  <p class={styles["topic"]} data-reveal="pending">
     {s.topic}
   </p>
-  <h2 id="faq-title" data-reveal="pending">
+  <h2 class={styles["title"]} id="faq-title" data-reveal="pending">
     {s.title}
   </h2>
   <ul data-reveal="pending">
@@ -45,20 +45,6 @@ const s = strings(Astro.currentLocale).faq;
       padding-inline: var(--section-padding-inline);
       background: var(--color-surface);
       text-align: var(--section-align);
-    }
-
-    .topic {
-      margin-block-end: var(--space-4);
-      background: var(--color-accent-gradient);
-      background-clip: text;
-      color: transparent;
-      font: var(--section-topic-font);
-    }
-
-    h2 {
-      color: var(--color-text);
-      font: var(--section-title-font);
-      letter-spacing: var(--tracking-tight);
     }
 
     ul {
@@ -131,6 +117,9 @@ const s = strings(Astro.currentLocale).faq;
 
     p {
       max-inline-size: var(--section-body-max-inline-size);
+    }
+
+    .answer p {
       color: var(--color-text-subtle);
       font: var(--section-body-font);
     }

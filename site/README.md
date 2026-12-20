@@ -102,7 +102,9 @@ JavaScript を持つのは次の6つのコンポーネントである。
 
 コンポーネントのスタイルは、各 `.astro` の `<style>`（scoped CSS）に `@layer components` で書き、色や余白はトークンのカスタムプロパティで指定する。`--color-surface` は、いま載っている面の色を表す。背景を変える区画がこの値を上書きし、中の要素は面に溶け込む色としてこれを使う。
 
-区画どうしで揃える文字と余白は、`_ui/section.module.css` の `--section-*` に置く。区画は CSS Modules として import し、ルートの `<section>` に `section` クラスを付けると、その中でだけ `--section-*` を使える。区画に固有の値を `global.css` のトークンに入れないためである。
+ホームの区画で共通のスタイルは `_ui/section.module.css` に置く。各区画ではこのファイルを CSS Modules として import し、見出しの上のラベルに `topic`、見出しに `title`、説明文に `description` の各クラスを必要に応じて付ける。
+
+余白や本文の書体、最大幅を指定する `--section-*` は、ルートの `<section>` に `section` クラスを付けた区画の中でだけ使える。よくある質問の回答にも、説明文と同じ `--section-body-font` と `--section-body-max-inline-size` を使う。
 
 `--section-align` は、画面幅に応じた区画の揃え方（広い画面では `center`、`48rem` 未満では `start`）を持つ。切り替える幅はメディアクエリでしか書けないので、このファイルだけに置く。どの要素をこの値に従わせるかは区画が決め、`text-align`、`align-items`、`justify-items` などに渡す。従わせない要素は、区画の中で揃え方を直接書く。
 
