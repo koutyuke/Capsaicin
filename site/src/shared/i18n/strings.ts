@@ -1,6 +1,8 @@
 const en = {
   tagline: "Keep your Mac awake, on your terms.",
-  closing: { title: { first: "A spicy kick to keep", second: "your Mac awake." } },
+  closing: {
+    title: [{ accent: "spicy kick", after: " to keep", before: "A " }, { before: "your Mac awake." }],
+  },
   controls: {
     body: "One click in the menu bar, a hotkey without leaving the keyboard, or the CLI in Terminal and scripts.",
     cli: "Command Line",
@@ -130,7 +132,9 @@ const en = {
 
 const ja: typeof en = {
   tagline: "Macのスリープを、思いのままに。",
-  closing: { title: { first: "Macに、", second: "眠れない刺激を。" } },
+  closing: {
+    title: [{ before: "Macに、" }, { accent: "刺激", after: "を。", before: "眠れない" }],
+  },
   controls: {
     body: "メニューバーからクリックひとつで。ホットキーならキーボードから手を離さず、CLIならターミナルやスクリプトから。",
     cli: "コマンドライン",

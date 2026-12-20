@@ -1,5 +1,6 @@
 ---
 import styles from "../section.module.css";
+import wallpaper from "../wallpaper.module.css";
 
 import { Image } from "astro:assets";
 
@@ -10,12 +11,17 @@ import DownloadButton from "../download-button.astro";
 const { closing: s, download } = strings(Astro.currentLocale);
 ---
 
-<section class={styles["section"]} aria-labelledby="closing-title">
+<section class:list={[styles["section"], wallpaper["wallpaper"]]} aria-labelledby="closing-title">
   <Image class="icon" data-reveal="pending" src={icon} alt="" width={96} height={96} densities={[1, 2, 3]} />
   <h2 id="closing-title" data-reveal="pending">
-    {s.title.first}
-    <br />
-    {s.title.second}
+    {s.title.map((line, index) => (
+      <>
+        {index > 0 && <br />}
+        {line.before}
+        {line.accent && <em>{line.accent}</em>}
+        {line.after}
+      </>
+    ))}
   </h2>
   <div class="actions" data-reveal="pending">
     <DownloadButton />
@@ -33,7 +39,6 @@ const { closing: s, download } = strings(Astro.currentLocale);
       align-items: center;
       padding-block: calc(var(--section-padding-block) * 1.5);
       padding-inline: var(--section-padding-inline);
-      border-block-start: 1px solid var(--color-border);
       text-align: center;
     }
 
@@ -44,11 +49,18 @@ const { closing: s, download } = strings(Astro.currentLocale);
     h2 {
       margin-block-start: var(--space-8);
       color: var(--color-text);
-      font: var(--text-6xl-semibold);
+      font: var(--text-4xl-semibold);
       letter-spacing: var(--tracking-tight);
 
       &:lang(ja) {
         word-break: auto-phrase;
+      }
+
+      em {
+        background: var(--color-accent-gradient);
+        background-clip: text;
+        color: transparent;
+        font-style: normal;
       }
     }
 
@@ -58,7 +70,7 @@ const { closing: s, download } = strings(Astro.currentLocale);
 
     .requirements {
       margin-block-start: var(--space-4);
-      color: var(--color-text-subtle);
+      color: var(--color-text-muted);
       font: var(--text-sm-medium);
     }
   }

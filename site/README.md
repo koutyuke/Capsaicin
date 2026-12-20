@@ -77,7 +77,7 @@ site/
 
 `Hero` と `Closing` ではダウンロードのボタン（`_ui/download-button.astro`）を、`Controls` と `Faq` ではコマンドの表示（`_ui/shell-command.astro`）を共有する。
 
-`Hero` と `StatusIndicators` では、HUD（`_ui/hud.astro`）と壁紙（`_ui/wallpaper.module.css`）を共有する。LED のシンボル（`_assets/`）は `Controls` でも使う。
+`Hero` と `StatusIndicators` では HUD（`_ui/hud.astro`）を共有し、壁紙（`_ui/wallpaper.module.css`）は `Closing` の背景にも使う。LED のシンボル（`_assets/`）は `Controls` でも使う。
 
 区画は、ルートを `aria-labelledby` で見出しを指す `<section>` にし、見出しを `<h2>` にする。そのほかの要素の並びとレイアウトは区画ごとに決めてよいが、CSS を外しても読み上げの順で意味が通るようにする。
 
