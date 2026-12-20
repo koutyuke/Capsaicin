@@ -1,0 +1,59 @@
+---
+import LedFill from "../../../_assets/custom.capsaicin.led.fill.svg";
+import Led from "../../../_assets/custom.capsaicin.led.svg";
+import Skeleton from "./skeleton.astro";
+
+const menus = ["12px", "28px", "20px", "20px"];
+const extrasBefore = ["20px", "14px", "18px"];
+const extrasAfter = ["14px", "28px"];
+---
+
+<div class="menubar">
+  <div class="items">
+    {menus.map((width) => (
+      <Skeleton width={width} />
+    ))}
+  </div>
+  <div class="items">
+    {extrasBefore.map((width) => (
+      <Skeleton width={width} />
+    ))}
+    <span class="capsaicin">
+      <Led data-when="off" />
+      <LedFill data-when="on" />
+    </span>
+    {extrasAfter.map((width) => (
+      <Skeleton width={width} />
+    ))}
+  </div>
+</div>
+
+<style>
+  @layer components {
+    .menubar {
+      --skeleton-color: rgb(0 0 0 / 22%);
+
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      block-size: 100%;
+      padding-inline: 16px;
+      color: rgb(0 0 0 / 85%);
+    }
+
+    .items {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .capsaicin {
+      display: grid;
+      place-items: center;
+      padding: 3px 8px;
+      border-radius: var(--radius-full);
+      background: var(--color-mac-menu-highlight);
+      font-size: 14px;
+    }
+  }
+</style>

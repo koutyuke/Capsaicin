@@ -2,11 +2,11 @@
 schema: decision
 id: DEC-SYS-034
 title: Web サイトを PR ごとに Linux で検査し、develop からの手動実行で GitHub Pages に公開する
-status: accepted
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by: ["DEC-SYS-037"]
 requirements: []
-based_on: ["DEC-SYS-014", "DEC-SYS-015", "DEC-SYS-033"]
+based_on: ["DEC-SYS-014", "DEC-SYS-015", "DEC-SYS-035"]
 ---
 
 # DEC-SYS-034 Web サイトを PR ごとに Linux で検査し、develop からの手動実行で GitHub Pages に公開する
@@ -23,7 +23,7 @@ Ubuntu のジョブ「Website checks」を CI に加え、「All checks passed�
 4. 本番のビルド
 5. ビルドした HTML の内部リンクと画像の参照切れ（公開先と同じ `/Capsaicin/` の配下に置いて確かめる）
 
-Node.js は `.github/build-tools.env` の版を入れ、pnpm は `site/package.json` の `packageManager` の版を使う（`DEC-SYS-033`）。macOS のジョブ（`DEC-SYS-015`）は変えない。
+Node.js は `.github/build-tools.env` の版を入れ、pnpm は `site/package.json` の `packageManager` の版を使う（`DEC-SYS-035`）。macOS のジョブ（`DEC-SYS-015`）は変えない。
 
 ### 公開（`.github/workflows/pages.yml`）
 
@@ -38,7 +38,7 @@ Node.js は `.github/build-tools.env` の版を入れ、pnpm は `site/package.j
 
 ## 背景
 
-サイトを GitHub Pages で公開する（`DEC-SYS-033`）。必須のチェックは「All checks passed」で、このジョブは待っているジョブのどれかが skipped でも失敗する（`DEC-SYS-015`）。`develop` には次の版の変更が入り、`main` はアプリのリリースのときだけ進む（`DEC-SYS-014`）。devShell は Apple Silicon の macOS 向けにしか組んでいない。
+サイトを GitHub Pages で公開する（`DEC-SYS-035`）。必須のチェックは「All checks passed」で、このジョブは待っているジョブのどれかが skipped でも失敗する（`DEC-SYS-015`）。`develop` には次の版の変更が入り、`main` はアプリのリリースのときだけ進む（`DEC-SYS-014`）。devShell は Apple Silicon の macOS 向けにしか組んでいない。
 
 ## 選択肢
 

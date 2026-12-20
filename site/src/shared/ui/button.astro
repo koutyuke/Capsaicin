@@ -1,0 +1,39 @@
+---
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+const hasIcon = Astro.slots.has("icon");
+---
+
+<a href={href} class:list={["btn", hasIcon && "has-icon"]}>
+  <slot name="icon" />
+  <slot />
+</a>
+
+<style>
+  @layer components {
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      block-size: 2.5rem;
+      padding-inline: var(--space-4-5);
+      border-radius: var(--radius-full);
+      background: var(--color-solid);
+      color: var(--color-text-on-solid);
+      font: var(--text-lg-medium);
+      text-decoration: none;
+      transition: scale var(--duration-fast) var(--ease-standard);
+
+      &:hover {
+        scale: 1.04;
+      }
+    }
+
+    .has-icon {
+      padding-inline-start: var(--space-3-5);
+    }
+  }
+</style>

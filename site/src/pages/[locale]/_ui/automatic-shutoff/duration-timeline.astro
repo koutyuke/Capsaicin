@@ -1,0 +1,307 @@
+---
+import { InfinityIcon } from "@lucide/astro";
+
+import { defaultLocale, strings } from "../../../../shared/i18n/strings";
+import SegmentedControl from "../../../../shared/ui/segmented-control.astro";
+import { clock, durations, finishPosition, isTenMinuteMark, periodMinutes } from "./duration";
+
+const locale = Astro.currentLocale ?? defaultLocale;
+const s = strings(locale).automaticShutoff;
+const start = clock(locale, 0);
+const finish = clock(locale, durations.hour);
+const options = (["hour", "until", "manual"] as const).map((value) => ({ label: s.choices[value], value }));
+const overhang = 18;
+const ticks = Array.from({ length: periodMinutes + 2 * overhang + 1 }, (_, index) => index - overhang);
+---
+
+<fieldset data-duration-timeline>
+  <legend class="visually-hidden">{s.legend}</legend>
+  <div
+    class="timeline"
+    style={`--finish: ${finishPosition(durations.hour)}; --overhang: ${overhang / periodMinutes}`}
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    <div class="period">
+      <div class="start">
+        <span class="event">
+          <span class="subject">{s.event.subject}</span>
+          {s.event.on}
+        </span>
+        <time datetime={start.datetime}>
+          {start.time}
+          {start.dayPeriod && <small> {start.dayPeriod}</small>}
+        </time>
+      </div>
+      <div class="finish">
+        <span class="event">
+          <span class="subject">{s.event.subject}</span>
+          {s.event.off}
+        </span>
+        <time datetime={finish.datetime} data-clock>
+          <span data-time>{finish.time}</span>
+          <small data-day-period>{finish.dayPeriod && ` ${finish.dayPeriod}`}</small>
+        </time>
+        <span data-infinity hidden>
+          <InfinityIcon
+            class="infinity"
+            viewBox="1 7 22 10"
+            width={22}
+            height={10}
+            stroke-width={1.75}
+            aria-hidden="true"
+          />
+          <span class="visually-hidden">{s.choices.manual}</span>
+        </span>
+      </div>
+      <div class="interval"></div>
+      {["base", "active"].map((layer) => (
+        <svg
+          class:list={["ticks", layer]}
+          viewBox={`${-overhang} 0 ${periodMinutes + 2 * overhang} 2`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {ticks.map((minute) => (
+            <line
+              class:list={{ odd: minute % 2 !== 0 }}
+              x1={minute}
+              x2={minute}
+              y1={isTenMinuteMark(minute) ? 0 : 1}
+              y2={2}
+            />
+          ))}
+        </svg>
+      ))}
+    </div>
+  </div>
+  <SegmentedControl name="shutoff-duration" options={options} value="hour" />
+</fieldset>
+
+<script>
+  import { clock, durations, finishPosition, periodMinutes } from "./duration";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-duration-timeline]")) {
+    const timeline = root.querySelector<HTMLElement>(".timeline");
+    const period = root.querySelector<HTMLElement>(".period");
+    const finish = root.querySelector<HTMLElement>(".finish");
+    const time = root.querySelector<HTMLTimeElement>("[data-clock]");
+    const digits = root.querySelector<HTMLElement>("[data-time]");
+    const dayPeriod = root.querySelector<HTMLElement>("[data-day-period]");
+    const infinity = root.querySelector<HTMLElement>("[data-infinity]");
+    if (!timeline || !period || !finish || !time || !digits || !dayPeriod || !infinity) continue;
+    const locale = document.documentElement.lang;
+    let frame = 0;
+
+    const show = (minutes: null | number) => {
+      time.hidden = minutes === null;
+      infinity.hidden = minutes !== null;
+      if (minutes === null) return;
+      const { datetime, dayPeriod: period, time: text } = clock(locale, minutes);
+      time.dateTime = datetime;
+      digits.textContent = text;
+      dayPeriod.textContent = period && ` ${period}`;
+    };
+
+    root.addEventListener("change", (event) => {
+      const minutes = durations[(event.target as HTMLInputElement).value as keyof typeof durations];
+      timeline.style.setProperty("--finish", finishPosition(minutes));
+      timeline.setAttribute("aria-busy", "true");
+      cancelAnimationFrame(frame);
+
+      const follow = () => {
+        if (finish.getAnimations().length === 0) {
+          show(minutes);
+          timeline.setAttribute("aria-busy", "false");
+          return;
+        }
+        show(Math.round((finish.offsetLeft / period.clientWidth) * periodMinutes));
+        frame = requestAnimationFrame(follow);
+      };
+      follow();
+    });
+  }
+</script>
+
+<style>
+  @layer components {
+    fieldset {
+      min-inline-size: 0;
+      max-inline-size: 59.375rem;
+      margin-inline: auto;
+      padding: 0;
+      border: 0;
+    }
+
+    .timeline {
+      margin-block-end: var(--space-10);
+      padding-inline: 19%;
+    }
+
+    .period {
+      position: relative;
+      padding-block-start: calc(var(--leading-3) + var(--space-2) + var(--font-size-6xl) + var(--space-4));
+    }
+
+    .start,
+    .finish {
+      position: absolute;
+      inset-block-start: 0;
+      translate: -50% 0;
+      font: var(--text-6xl-semibold);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+
+      small {
+        font: var(--text-lg-semibold);
+      }
+    }
+
+    .start {
+      inset-inline-start: 0;
+    }
+
+    .finish {
+      inset-inline-start: var(--finish);
+      transition: inset-inline-start var(--duration-slow) var(--ease-standard);
+    }
+
+    .infinity {
+      display: inline-block;
+      inline-size: auto;
+      block-size: 0.7em;
+    }
+
+    .event {
+      display: block;
+      margin-block-end: var(--space-2);
+      color: var(--color-text-muted);
+      font: var(--text-base-medium);
+    }
+
+    .start .event {
+      color: var(--color-accent);
+    }
+
+    .interval {
+      --edge: 3px;
+      --fill: linear-gradient(
+        to bottom,
+        transparent,
+        color-mix(in oklab, var(--color-accent) 15%, transparent) 65%,
+        color-mix(in oklab, var(--color-accent) 4%, transparent)
+      );
+
+      position: relative;
+      z-index: 1;
+      inline-size: calc(var(--finish) + var(--edge));
+      block-size: clamp(3.5rem, 6.8vi, 5.5rem);
+      margin-inline-start: calc(var(--edge) / -2);
+      border-inline: var(--edge) solid var(--color-accent);
+      background: var(--fill);
+      transition: inline-size var(--duration-slow) var(--ease-standard);
+
+      &::before,
+      &::after {
+        --size: 11px;
+
+        content: "";
+        position: absolute;
+        inset-block-start: calc(var(--edge) * -1);
+        z-index: 1;
+        inline-size: var(--size);
+        block-size: var(--size);
+        border-radius: var(--radius-full);
+        background: var(--color-accent);
+        box-shadow: 0 0 0 4px var(--color-surface);
+      }
+
+      &::before {
+        inset-inline-start: calc((var(--edge) + var(--size)) / -2);
+      }
+
+      &::after {
+        inset-inline-end: calc((var(--edge) + var(--size)) / -2);
+      }
+    }
+
+    .ticks {
+      --stroke: 2px;
+
+      position: absolute;
+      inset: auto auto 0 calc(-100% * var(--overhang));
+      inline-size: calc(100% * (1 + 2 * var(--overhang)));
+      max-inline-size: none;
+      block-size: clamp(2.5rem, 4vi, 3.5rem);
+      mask-image: linear-gradient(to right, transparent, black 18% 82%, transparent);
+
+      line {
+        stroke: currentcolor;
+        stroke-width: var(--stroke);
+        vector-effect: non-scaling-stroke;
+      }
+    }
+
+    .base {
+      color: var(--color-border-subtle);
+    }
+
+    .active {
+      z-index: 2;
+      color: var(--color-accent);
+      clip-path: inset(
+        0 calc((100% * (1 + var(--overhang)) - var(--finish)) / (1 + 2 * var(--overhang))) 0
+          calc(100% * var(--overhang) / (1 + 2 * var(--overhang)))
+      );
+      transition: clip-path var(--duration-slow) var(--ease-standard);
+    }
+
+    fieldset:has([value="manual"]:checked) {
+      .active {
+        --finish: calc(100% * (1 + var(--overhang)));
+      }
+
+      .interval {
+        inline-size: calc(100% * (1 + var(--overhang)));
+        border-inline-end: 0;
+        background: linear-gradient(to right, transparent 50%, var(--color-surface)), var(--fill);
+
+        &::after {
+          display: none;
+        }
+      }
+    }
+
+    @media (width <= 40rem) {
+      .timeline {
+        padding-inline: 21%;
+      }
+
+      .period {
+        padding-block-start: calc(var(--leading-2) + var(--space-2) + var(--leading-4) + var(--space-4));
+      }
+
+      .start,
+      .finish {
+        font: var(--text-lg-semibold);
+      }
+
+      .subject {
+        display: none;
+      }
+
+      .event {
+        font: var(--text-sm-medium);
+        text-transform: capitalize;
+      }
+
+      .ticks {
+        --stroke: 1.5px;
+      }
+
+      .odd {
+        display: none;
+      }
+    }
+  }
+</style>

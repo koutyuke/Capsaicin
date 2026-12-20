@@ -1,0 +1,48 @@
+---
+import styles from "../section.module.css";
+
+import { strings } from "../../../../shared/i18n/strings";
+import DurationTimeline from "./duration-timeline.astro";
+
+const s = strings(Astro.currentLocale).automaticShutoff;
+---
+
+<section class={styles["section"]} aria-labelledby="shutoff-title">
+  <p class={styles["topic"]} data-reveal="pending">
+    {s.topic}
+  </p>
+  <h2 class={styles["title"]} id="shutoff-title" data-reveal="pending">
+    {s.title.first}
+    <br />
+    {s.title.second}
+  </h2>
+  <p class={styles["description"]} data-reveal="pending">
+    {`${s.body} `}
+    <strong>{s.emphasis}</strong>
+  </p>
+  <div class="demo" data-reveal="pending">
+    <DurationTimeline />
+  </div>
+</section>
+
+<style>
+  @layer components {
+    section {
+      --color-surface: var(--color-bg-raised);
+
+      display: grid;
+      justify-items: var(--section-align);
+      padding-block: var(--section-padding-block);
+      padding-inline: var(--section-padding-inline);
+      overflow: clip;
+      background: var(--color-surface);
+      text-align: var(--section-align);
+    }
+
+    .demo {
+      justify-self: stretch;
+      margin-block-start: var(--space-10);
+      text-align: center;
+    }
+  }
+</style>

@@ -1,0 +1,93 @@
+---
+import styles from "../section.module.css";
+
+import { strings } from "../../../../shared/i18n/strings";
+import Desktop from "./desktop.astro";
+import Keyboard from "./keyboard.astro";
+
+const s = strings(Astro.currentLocale).statusIndicators;
+---
+
+<section class:list={[styles["section"], "dark-surface"]} aria-labelledby="status-indicators-title">
+  <p class={styles["topic"]} data-reveal="pending">
+    {s.topic}
+  </p>
+  <h2 class={styles["title"]} id="status-indicators-title" data-reveal="pending">
+    {s.title.first}
+    <br />
+    {s.title.second}
+  </h2>
+  <p class={styles["description"]} data-reveal="pending">
+    {`${s.body.before} `}
+    <strong>{s.body.emphasis}</strong>
+    {` ${s.body.after}`}
+  </p>
+  <div class="gallery">
+    <figure data-reveal="pending">
+      <div class="tile">
+        <Keyboard />
+      </div>
+      <figcaption>
+        <strong>{s.keyboard.title}</strong>
+        {s.keyboard.caption}
+      </figcaption>
+    </figure>
+    <figure data-reveal="pending">
+      <div class="tile">
+        <Desktop detail={s.hud.detail} />
+      </div>
+      <figcaption>
+        <strong>{s.hud.title}</strong>
+        {s.hud.caption}
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  @layer components {
+    section {
+      display: grid;
+      justify-items: var(--section-align);
+      padding-block: var(--section-padding-block);
+      padding-inline: var(--section-padding-inline);
+      overflow: clip;
+      background: var(--color-surface);
+      text-align: var(--section-align);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+      gap: var(--space-6);
+      justify-self: center;
+      inline-size: min(100%, 48rem);
+      margin-block-start: var(--space-16);
+      text-align: start;
+    }
+
+    .tile {
+      aspect-ratio: 3 / 2;
+      border: 1px solid var(--color-border-subtle);
+      border-radius: 1.5rem;
+      overflow: clip;
+      container-type: inline-size;
+      isolation: isolate;
+    }
+
+    figcaption {
+      padding: var(--space-5) var(--space-4) 0;
+      color: var(--color-text-subtle);
+      font: var(--text-base-medium);
+
+      strong {
+        color: var(--color-text);
+        font-weight: var(--font-weight-semibold);
+      }
+
+      &:lang(ja) {
+        word-break: auto-phrase;
+      }
+    }
+  }
+</style>

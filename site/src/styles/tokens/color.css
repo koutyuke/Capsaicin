@@ -3,16 +3,34 @@
 
   --color-bg: var(--slate-1);
   --color-bg-raised: var(--slate-2);
+  --color-bg-tile: var(--slate-3);
+  --color-bg-control: var(--slate-4);
+  --color-mac-menu-highlight: rgb(0 0 0 / 10%);
+  --color-surface: var(--color-bg);
   --color-text: var(--slate-12);
   --color-text-muted: var(--slate-11);
   --color-text-subtle: var(--slate-10);
   --color-text-on-solid: white;
   --color-border-subtle: var(--slate-6);
   --color-border: var(--slate-7);
-  --color-border-strong: var(--slate-9);
   --color-solid: var(--slate-12);
-  --color-solid-hover: color-mix(in oklab, var(--slate-12) 85%, white);
   --color-accent: var(--red-9);
+  --color-accent-gradient: linear-gradient(
+    to right in oklch,
+    var(--red-11),
+    var(--red-9) 30%,
+    var(--orange-9) 75%,
+    var(--orange-10)
+  );
   --color-sponsor: var(--pink-8);
   --color-focus-ring: var(--red-8);
+}
+
+.dark-surface {
+  color-scheme: dark;
+
+  --color-surface: black;
+  --color-text: var(--color-text-on-solid);
+  --color-border-subtle: #424245;
+  --color-accent-gradient: linear-gradient(to right in oklch, var(--red-9), var(--orange-9) 75%, var(--orange-10));
 }

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1 1 17 24" width="17" height="24">
+  <filter id="arrow-cursor-shadow" filterUnits="userSpaceOnUse" x="1" y="1" width="17" height="24">
+    <feDropShadow dx="0" dy="1.2" stdDeviation="1" flood-opacity="0.32" />
+  </filter>
+  <path
+    d="M5 4.67L13.18 12.86A.67.67 0 0 1 12.71 14H9.95L11.77 18.24A1.06 1.06 0 0 1 9.82 19.08L8.02 14.88A.1.1 0 0 0 7.86 14.85L6.2 16.43A.71.71 0 0 1 5 15.92Z"
+    fill="black"
+    stroke="white"
+    stroke-width="2"
+    stroke-linejoin="round"
+    paint-order="stroke"
+    filter="url(#arrow-cursor-shadow)"
+  />
+</svg>

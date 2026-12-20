@@ -1,0 +1,143 @@
+---
+import styles from "../section.module.css";
+
+import LedFill from "../../_assets/custom.capsaicin.led.fill.svg";
+import { strings } from "../../../../shared/i18n/strings";
+import ShellCommand from "../shell-command.astro";
+import ArrowCursor from "./assets/arrow-cursor.svg";
+
+const s = strings(Astro.currentLocale).controls;
+
+const highlight = { height: 24, width: 36 };
+const cursorRoom = 12;
+const click = { x: 22, y: 16 };
+const cursorHotspotInViewBox = { x: 4, y: 4 };
+---
+
+<section class={styles["section"]} aria-labelledby="controls-title">
+  <p class={styles["topic"]} data-reveal="pending">
+    {s.topic}
+  </p>
+  <h2 class={styles["title"]} id="controls-title" data-reveal="pending">
+    {s.title.first}
+    <br />
+    {s.title.second}
+  </h2>
+  <p class:list={[styles["description"], "description"]} data-reveal="pending">
+    {`${s.body} `}
+    <strong>{s.emphasis}</strong>
+  </p>
+  <ul>
+    <li data-reveal="pending">
+      <h3>{s.menuBar}</h3>
+      <div class="visual" aria-hidden="true">
+        <svg class="menu-item" viewBox={`0 ${-cursorRoom} ${highlight.width} ${highlight.height + 2 * cursorRoom}`}>
+          <rect width={highlight.width} height={highlight.height} rx={highlight.height / 2}></rect>
+          <LedFill x="8" y="3" width="20" height="18" />
+          <ArrowCursor x={click.x - cursorHotspotInViewBox.x} y={click.y - cursorHotspotInViewBox.y} />
+        </svg>
+      </div>
+    </li>
+    <li data-reveal="pending">
+      <h3>{s.hotkey.title}</h3>
+      <div class="visual" role="img" aria-label={s.hotkey.label}>
+        {["⌃", "⌥", "⌘", "C"].map((key) => (
+          <kbd aria-hidden="true">{key}</kbd>
+        ))}
+      </div>
+    </li>
+    <li data-reveal="pending">
+      <h3>{s.cli}</h3>
+      <div class="visual">
+        <ShellCommand command="capsaicin on --for 1h" />
+      </div>
+    </li>
+  </ul>
+</section>
+
+<style>
+  @layer components {
+    section {
+      display: grid;
+      justify-items: var(--section-align);
+      padding-block: var(--section-padding-block);
+      padding-inline: var(--section-padding-inline);
+      text-align: var(--section-align);
+    }
+
+    .description:lang(ja) {
+      word-break: auto-phrase;
+    }
+
+    ul {
+      display: grid;
+      gap: var(--space-6);
+      justify-self: center;
+      inline-size: min(100%, 64rem);
+      margin-block-start: var(--space-16);
+      padding: 0;
+      list-style: none;
+      text-align: center;
+
+      @media (width >= 40rem) {
+        grid-template-columns: repeat(2, 1fr);
+
+        & > li:last-child {
+          grid-column: 1 / -1;
+        }
+      }
+
+      @media (width >= 60rem) {
+        grid-template-columns: repeat(3, 1fr);
+
+        & > li:last-child {
+          grid-column: auto;
+        }
+      }
+    }
+
+    li {
+      --color-surface: var(--color-bg-tile);
+
+      display: flex;
+      flex-direction: column-reverse;
+      gap: var(--space-4);
+      padding: var(--space-8) var(--space-4) var(--space-10);
+      border-radius: 1.5rem;
+      background: var(--color-surface);
+    }
+
+    h3 {
+      font: var(--text-lg-semibold);
+      letter-spacing: var(--tracking-tight);
+    }
+
+    .visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: var(--space-2);
+      block-size: 8rem;
+    }
+
+    .menu-item {
+      inline-size: 6rem;
+
+      rect {
+        fill: var(--color-mac-menu-highlight);
+      }
+    }
+
+    kbd {
+      display: grid;
+      place-items: center;
+      inline-size: 3.25rem;
+      aspect-ratio: 1;
+      border: 1px solid var(--color-border-subtle);
+      border-radius: 0.75rem;
+      background: var(--color-bg);
+      box-shadow: 0 var(--space-1) var(--color-border);
+      font: var(--font-weight-medium) 1.5rem / 1 var(--font-mac);
+    }
+  }
+</style>

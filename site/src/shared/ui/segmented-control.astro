@@ -1,0 +1,101 @@
+---
+interface Props {
+  name: string;
+  options: { label: string; value: string }[];
+  value: string;
+}
+
+const { name, options, value } = Astro.props;
+---
+
+<div class="segmented" data-segmented-control>
+  <span class="indicator" aria-hidden="true"></span>
+  {options.map((option) => (
+    <label>
+      <input class="visually-hidden" type="radio" name={name} value={option.value} checked={option.value === value} />
+      {option.label}
+    </label>
+  ))}
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-segmented-control]")) {
+    const place = () => {
+      const label = root.querySelector<HTMLElement>("label:has(:checked)");
+      if (!label) return;
+      root.style.setProperty("--indicator-x", `${label.offsetLeft}px`);
+      root.style.setProperty("--indicator-width", `${label.offsetWidth}px`);
+    };
+    place();
+    root.addEventListener("change", place);
+    new ResizeObserver(place).observe(root);
+    root.dataset["ready"] = "true";
+  }
+</script>
+
+<style>
+  @layer components {
+    .segmented {
+      position: relative;
+      display: inline-flex;
+      padding: var(--space-1);
+      border-radius: var(--radius-full);
+      background: var(--color-bg-control);
+      font: var(--text-base-medium);
+    }
+
+    label {
+      position: relative;
+      display: grid;
+      place-items: center;
+      block-size: 2.5rem;
+      padding-inline: var(--space-4);
+      border-radius: var(--radius-full);
+      color: var(--color-text);
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:has(:focus-visible) {
+        outline: 2px solid var(--color-focus-ring);
+        outline-offset: 2px;
+      }
+    }
+
+    .segmented:not([data-ready]) label:has(:checked),
+    .indicator {
+      background: var(--color-bg);
+      box-shadow: 0 1px 5px rgb(0 0 0 / 13%);
+    }
+
+    .indicator {
+      position: absolute;
+      inset-block: var(--space-1);
+      inset-inline-start: 0;
+      display: none;
+      inline-size: var(--indicator-width);
+      border-radius: var(--radius-full);
+      translate: var(--indicator-x) 0;
+      transition-duration: var(--duration-slow);
+      transition-property: translate, inline-size;
+      transition-timing-function: var(--ease-standard);
+    }
+
+    [data-ready] .indicator {
+      display: block;
+    }
+
+    @media (width <= 40rem) {
+      .segmented {
+        display: flex;
+        max-inline-size: 26rem;
+        margin-inline: auto;
+        font: var(--text-sm-medium);
+      }
+
+      label {
+        flex: 1 0 auto;
+        padding-inline: var(--space-2);
+      }
+    }
+  }
+</style>

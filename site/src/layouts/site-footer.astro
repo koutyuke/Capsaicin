@@ -1,0 +1,194 @@
+---
+import { Image } from "astro:assets";
+
+import icon from "../shared/assets/capsaicin-icon.png";
+import { latestRelease, releases, repository, sponsors } from "../shared/config/links";
+import { strings } from "../shared/i18n/strings";
+import LanguageSwitch from "./language-switch.astro";
+
+interface Props {
+  page: string;
+}
+
+const { page } = Astro.props;
+const { download, footer: s, sponsor, tagline } = strings(Astro.currentLocale);
+
+const groups = [
+  {
+    id: "footer-download",
+    heading: s.download,
+    links: [
+      { href: latestRelease, label: s.latest },
+      { href: releases, label: download.all },
+      { href: `${repository}#homebrew`, label: "Homebrew" },
+    ],
+  },
+  {
+    id: "footer-project",
+    heading: s.project,
+    links: [
+      { href: repository, label: "GitHub" },
+      { href: `${repository}/issues`, label: s.issue },
+      { href: sponsors, label: sponsor },
+    ],
+  },
+];
+---
+
+<footer class="dark-surface">
+  <div class="body">
+    <div class="inner">
+      <div class="nav">
+        <div class="about">
+          <Image src={icon} alt="" width={48} height={48} densities={[1, 2, 3]} />
+          <p class="tagline">{tagline}</p>
+          <LanguageSwitch page={page} />
+        </div>
+        <div class="columns">
+          {groups.map(({ id, heading, links }) => (
+            <nav aria-labelledby={id}>
+              <h2 id={id}>{heading}</h2>
+              <ul>
+                {links.map(({ href, label }) => (
+                  <li>
+                    <a href={href}>{label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+      </div>
+      <div class="colophon">
+        <p>© 2026 koutyuke</p>
+        <a href={`${repository}/blob/main/LICENSE`}>MIT License</a>
+      </div>
+    </div>
+    <p class="wordmark" aria-hidden="true">
+      Capsaicin
+    </p>
+  </div>
+</footer>
+
+<style>
+  @layer components {
+    footer {
+      --color-text-muted: var(--slate-8);
+
+      position: relative;
+      margin-block-start: calc(-1 * var(--main-corner-radius));
+      overflow: clip;
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      view-timeline: --footer block;
+    }
+
+    .body {
+      display: grid;
+      gap: var(--space-10);
+      padding-block-start: calc(var(--main-corner-radius) + var(--space-16));
+    }
+
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .body {
+          animation: footer-rise linear both;
+          animation-timeline: --footer;
+          animation-range: entry 0% entry 100%;
+        }
+      }
+    }
+
+    @keyframes footer-rise {
+      from {
+        translate: 0 -50%;
+      }
+    }
+
+    .inner {
+      display: grid;
+      gap: var(--space-16);
+      inline-size: min(100% - 2 * var(--space-6), 64rem);
+      margin-inline: auto;
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-10) var(--space-16);
+
+      @media (width < 40rem) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .about {
+      display: grid;
+      align-content: start;
+      justify-items: start;
+      gap: var(--space-4);
+    }
+
+    .tagline {
+      color: var(--color-text);
+      font: var(--text-lg-semibold);
+    }
+
+    .columns {
+      display: flex;
+      gap: var(--space-16);
+
+      @media (width < 40rem) {
+        gap: var(--space-10);
+      }
+    }
+
+    h2 {
+      color: var(--color-text-subtle);
+      font: var(--text-sm-medium);
+    }
+
+    ul {
+      display: grid;
+      gap: var(--space-2);
+      margin-block-start: var(--space-3);
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      text-decoration: none;
+      transition: color var(--duration-fast) var(--ease-standard);
+
+      &:hover {
+        color: var(--color-text);
+      }
+    }
+
+    .colophon {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-6);
+      padding-block-start: var(--space-6);
+      border-block-start: 1px solid var(--color-border-subtle);
+      color: var(--color-text-subtle);
+      font: var(--text-sm-medium);
+    }
+
+    .wordmark {
+      --wordmark-width-in-em: 4.38;
+      --wordmark-size: calc((100vi - 2 * var(--space-4)) / var(--wordmark-width-in-em));
+
+      block-size: calc(var(--wordmark-size) * 0.78);
+      padding-inline: var(--space-4);
+      background: var(--color-accent-gradient);
+      background-clip: text;
+      color: transparent;
+      font: var(--font-weight-semibold) var(--wordmark-size) / 1 var(--font-sans);
+      letter-spacing: -0.045em;
+      white-space: nowrap;
+      user-select: none;
+    }
+  }
+</style>

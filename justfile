@@ -121,7 +121,7 @@ lint-code:
     statix check treefmt.nix
     deadnix --fail flake.nix treefmt.nix
 
-# Check CI's just, XcodeGen, Node.js, pnpm, and Sparkle versions against flake.lock, site/package.json, and project.yml (DEC-SYS-015, DEC-SYS-019, DEC-SYS-033).
+# Check CI's just, XcodeGen, Node.js, pnpm, and Sparkle versions against flake.lock, site/package.json, and project.yml (DEC-SYS-015, DEC-SYS-019, DEC-SYS-035).
 lint-build-tools:
     #!/usr/bin/env bash
     set -euo pipefail

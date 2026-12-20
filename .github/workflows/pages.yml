@@ -1,6 +1,9 @@
 name: Pages
 
 on:
+  push:
+    branches: [develop]
+    paths: ["site/**"]
   workflow_dispatch:
 
 permissions: {}

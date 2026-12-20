@@ -1,0 +1,49 @@
+---
+import styles from "../wallpaper.module.css";
+
+import Hud from "../hud.astro";
+
+interface Props {
+  detail: string;
+}
+
+const { detail } = Astro.props;
+---
+
+<div class:list={["desktop", styles["wallpaper"]]} data-preventing="true" data-hud="shown">
+  <div class="hud">
+    <Hud detail={detail} />
+  </div>
+</div>
+
+<style>
+  @layer components {
+    .desktop {
+      container-type: inline-size;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      block-size: 100%;
+      background-size: 180% 300%;
+      background-position: 50% 100%;
+      font-family: var(--font-mac);
+      line-height: 1.25;
+    }
+
+    .hud {
+      flex: none;
+    }
+
+    @container (width < 25rem) {
+      .hud {
+        scale: 0.85;
+      }
+    }
+
+    @container (width < 20rem) {
+      .hud {
+        scale: 0.75;
+      }
+    }
+  }
+</style>

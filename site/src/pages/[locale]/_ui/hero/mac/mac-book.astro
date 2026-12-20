@@ -1,0 +1,291 @@
+---
+import styles from "../../wallpaper.module.css";
+
+import { strings } from "../../../../../shared/i18n/strings";
+import Hud from "../../hud.astro";
+import CapsaicinMenu from "./capsaicin-menu.astro";
+import ChatWindow from "./chat-window.astro";
+import CopyWindow from "./copy-window.astro";
+import MenuBar from "./menu-bar.astro";
+
+const s = strings(Astro.currentLocale).mac;
+---
+
+<div
+  class="macbook"
+  role="group"
+  aria-label={s.label}
+  data-mac-demo
+  data-preventing="false"
+  data-display="on"
+  data-hud="hidden"
+>
+  <div class="lid">
+    <div class:list={["screen", styles["wallpaper"]]}>
+      <div class="chat" aria-hidden="true">
+        <ChatWindow />
+      </div>
+      <div class="copy" aria-hidden="true">
+        <CopyWindow />
+      </div>
+      <div class="menubar" aria-hidden="true">
+        <MenuBar />
+      </div>
+      <div class="menu">
+        <CapsaicinMenu />
+        <p class="hint" aria-hidden="true">
+          <span>{s.hint}</span>
+          <svg
+            viewBox="0 0 32 22"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M4 1C4 11 10 15 28 15" stroke-dasharray="3 4"></path>
+            <path d="M24 10.5L29 15l-5 4.5"></path>
+          </svg>
+        </p>
+      </div>
+      <div class="hud">
+        <Hud />
+      </div>
+    </div>
+    <div class="dimmer"></div>
+  </div>
+</div>
+
+<script>
+  const dimAfter = 5000;
+  const offAfter = 3000;
+  const hudEnterFrom = { hidden: 200, shown: 0, exiting: 150 } as const;
+  const hudHold = 1600;
+  const hudExit = 300;
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-mac-demo]")) {
+    const toggle = root.querySelector<HTMLButtonElement>("[data-toggle]");
+    const status = root.querySelector<HTMLElement>("[data-status]");
+    const tail = root.querySelector<HTMLElement>("[data-hud-tail]");
+    if (!toggle || !status || !tail) continue;
+    root.style.setProperty("--hud-exit", `${hudExit}ms`);
+
+    const fitTail = () => {
+      const current = tail.querySelector<HTMLElement>(`[data-state="${preventing() ? "on" : "off"}"]`);
+      if (current) tail.style.inlineSize = `${current.offsetWidth}px`;
+    };
+
+    let visible = false;
+    let displayTimer: ReturnType<typeof setTimeout> | undefined;
+    let hudTimer: ReturnType<typeof setTimeout> | undefined;
+    const preventing = () => root.dataset["preventing"] === "true";
+
+    const wake = () => {
+      root.dataset["display"] = "on";
+      clearTimeout(displayTimer);
+      if (preventing() || !visible) return;
+      displayTimer = setTimeout(() => {
+        root.dataset["display"] = "dim";
+        displayTimer = setTimeout(() => (root.dataset["display"] = "off"), offAfter);
+      }, dimAfter);
+    };
+
+    fitTail();
+
+    toggle.addEventListener("click", () => {
+      const phase = (root.dataset["hud"] ?? "hidden") as keyof typeof hudEnterFrom;
+      root.dataset["preventing"] = String(!preventing());
+      root.dataset["touched"] = "true";
+      status.textContent = (preventing() ? status.dataset["on"] : status.dataset["off"]) ?? "";
+      fitTail();
+      // 遷移の有無は変更後のスタイルで決まる。hidden の transition: none が効くうちに、強制リフローで差し替えを確定させる。
+      if (phase === "hidden") void root.offsetWidth;
+      root.style.setProperty("--hud-enter", `${hudEnterFrom[phase]}ms`);
+      root.dataset["hud"] = "shown";
+      clearTimeout(hudTimer);
+      hudTimer = setTimeout(() => {
+        root.dataset["hud"] = "exiting";
+        hudTimer = setTimeout(() => (root.dataset["hud"] = "hidden"), hudExit);
+      }, hudEnterFrom[phase] + hudHold);
+      wake();
+    });
+
+    for (const type of ["pointermove", "pointerdown", "keydown", "focusin"]) {
+      root.addEventListener(type, wake);
+    }
+
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry?.isIntersecting ?? false;
+        wake();
+      },
+      { threshold: 0.5 },
+    ).observe(root);
+  }
+</script>
+
+<style>
+  /* 未登録のカスタムプロパティは使う側の要素で解決され、cqi が別のコンテナーを基準にしてしまう。<length> として登録し、宣言した要素で px に確定させる。 */
+  @property --bezel {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @property --slot-width {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @property --visible-shift {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @layer components {
+    .macbook {
+      --slot-width: 100cqi;
+
+      container-type: inline-size;
+      inline-size: min(100%, 720px);
+      min-inline-size: 640px;
+    }
+
+    .lid {
+      --bezel: 1.3cqi;
+      --visible-shift: max(0px, (100cqi - var(--slot-width)) / 2);
+      --screen-radius: 2.5cqi;
+
+      position: relative;
+      padding: var(--bezel) var(--bezel) 0;
+      border-radius: calc(var(--screen-radius) + var(--bezel)) calc(var(--screen-radius) + var(--bezel)) 0 0;
+      background: #0c0c0e;
+      box-shadow:
+        0 0 0 0.25cqi #b9babe,
+        0 0 0 0.35cqi #8e8f94;
+    }
+
+    .screen {
+      position: relative;
+      container-type: inline-size;
+      block-size: 420px;
+      overflow: clip;
+      border-radius: var(--screen-radius) var(--screen-radius) 0 0;
+      color: rgb(0 0 0 / 85%);
+      font-family: var(--font-mac);
+      font-size: 13px;
+      line-height: 1.25;
+      text-align: start;
+      user-select: none;
+
+      > * {
+        position: absolute;
+      }
+    }
+
+    .menubar {
+      inset-block-start: 0;
+      inset-inline: 0;
+      block-size: 28px;
+    }
+
+    .chat {
+      inset-block-start: calc(104px - var(--bezel));
+      inset-inline-start: calc(40px - var(--bezel));
+      inline-size: 360px;
+    }
+
+    .copy {
+      inset-block-start: 220px;
+      inset-inline: var(--visible-shift) calc(-1 * var(--visible-shift));
+      inline-size: 280px;
+      margin-inline: auto;
+    }
+
+    .menu {
+      inset-block-start: 32px;
+      inset-inline-end: 10px;
+      inline-size: 268px;
+    }
+
+    .hint {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: 6px;
+      inset-block-start: 0;
+      inset-inline-end: calc(100% + 4px);
+      inline-size: max-content;
+      color: var(--color-accent);
+      font: 600 22px / 1 var(--font-hand);
+      white-space: nowrap;
+
+      span {
+        translate: calc(4px - 50%);
+        rotate: -4deg;
+      }
+
+      svg {
+        flex: none;
+        inline-size: 32px;
+      }
+    }
+
+    .hud {
+      display: flex;
+      justify-content: center;
+      inset-block-end: 20px;
+      inset-inline: var(--visible-shift) calc(-1 * var(--visible-shift));
+      pointer-events: none;
+    }
+
+    /* 画面の中に置くと、角の縁で画面の背景と一緒に切り抜かれ、覆いきれない背景が透ける。画面の外から1px大きく重ねる。 */
+    .dimmer {
+      position: absolute;
+      inset: calc(var(--bezel) - 1px) calc(var(--bezel) - 1px) 0;
+      border-radius: calc(var(--screen-radius) + 1px) calc(var(--screen-radius) + 1px) 0 0;
+      background: black;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    [data-display="dim"] .dimmer {
+      opacity: 0.6;
+    }
+
+    [data-display="off"] .dimmer {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    [data-touched] .hint {
+      opacity: 0;
+    }
+
+    [data-preventing="true"] :global([data-when="off"]),
+    [data-preventing="false"] :global([data-when="on"]) {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .dimmer {
+        transition: opacity 0.25s var(--ease-standard);
+      }
+
+      [data-display="dim"] .dimmer {
+        transition-duration: 1s;
+      }
+
+      [data-display="off"] .dimmer {
+        transition-duration: 0.6s;
+      }
+
+      .hint {
+        transition: opacity var(--duration-slow) var(--ease-exit);
+      }
+    }
+  }
+</style>

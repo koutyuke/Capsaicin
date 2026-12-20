@@ -1,0 +1,25 @@
+---
+import { SiteLayout } from "../../layouts";
+import { locales } from "../../shared/i18n/strings";
+import AutomaticShutoff from "./_ui/automatic-shutoff/automatic-shutoff.astro";
+import Closing from "./_ui/closing/closing.astro";
+import Controls from "./_ui/controls/controls.astro";
+import DisplayClosed from "./_ui/display-closed/display-closed.astro";
+import Faq from "./_ui/faq/faq.astro";
+import Hero from "./_ui/hero/hero.astro";
+import StatusIndicators from "./_ui/status-indicators/status-indicators.astro";
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+---
+
+<SiteLayout>
+  <Hero />
+  <AutomaticShutoff />
+  <DisplayClosed />
+  <StatusIndicators />
+  <Controls />
+  <Faq />
+  <Closing />
+</SiteLayout>

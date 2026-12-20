@@ -1,0 +1,122 @@
+---
+import "../styles/global.css";
+
+import { Font, getImage } from "astro:assets";
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
+
+import icon from "../shared/assets/capsaicin-icon.png";
+import { defaultLocale, locales, strings } from "../shared/i18n/strings";
+import SiteFooter from "./site-footer.astro";
+import SiteHeader from "./site-header.astro";
+
+const locale = Astro.currentLocale ?? defaultLocale;
+const s = strings(locale);
+const pathWithoutLocale = Astro.url.pathname.slice(getRelativeLocaleUrl(locale).length);
+const favicon = await getImage({ src: icon, width: 32, height: 32, format: "png" });
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style is:inline>
+      @layer reset, tokens, base, components, utilities;
+    </style>
+    <title>{`Capsaicin | ${s.tagline}`}</title>
+    <link rel="icon" type="image/png" sizes="32x32" href={favicon.src} />
+    {locales.map((code) => (
+      <link rel="alternate" hreflang={code} href={getAbsoluteLocaleUrl(code, pathWithoutLocale)} />
+    ))}
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-hand" preload />
+  </head>
+  <body>
+    <SiteHeader />
+    <main>
+      <slot />
+    </main>
+    <SiteFooter page={pathWithoutLocale} />
+  </body>
+</html>
+
+<script>
+  const observer = new IntersectionObserver(
+    (entries) => {
+      // 同じ呼び出しで見えた要素の中の順番。同時に入った要素は文書の順に遅れて始まり、1つだけなら遅れずに始まる。
+      let order = 0;
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        (target as HTMLElement).style.setProperty("--reveal-order", `${order++}`);
+        target.setAttribute("data-reveal", "shown");
+        observer.unobserve(target);
+      }
+    },
+    { rootMargin: "0px 0px -10% 0px" },
+  );
+
+  for (const element of document.querySelectorAll("[data-reveal]")) {
+    observer.observe(element);
+  }
+</script>
+
+<script>
+  import { latestRelease, releases } from "../shared/config/links";
+
+  // DMG の名前は版を含むので、固定の URL では最新の DMG を指せない。
+  try {
+    const response = await fetch(latestRelease.replace("https://github.com/", "https://api.github.com/repos/"));
+    const { assets } = (await response.json()) as { assets: { browser_download_url: string }[] };
+    const dmg = assets.find(
+      ({ browser_download_url: url }) => url.startsWith(`${releases}/download/`) && url.endsWith(".dmg"),
+    );
+    if (dmg) {
+      for (const link of document.querySelectorAll<HTMLAnchorElement>(`a[href="${latestRelease}"]`)) {
+        link.href = dmg.browser_download_url;
+      }
+    }
+  } catch {
+    // API の回数制限やネットワークの失敗では、リリースのページへのリンクのまま残す。
+  }
+</script>
+
+<style>
+  @layer components {
+    body {
+      --main-corner-radius: var(--space-10);
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+      overflow: clip;
+      clip-path: inset(0 round 0 0 var(--main-corner-radius) var(--main-corner-radius));
+      background: var(--color-bg);
+    }
+  }
+
+  @layer utilities {
+    /* 最初の描画から隠すために CSS で隠し、JavaScript が動かないときは隠さない。Storybook はこのレイアウトを通さずに区画を出すので、global.css には置かない。 */
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+      :global([data-reveal="pending"]) {
+        opacity: 0;
+      }
+
+      :global([data-reveal="shown"]) {
+        --reveal-duration: 1s;
+        --reveal-stagger: 100ms;
+        --reveal-distance: var(--space-10);
+
+        animation: reveal var(--reveal-duration) var(--ease-standard) calc(var(--reveal-order) * var(--reveal-stagger))
+          backwards;
+      }
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        translate: 0 var(--reveal-distance);
+      }
+    }
+  }
+</style>

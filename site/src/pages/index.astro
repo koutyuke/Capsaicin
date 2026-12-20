@@ -1,8 +1,8 @@
 ---
-import Hero from "../components/hero.astro";
-import Layout from "../layouts/layout.astro";
----
+import { getRelativeLocaleUrl } from "astro:i18n";
 
-<Layout>
-  <Hero />
-</Layout>
+import { defaultLocale } from "../shared/i18n/strings";
+
+// 静的な出力では、Astro は 302 だと 2 秒待ってから転送する HTML を書き出す。/ の行き先は変わらないので 301 にして待たせない。
+return Astro.redirect(getRelativeLocaleUrl(defaultLocale), 301);
+---
