@@ -75,7 +75,7 @@ site/
 - `Faq`（`_ui/faq/`）では、よくある質問を `<details>` の開閉で並べる。
 - `Closing`（`_ui/closing/`）では、`Hero` と対になる見出しとダウンロードのボタンを置く。
 
-`Hero` と `StatusIndicators` では、HUD（`_ui/hud/`）と壁紙（`_ui/wallpaper.module.css`）を共有する。LED のシンボル（`_assets/`）は `Controls` でも使う。
+`Hero` と `StatusIndicators` では、HUD（`_ui/hud.astro`）と壁紙（`_ui/wallpaper.module.css`）を共有する。LED のシンボル（`_assets/`）は `Controls` でも使う。
 
 区画は、ルートを `aria-labelledby` で見出しを指す `<section>` にし、見出しを `<h2>` にする。そのほかの要素の並びとレイアウトは区画ごとに決めてよいが、CSS を外しても読み上げの順で意味が通るようにする。
 
