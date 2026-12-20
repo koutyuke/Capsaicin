@@ -7,9 +7,13 @@ const s = strings(Astro.currentLocale).faq;
 ---
 
 <section class={styles["section"]} aria-labelledby="faq-title">
-  <p class="topic">{s.topic}</p>
-  <h2 id="faq-title">{s.title}</h2>
-  <ul>
+  <p class="topic" data-reveal="pending">
+    {s.topic}
+  </p>
+  <h2 id="faq-title" data-reveal="pending">
+    {s.title}
+  </h2>
+  <ul data-reveal="pending">
     {s.items.map((item) => (
       <li>
         <details>

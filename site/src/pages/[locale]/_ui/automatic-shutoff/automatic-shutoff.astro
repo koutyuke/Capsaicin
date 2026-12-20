@@ -8,17 +8,19 @@ const s = strings(Astro.currentLocale).shutoff;
 ---
 
 <section class={styles["section"]} aria-labelledby="shutoff-title">
-  <p class="topic">{s.topic}</p>
-  <h2 id="shutoff-title">
+  <p class="topic" data-reveal="pending">
+    {s.topic}
+  </p>
+  <h2 id="shutoff-title" data-reveal="pending">
     {s.title.first}
     <br />
     {s.title.second}
   </h2>
-  <p class="description">
+  <p class="description" data-reveal="pending">
     {`${s.body} `}
     <strong>{s.emphasis}</strong>
   </p>
-  <div class="demo">
+  <div class="demo" data-reveal="pending">
     <DurationTimeline />
   </div>
 </section>

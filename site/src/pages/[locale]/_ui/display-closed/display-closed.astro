@@ -9,23 +9,25 @@ const options = ["turnOff", "zeroBrightness", "keepOn"] as const;
 ---
 
 <section class={styles["section"]} aria-labelledby="display-closed-title">
-  <p class="topic">{s.topic}</p>
-  <h2 id="display-closed-title">
+  <p class="topic" data-reveal="pending">
+    {s.topic}
+  </p>
+  <h2 id="display-closed-title" data-reveal="pending">
     {s.title.first}
     <br />
     {s.title.second}
   </h2>
-  <div class="demo">
+  <div class="demo" data-reveal="pending">
     <MacBookSide />
   </div>
-  <p class="description">
+  <p class="description" data-reveal="pending">
     {`${s.body.before} `}
     <strong>{s.body.emphasis}</strong>
     {` ${s.body.after}`}
   </p>
   <ul class="options" aria-label={s.setting}>
     {options.map((key) => (
-      <li>
+      <li data-reveal="pending">
         <span class="label">{s.choices[key].label}</span>
         <span class="caption">{s.choices[key].caption}</span>
       </li>

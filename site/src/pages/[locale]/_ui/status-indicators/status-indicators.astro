@@ -9,19 +9,21 @@ const s = strings(Astro.currentLocale).statusIndicators;
 ---
 
 <section class={styles["section"]} aria-labelledby="status-indicators-title">
-  <p class="topic">{s.topic}</p>
-  <h2 id="status-indicators-title">
+  <p class="topic" data-reveal="pending">
+    {s.topic}
+  </p>
+  <h2 id="status-indicators-title" data-reveal="pending">
     {s.title.first}
     <br />
     {s.title.second}
   </h2>
-  <p class="description">
+  <p class="description" data-reveal="pending">
     {`${s.body.before} `}
     <strong>{s.body.emphasis}</strong>
     {` ${s.body.after}`}
   </p>
   <div class="gallery">
-    <figure>
+    <figure data-reveal="pending">
       <div class="tile">
         <Keyboard />
       </div>
@@ -30,7 +32,7 @@ const s = strings(Astro.currentLocale).statusIndicators;
         {s.keyboard.caption}
       </figcaption>
     </figure>
-    <figure>
+    <figure data-reveal="pending">
       <div class="tile">
         <Desktop detail={s.hud.detail} />
       </div>

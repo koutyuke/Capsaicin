@@ -14,18 +14,20 @@ const cursorHotspotInViewBox = { x: 4, y: 4 };
 ---
 
 <section class={styles["section"]} aria-labelledby="controls-title">
-  <p class="topic">{s.topic}</p>
-  <h2 id="controls-title">
+  <p class="topic" data-reveal="pending">
+    {s.topic}
+  </p>
+  <h2 id="controls-title" data-reveal="pending">
     {s.title.first}
     <br />
     {s.title.second}
   </h2>
-  <p class="description">
+  <p class="description" data-reveal="pending">
     {`${s.body} `}
     <strong>{s.emphasis}</strong>
   </p>
   <ul>
-    <li>
+    <li data-reveal="pending">
       <h3>{s.menuBar}</h3>
       <div class="visual" aria-hidden="true">
         <svg class="menu-item" viewBox={`0 ${-cursorRoom} ${highlight.width} ${highlight.height + 2 * cursorRoom}`}>
@@ -35,7 +37,7 @@ const cursorHotspotInViewBox = { x: 4, y: 4 };
         </svg>
       </div>
     </li>
-    <li>
+    <li data-reveal="pending">
       <h3>{s.hotkey.title}</h3>
       <div class="visual" role="img" aria-label={s.hotkey.label}>
         {["⌃", "⌥", "⌘", "C"].map((key) => (
@@ -43,7 +45,7 @@ const cursorHotspotInViewBox = { x: 4, y: 4 };
         ))}
       </div>
     </li>
-    <li>
+    <li data-reveal="pending">
       <h3>{s.cli}</h3>
       <div class="visual">
         <code lang="en">

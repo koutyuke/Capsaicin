@@ -39,6 +39,26 @@ const favicon = await getImage({ src: icon, width: 32, height: 32, format: "png"
   </body>
 </html>
 
+<script>
+  const observer = new IntersectionObserver(
+    (entries) => {
+      // 同じ呼び出しで見えた要素の中の順番。同時に入った要素は文書の順に遅れて始まり、1つだけなら遅れずに始まる。
+      let order = 0;
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        (target as HTMLElement).style.setProperty("--reveal-order", `${order++}`);
+        target.setAttribute("data-reveal", "shown");
+        observer.unobserve(target);
+      }
+    },
+    { rootMargin: "0px 0px -10% 0px" },
+  );
+
+  for (const element of document.querySelectorAll("[data-reveal]")) {
+    observer.observe(element);
+  }
+</script>
+
 <style>
   @layer components {
     main {
@@ -47,6 +67,31 @@ const favicon = await getImage({ src: icon, width: 32, height: 32, format: "png"
       overflow: clip;
       clip-path: inset(0 round 0 0 var(--space-10) var(--space-10));
       background: var(--color-bg);
+    }
+  }
+
+  @layer utilities {
+    /* 最初の描画から隠すために CSS で隠し、JavaScript が動かないときは隠さない。Storybook はこのレイアウトを通さずに区画を出すので、global.css には置かない。 */
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+      :global([data-reveal="pending"]) {
+        opacity: 0;
+      }
+
+      :global([data-reveal="shown"]) {
+        --reveal-duration: 1s;
+        --reveal-stagger: 100ms;
+        --reveal-distance: var(--space-10);
+
+        animation: reveal var(--reveal-duration) var(--ease-standard) calc(var(--reveal-order) * var(--reveal-stagger))
+          backwards;
+      }
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        translate: 0 var(--reveal-distance);
+      }
     }
   }
 </style>
