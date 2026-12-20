@@ -212,7 +212,7 @@ const ja: typeof en = {
   },
   download: {
     all: "すべてのバージョン",
-    button: "Mac版をダウンロード",
+    button: "Download for Mac",
     requirements: "Apple Silicon · macOS 26以降",
   },
   footer: {
