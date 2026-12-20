@@ -11,7 +11,7 @@ import { repository, sponsors, strings } from "../../../../shared/i18n/strings";
 import Button from "../../../../shared/ui/button.astro";
 import MacBook from "./mac/mac-book.astro";
 
-const s = strings(Astro.currentLocale).hero;
+const { download, hero: s, sponsor } = strings(Astro.currentLocale);
 ---
 
 <section aria-labelledby="hero-title" class={styles["section"]}>
@@ -27,11 +27,11 @@ const s = strings(Astro.currentLocale).hero;
   <div class="actions">
     <Button href={`${repository}/releases/latest`} variant="solid">
       <AppleIcon slot="icon" class="apple" width={22} height={22} aria-hidden="true" />
-      {s.download}
+      {download.button}
     </Button>
   </div>
   <p class="requirements">
-    {s.requirements} · <a href={`${repository}/releases`}>{s.allDownloads}</a>
+    {download.requirements} · <a href={`${repository}/releases`}>{download.all}</a>
   </p>
   <p class="links">
     <a class="external-link" href={repository}>
@@ -41,7 +41,7 @@ const s = strings(Astro.currentLocale).hero;
     </a>
     <a class="external-link" href={sponsors}>
       <Heart size={18} aria-hidden="true" class="heart" />
-      {s.sponsor}
+      {sponsor}
       <ArrowUpRight size={18} aria-hidden="true" class="link-arrow" />
     </a>
   </p>

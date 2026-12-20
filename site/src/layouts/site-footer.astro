@@ -1,0 +1,209 @@
+---
+import { Image } from "astro:assets";
+
+import icon from "../shared/assets/capsaicin-icon.png";
+import { repository, sponsors, strings } from "../shared/i18n/strings";
+import LanguageSwitch from "./language-switch.astro";
+
+interface Props {
+  page: string;
+}
+
+const { page } = Astro.props;
+const { download, footer: s, sponsor, tagline } = strings(Astro.currentLocale);
+
+const groups = [
+  {
+    id: "footer-download",
+    heading: s.download,
+    links: [
+      { href: `${repository}/releases/latest`, label: s.latest },
+      { href: `${repository}/releases`, label: download.all },
+      { href: `${repository}#homebrew`, label: "Homebrew" },
+    ],
+  },
+  {
+    id: "footer-project",
+    heading: s.project,
+    links: [
+      { href: repository, label: "GitHub" },
+      { href: `${repository}/issues`, label: s.issue },
+      { href: sponsors, label: sponsor },
+    ],
+  },
+];
+---
+
+<footer>
+  <div class="body">
+    <div class="inner">
+      <div class="nav">
+        <div class="about">
+          <Image src={icon} alt="" width={48} height={48} densities={[1, 2, 3]} />
+          <p class="tagline">{tagline}</p>
+          <LanguageSwitch page={page} />
+        </div>
+        <div class="columns">
+          {groups.map(({ id, heading, links }) => (
+            <nav aria-labelledby={id}>
+              <h2 id={id}>{heading}</h2>
+              <ul>
+                {links.map(({ href, label }) => (
+                  <li>
+                    <a href={href}>{label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+      </div>
+      <div class="colophon">
+        <p>© 2026 koutyuke</p>
+        <a href={`${repository}/blob/main/LICENSE`}>MIT License</a>
+      </div>
+    </div>
+    <p class="wordmark" aria-hidden="true">
+      Capsaicin
+    </p>
+  </div>
+</footer>
+
+<style>
+  @layer components {
+    /* ページ本体（SiteLayout の main）が上へ離れると現れる黒い面。 */
+    footer {
+      --color-surface: black;
+      --color-text: var(--color-text-on-solid);
+      --color-text-muted: var(--slate-8);
+      --color-border-subtle: #424245;
+
+      /* 黒背景では --red-11 のコントラスト比が足りないため、StatusIndicators と同じく --red-9 から始める。 */
+      --color-accent-gradient: linear-gradient(to right in oklch, var(--red-9), var(--orange-9) 75%, var(--orange-10));
+
+      /* 言語の select が開くメニューも黒い面に合わせる。 */
+      color-scheme: dark;
+      position: relative;
+
+      /* main の丸めた下端の角の裏まで黒を伸ばす。 */
+      margin-block-start: calc(-1 * var(--space-10));
+      overflow: clip;
+      background: var(--color-surface);
+      color: var(--color-text-muted);
+      view-timeline: --footer block;
+    }
+
+    .body {
+      display: grid;
+      gap: var(--space-10);
+      padding-block-start: calc(var(--space-10) + var(--space-16));
+    }
+
+    /*
+     * フッターが下から入ってくる間は中身を上へずらし、main の半分の速さでせり上がって見せる。
+     * ずらした分は main の裏に隠れる。対応しないブラウザーと、動きを減らす設定では、フッターは main と一緒にスクロールする。
+     */
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .body {
+          animation: footer-rise linear both;
+          animation-timeline: --footer;
+          animation-range: entry 0% entry 100%;
+        }
+      }
+    }
+
+    @keyframes footer-rise {
+      from {
+        translate: 0 -50%;
+      }
+    }
+
+    .inner {
+      display: grid;
+      gap: var(--space-16);
+      inline-size: min(100% - 2 * var(--space-6), 64rem);
+      margin-inline: auto;
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--space-10) var(--space-16);
+
+      @media (width < 40rem) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .about {
+      display: grid;
+      align-content: start;
+      justify-items: start;
+      gap: var(--space-4);
+    }
+
+    .tagline {
+      color: var(--color-text);
+      font: var(--text-lg-semibold);
+    }
+
+    .columns {
+      display: flex;
+      gap: var(--space-16);
+
+      @media (width < 40rem) {
+        gap: var(--space-10);
+      }
+    }
+
+    h2 {
+      color: var(--color-text-subtle);
+      font: var(--text-sm-medium);
+    }
+
+    ul {
+      display: grid;
+      gap: var(--space-2);
+      margin-block-start: var(--space-3);
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      text-decoration: none;
+      transition: color var(--duration-fast) var(--ease-standard);
+
+      &:hover {
+        color: var(--color-text);
+      }
+    }
+
+    .colophon {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-6);
+      padding-block-start: var(--space-6);
+      border-block-start: 1px solid var(--color-border-subtle);
+      color: var(--color-text-subtle);
+      font: var(--text-sm-medium);
+    }
+
+    /* 画面の幅いっぱいに広げ、文字の下端を少し画面の下で切る。 */
+    .wordmark {
+      /* 4.38 は、Inter のセミボールドで組んだ「Capsaicin」の幅と文字の大きさの比。 */
+      --wordmark-size: calc((100vi - 2 * var(--space-4)) / 4.38);
+
+      block-size: calc(var(--wordmark-size) * 0.78);
+      padding-inline: var(--space-4);
+      background: var(--color-accent-gradient);
+      background-clip: text;
+      color: transparent;
+      font: var(--font-weight-semibold) var(--wordmark-size) / 1 var(--font-sans);
+      letter-spacing: -0.045em;
+      white-space: nowrap;
+      user-select: none;
+    }
+  }
+</style>

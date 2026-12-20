@@ -1,0 +1,71 @@
+---
+import styles from "../section.module.css";
+
+import { Image } from "astro:assets";
+
+import AppleIcon from "../../../../shared/assets/apple.svg";
+import icon from "../../../../shared/assets/capsaicin-icon.png";
+import { repository, strings } from "../../../../shared/i18n/strings";
+import Button from "../../../../shared/ui/button.astro";
+
+const { closing: s, download } = strings(Astro.currentLocale);
+---
+
+<section class={styles["section"]} aria-labelledby="closing-title">
+  <Image class="icon" src={icon} alt="" width={96} height={96} densities={[1, 2, 3]} />
+  <h2 id="closing-title">
+    {s.title.first}
+    <br />
+    {s.title.second}
+  </h2>
+  <div class="actions">
+    <Button href={`${repository}/releases/latest`} variant="solid">
+      <AppleIcon slot="icon" class="apple" width={22} height={22} aria-hidden="true" />
+      {download.button}
+    </Button>
+  </div>
+  <p class="requirements">{download.requirements}</p>
+</section>
+
+<style>
+  @layer components {
+    section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-block: calc(var(--section-padding-block) * 1.5);
+      padding-inline: var(--section-padding-inline);
+      border-block-start: 1px solid var(--color-border);
+      text-align: center;
+    }
+
+    .icon {
+      filter: drop-shadow(0 0.375px 0.28px rgb(0 0 0 / 10%)) drop-shadow(0 0.94px 0.7px rgb(0 0 0 / 10%));
+    }
+
+    h2 {
+      margin-block-start: var(--space-8);
+      color: var(--color-text);
+      font: var(--text-6xl-semibold);
+      letter-spacing: var(--tracking-tight);
+
+      &:lang(ja) {
+        word-break: auto-phrase;
+      }
+    }
+
+    .actions {
+      margin-block-start: var(--space-8);
+
+      .apple {
+        margin-block-end: 2px;
+      }
+    }
+
+    .requirements {
+      margin-block-start: var(--space-4);
+      color: var(--color-text-subtle);
+      font: var(--text-sm-medium);
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 const en = {
-  title: "Capsaicin | Keep your Mac awake, on your terms.",
+  tagline: "Keep your Mac awake, on your terms.",
+  closing: { title: { first: "A spicy kick to keep", second: "your Mac awake." } },
   controls: {
     body: "One click in the menu bar. A hotkey that keeps your hands on the keyboard. And with the CLI, you can control it straight from Terminal or build it right into your scripts.",
     cli: "Command Line",
@@ -76,15 +77,23 @@ const en = {
     home: "Capsaicin home",
     sponsor: "Sponsor",
   },
-  hero: {
-    allDownloads: "All downloads",
-    download: "Download for Mac",
-    lead: "Control idle sleep, display sleep, and what happens when you close your MacBook. Sleep control built for Mac—so it stays awake only when you need it.",
+  download: {
+    all: "All downloads",
+    button: "Download for Mac",
     requirements: "Apple silicon · macOS 26 or later",
+  },
+  footer: {
+    download: "Download",
+    issue: "Report an issue",
+    latest: "Latest version",
+    project: "Project",
+  },
+  hero: {
+    lead: "Control idle sleep, display sleep, and what happens when you close your MacBook. Sleep control built for Mac—so it stays awake only when you need it.",
     source: "Open source (MIT)",
-    sponsor: "Sponsor",
     title: { accent: "Your", after: " terms.", before: "on ", first: "Keep your Mac awake," },
   },
+  language: "Language",
   mac: {
     hint: "Try it!",
     label: "Sleep prevention demo",
@@ -107,6 +116,7 @@ const en = {
     title: { first: "As long as you need.", second: "Then back to normal." },
     topic: "Automatic shutoff",
   },
+  sponsor: "Sponsor",
   statusIndicators: {
     body: {
       after: "You keep typing as usual. Just a tiny light on the key stays on, letting you know your Mac is awake.",
@@ -121,7 +131,8 @@ const en = {
 };
 
 const ja: typeof en = {
-  title: "Capsaicin | Macのスリープを、思いのままに。",
+  tagline: "Macのスリープを、思いのままに。",
+  closing: { title: { first: "Macに、", second: "眠れない刺激を。" } },
   controls: {
     body: "メニューバーからクリックひとつで。ホットキーなら、キーボードから手を離さずに。さらにCLIを使えば、ターミナルからの操作やスクリプトへの組み込みまでこなせます。",
     cli: "コマンドライン",
@@ -200,15 +211,23 @@ const ja: typeof en = {
     home: "Capsaicin ホーム",
     sponsor: "スポンサー",
   },
-  hero: {
-    allDownloads: "すべてのバージョン",
-    download: "Mac版をダウンロード",
-    lead: "アイドル状態や、ディスプレイの自動オフ、MacBookを閉じたときのスリープを自由自在に。必要なときだけ起こしておける、Macのためのスリープ管理アプリです。",
+  download: {
+    all: "すべてのバージョン",
+    button: "Mac版をダウンロード",
     requirements: "Appleシリコン · macOS 26以降",
+  },
+  footer: {
+    download: "ダウンロード",
+    issue: "不具合を報告",
+    latest: "最新版",
+    project: "プロジェクト",
+  },
+  hero: {
+    lead: "アイドル状態や、ディスプレイの自動オフ、MacBookを閉じたときのスリープを自由自在に。必要なときだけ起こしておける、Macのためのスリープ管理アプリです。",
     source: "オープンソース（MIT）",
-    sponsor: "支援する",
     title: { accent: "思い", after: "のままに。", before: "", first: "Macのスリープを、" },
   },
+  language: "言語",
   mac: {
     hint: "Try it!",
     label: "スリープ防止のデモ",
@@ -231,6 +250,7 @@ const ja: typeof en = {
     title: { first: "必要な間だけ。", second: "終われば元どおり。" },
     topic: "自動解除",
   },
+  sponsor: "支援する",
   statusIndicators: {
     body: {
       after: "入力はいつも通り。キーの小さな光だけが、Macが起きていることを伝え続けます。",

@@ -6,6 +6,7 @@ import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 
 import icon from "../shared/assets/capsaicin-icon.png";
 import { strings } from "../shared/i18n/strings";
+import SiteFooter from "./site-footer.astro";
 import SiteHeader from "./site-header.astro";
 
 const locale = Astro.currentLocale ?? "en";
@@ -22,7 +23,7 @@ const favicon = await getImage({ src: icon, width: 32, height: 32, format: "png"
     <style is:inline>
       @layer reset, tokens, base, components, utilities;
     </style>
-    <title>{s.title}</title>
+    <title>{`Capsaicin | ${s.tagline}`}</title>
     <link rel="icon" type="image/png" sizes="32x32" href={favicon.src} />
     <link rel="alternate" hreflang="en" href={getAbsoluteLocaleUrl("en", pathWithoutLocale)} />
     <link rel="alternate" hreflang="ja" href={getAbsoluteLocaleUrl("ja", pathWithoutLocale)} />
@@ -34,5 +35,20 @@ const favicon = await getImage({ src: icon, width: 32, height: 32, format: "png"
     <main>
       <slot />
     </main>
+    <SiteFooter page={pathWithoutLocale} />
   </body>
 </html>
+
+<style>
+  @layer components {
+    /* ページ本体は下端の角を丸めた面にし、背面のフッターの上を滑って離れるように見せる。 */
+    main {
+      position: relative;
+      z-index: 1;
+      overflow: clip;
+      border-end-start-radius: var(--space-10);
+      border-end-end-radius: var(--space-10);
+      background: var(--color-bg);
+    }
+  }
+</style>

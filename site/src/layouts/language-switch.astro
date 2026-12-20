@@ -1,14 +1,84 @@
 ---
+import { ChevronDown, Globe } from "@lucide/astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
+
+import { locales, strings } from "../shared/i18n/strings";
 
 interface Props {
   page: string;
 }
 
 const { page } = Astro.props;
-const otherLocale = Astro.currentLocale === "ja" ? "en" : "ja";
+const names = { en: "English", ja: "日本語" } satisfies Record<(typeof locales)[number], string>;
 ---
 
-<a href={getRelativeLocaleUrl(otherLocale, page)} lang={otherLocale} hreflang={otherLocale}>
-  {otherLocale === "ja" ? "日本語" : "English"}
-</a>
+<label class="language-switch">
+  <Globe size={16} aria-hidden="true" />
+  <select aria-label={strings(Astro.currentLocale).language} data-language-switch>
+    {locales.map((locale) => (
+      <option value={getRelativeLocaleUrl(locale, page)} lang={locale} selected={locale === Astro.currentLocale}>
+        {names[locale]}
+      </option>
+    ))}
+  </select>
+  <ChevronDown size={14} aria-hidden="true" />
+</label>
+
+<script>
+  const selects = document.querySelectorAll<HTMLSelectElement>("[data-language-switch]");
+  for (const select of selects) {
+    select.addEventListener("change", () => location.assign(select.value));
+  }
+  // 戻るで bfcache から復元されると、選び直した言語が残る。表示中の言語に戻す。
+  addEventListener("pageshow", () => {
+    for (const option of [...selects].flatMap((select) => [...select.options])) {
+      option.selected = option.defaultSelected;
+    }
+  });
+</script>
+
+<style>
+  @layer components {
+    .language-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      color: var(--color-text-muted);
+      transition: color var(--duration-fast) var(--ease-standard);
+
+      &:hover {
+        color: var(--color-text);
+      }
+
+      & > svg {
+        position: absolute;
+        pointer-events: none;
+      }
+
+      & > svg:first-child {
+        inset-inline-start: var(--space-2);
+      }
+
+      & > svg:last-child {
+        inset-inline-end: var(--space-2);
+      }
+    }
+
+    select {
+      appearance: none;
+      padding-block: var(--space-1);
+      padding-inline: calc(var(--space-2) + 16px + var(--space-1)) calc(var(--space-2) + 14px + var(--space-1));
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-full);
+      background: transparent;
+      color: inherit;
+      font: var(--text-sm-medium);
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--color-focus-ring);
+        outline-offset: 2px;
+      }
+    }
+  }
+</style>
