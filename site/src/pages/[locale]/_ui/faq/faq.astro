@@ -115,17 +115,14 @@ const s = strings(Astro.currentLocale).faq;
       padding-block-end: var(--space-6);
     }
 
-    p {
-      max-inline-size: var(--section-body-max-inline-size);
-    }
-
     .answer p {
+      max-inline-size: var(--section-body-max-inline-size);
       color: var(--color-text-subtle);
       font: var(--section-body-font);
     }
 
     summary:lang(ja),
-    p:lang(ja) {
+    .answer p:lang(ja) {
       word-break: auto-phrase;
     }
   }
