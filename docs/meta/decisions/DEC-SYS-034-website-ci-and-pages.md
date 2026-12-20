@@ -2,9 +2,9 @@
 schema: decision
 id: DEC-SYS-034
 title: Web サイトを PR ごとに Linux で検査し、develop からの手動実行で GitHub Pages に公開する
-status: accepted
+status: superseded
 supersedes: []
-superseded_by: []
+superseded_by: ["DEC-SYS-037"]
 requirements: []
 based_on: ["DEC-SYS-014", "DEC-SYS-015", "DEC-SYS-035"]
 ---
