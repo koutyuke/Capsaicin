@@ -5,7 +5,7 @@ import { Image } from "astro:assets";
 
 import AppleIcon from "../../../../shared/assets/apple.svg";
 import icon from "../../../../shared/assets/capsaicin-icon.png";
-import { repository, strings } from "../../../../shared/i18n/strings";
+import { latestRelease, strings } from "../../../../shared/i18n/strings";
 import Button from "../../../../shared/ui/button.astro";
 
 const { closing: s, download } = strings(Astro.currentLocale);
@@ -19,7 +19,7 @@ const { closing: s, download } = strings(Astro.currentLocale);
     {s.title.second}
   </h2>
   <div class="actions" data-reveal="pending">
-    <Button href={`${repository}/releases/latest`} variant="solid">
+    <Button href={latestRelease} variant="solid">
       <AppleIcon slot="icon" class="apple" width={22} height={22} aria-hidden="true" />
       {download.button}
     </Button>

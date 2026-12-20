@@ -4,7 +4,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 
 import icon from "../shared/assets/capsaicin-icon.png";
 import GitHubIcon from "../shared/assets/github.svg";
-import { repository, strings } from "../shared/i18n/strings";
+import { latestRelease, repository, strings } from "../shared/i18n/strings";
 
 const s = strings(Astro.currentLocale);
 ---
@@ -20,7 +20,7 @@ const s = strings(Astro.currentLocale);
       GitHub
     </a>
   </nav>
-  <a class="get" href={`${repository}/releases/latest`}>
+  <a class="get" href={latestRelease}>
     {s.header.getNow}
   </a>
 </header>

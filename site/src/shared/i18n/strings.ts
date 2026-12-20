@@ -267,6 +267,7 @@ export const locales = ["en", "ja"] as const;
 export const defaultLocale = "en" satisfies (typeof locales)[number];
 
 export const repository = "https://github.com/koutyuke/Capsaicin";
+export const latestRelease = `${repository}/releases/latest`;
 export const sponsors = "https://github.com/sponsors/koutyuke";
 
 export function strings(locale: string | undefined) {

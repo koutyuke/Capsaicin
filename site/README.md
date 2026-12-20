@@ -61,6 +61,8 @@ site/
 
 `SiteLayout`（`src/layouts/site-layout.astro`）が、`<html>`、`<head>`、ヘッダー、フッターを出す。`<head>` には、題名、favicon、`hreflang`、フォントの preload、cascade layers の順序が入る。ページは `SiteLayout` の中に区画を並べる。
 
+最新版へのリンク（`src/shared/i18n/strings.ts` の `latestRelease`）は、ページを開くと `SiteLayout` が GitHub API で最新のリリースを引き、その DMG の URL に差し替える。押すとリリースのページを開かずに DMG を保存する。API を使えないときは、リリースのページを開く。
+
 ページ本体の `<main>` は下端の角を丸めた面で、フッター（`src/layouts/site-footer.astro`）はその裏の黒い面に置く。フッターが画面に入ってくる間は、中身を `view-timeline` で上へずらし、`<main>` が離れるにつれてせり上がって見せる。対応しないブラウザーと、動きを減らす設定では、フッターは普通にスクロールする。
 
 ホームは次の7つの区画でできている。
