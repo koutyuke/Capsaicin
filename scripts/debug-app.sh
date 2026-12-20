@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # justfile の app レシピが読み込む。
 
-# 単一インスタンスの判定と同じ API で探す。終了要求は bundle ID で開かず、各プロセスに直接送る。
 debug_processes() {
   /usr/bin/osascript -l JavaScript - "${1:-list}" <<'JXA'
 ObjC.import('AppKit');

@@ -9,7 +9,6 @@ extension Image {
 }
 
 extension VerticalAlignment {
-    /// 項目名の中心。説明文があっても、アイコンと右の操作を項目名の行にそろえる。
     enum TitleCenter: AlignmentID {
         static func defaultValue(in dimensions: ViewDimensions) -> CGFloat {
             dimensions[VerticalAlignment.center]
@@ -63,7 +62,6 @@ struct SettingsRow<Content: View>: View {
                 }
             }
             .padding(.leading, child ? 28 : 0)
-            // システム設定と同じく、折り返した説明文と右の操作の間を広めに空ける。
             Spacer(minLength: 24)
             content().disabled(!enabled)
                 .accessibilityLabel(controlAccessibilityLabel ?? title).accessibilityHint(String(helpText.characters))
@@ -72,7 +70,6 @@ struct SettingsRow<Content: View>: View {
     }
 }
 
-/// システム設定の各画面の先頭にある説明のカードと同じ形で、セクションが何のためにあるかを伝える。
 struct SettingsIntroCard: View {
     let title: String
     let message: String

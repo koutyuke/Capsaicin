@@ -3,7 +3,6 @@ import Darwin
 import Foundation
 import Testing
 
-/// main queue に到達する前の要求だけを止める。ソケットの実装は差し替えない。
 private final class HeldIPCHandler: @unchecked Sendable {
     private let lock = NSLock()
     private var body: (@MainActor @Sendable () -> Void)?

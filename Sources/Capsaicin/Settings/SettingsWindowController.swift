@@ -58,7 +58,6 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         let host = NSHostingView(rootView: rootView)
         host.sizingOptions = []
         window.contentView = host
-        // ツールバーと内容を配置してから、枠を含む寸法を決める。
         host.layoutSubtreeIfNeeded()
         window.setFrame(NSRect(x: 0, y: 0, width: 720, height: 500), display: false)
         window.title = selection.section.title

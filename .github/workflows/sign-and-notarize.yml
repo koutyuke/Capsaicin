@@ -55,7 +55,6 @@ jobs:
             echo "DMG_MOUNT_PATH=$RUNNER_TEMP/capsaicin-dmg"
             echo "DMG_SHADOW_PATH=$RUNNER_TEMP/capsaicin-dmg.shadow"
           } >> "$GITHUB_ENV"
-      # どの secret が不足しているかを、秘密情報を使う前にまとめて示す。
       - name: Require signing secrets
         env:
           DEVELOPER_ID_P12_BASE64: ${{ secrets.DEVELOPER_ID_P12_BASE64 }}
@@ -220,7 +219,6 @@ jobs:
           dmg_name="${ZIP_NAME%.zip}.dmg"
           dmg_path="signed-dist/$dmg_name"
           mkdir -p signed-dist
-          # 見た目の DMG に、変更を shadow file へ書く形でマウントし、中のアプリを署名したものに入れ替える。
           # .DS_Store の背景の参照はボリュームに結び付くので、新しいボリュームを作らずに書き出す。
           # macOS 27 では hdiutil が非推奨なので diskutil image を使う。
           diskutil image attach --nobrowse --mountPoint "$DMG_MOUNT_PATH" dist/Capsaicin-layout.dmg --shadow "$DMG_SHADOW_PATH"

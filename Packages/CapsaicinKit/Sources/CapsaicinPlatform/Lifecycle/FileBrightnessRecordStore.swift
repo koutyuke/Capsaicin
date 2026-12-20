@@ -14,7 +14,6 @@ public final class FileBrightnessRecordStore: BrightnessRecordStoring {
         self.init(bundleID: bundleID, applicationSupportDirectory: .applicationSupportDirectory)
     }
 
-    /// テストは所有する一時ルートを渡し、実際のアプリの保存先を使わない。
     init(bundleID: String, applicationSupportDirectory: URL) {
         directory = applicationSupportDirectory.appendingPathComponent(bundleID)
         // 前の版のファイルを同じ場所で読み、輝度以外のキーは無視する。

@@ -77,7 +77,6 @@ private func makeTestSocket() throws -> Int32 {
     catch { close(descriptor); throw error }
 }
 
-/// 受け付けた接続を、本番と同じ設定にして返す。
 /// 相手の Task がスレッドプールで進めるよう、ブロックする accept は専用のスレッドで待つ。
 /// スレッドプールの小さい環境（CI のランナー）では、テスト本体がプールを塞ぐと相手の Task が始まらない。
 func acceptRaw(_ listener: Int32) async throws -> Int32 {

@@ -13,7 +13,6 @@ permissions:
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.run_id }}
-  # PR は最新の実行だけを残す。push と手動実行は run_id ごとに別のグループになる。
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -41,7 +40,6 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 30
     strategy:
-      # 1つが落ちても残りを最後まで走らせ、失敗をまとめて見られるようにする。
       fail-fast: false
       matrix:
         include:

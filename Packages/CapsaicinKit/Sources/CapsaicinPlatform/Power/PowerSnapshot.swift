@@ -3,7 +3,6 @@ import Foundation
 import IOKit
 import IOKit.ps
 
-/// CF の所有期間の内側で値を取り出し、変換は OS に依存せず検証する。
 struct PowerSnapshot {
     var sources: [[String: Any]]
     var providingSource: String?

@@ -1,5 +1,3 @@
-"""リリース準備の判定と、一時 Git リポジトリでの流れを確かめる。"""
-
 import json
 import os
 import subprocess
@@ -108,7 +106,6 @@ class ReleaseFlowTests(unittest.TestCase):
         executable.chmod(0o755)
 
     def merge_pull_request(self, *labels):
-        """develop に PR #12 をマージした状態を作り、origin に push する。"""
         self.git("switch", "-c", "develop")
         self.git("switch", "-c", "feature")
         (self.repo / "feature.txt").write_text("feature\n", encoding="utf-8")

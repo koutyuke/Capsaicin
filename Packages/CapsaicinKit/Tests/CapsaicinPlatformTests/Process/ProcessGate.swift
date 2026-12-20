@@ -24,12 +24,10 @@ final class ProcessGate: Sendable {
         }
     }
 
-    /// テストが途中で失敗しても、子を残さない。
     deinit { open() }
 }
 
 extension CommandRunner {
-    /// 見届けが終わって次の起動を受け付けるまで、起動を試し続ける。
     func runWhenIdle(executable: String? = nil, arguments: [String]? = nil) async throws -> Data {
         let deadline = ContinuousClock.now + .seconds(10)
         while true {

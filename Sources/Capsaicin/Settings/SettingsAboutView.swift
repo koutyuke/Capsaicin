@@ -163,7 +163,6 @@ enum SettingsUpdateState: Equatable {
             formatter.timeZone = calendar.timeZone
             formatter.dateStyle = .medium
             formatter.timeStyle = .short
-            // 相対表記は今日と昨日だけにし、それ以前は日付と時刻を示す。
             formatter.doesRelativeDateFormatting = calendar.isDateInToday(date) || calendar.isDateInYesterday(date)
             return String(format: text("lastChecked"), formatter.string(from: date))
         }

@@ -266,7 +266,6 @@ class Checker:
                 )
                 requirements = []
             else:
-                # 複数 ID はカンマ・読点・空白で区切れる。リンク表記も許す。
                 requirements = MENTION.findall(related[1])
                 if not requirements:
                     self.error(path, f"'関連要件:' line has no IDs: {identifier}.")

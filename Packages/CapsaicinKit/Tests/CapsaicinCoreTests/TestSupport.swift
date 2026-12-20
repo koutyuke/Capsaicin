@@ -26,7 +26,6 @@ final class EventRecorder {
         controller.onEvent = { [unowned self] in events.append($0) }
     }
 
-    /// 警告の変化を除いた通知。
     var stateEvents: [BlockingEvent] {
         events.filter { $0 != .warningsChanged }
     }
@@ -51,7 +50,6 @@ func calendar(_ identifier: String) -> Calendar {
 }
 
 extension Calendar {
-    /// この暦とタイムゾーンでの壁時計の時刻。
     func date(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int) -> Date {
         date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute))!
     }

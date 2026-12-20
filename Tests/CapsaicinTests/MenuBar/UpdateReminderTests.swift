@@ -27,10 +27,9 @@ struct UpdateReminderTests {
         #expect(item.subtitle == "バージョン1.2.0")
         #expect(item.command == .checkForUpdates)
         #expect(!item.isChecked && !item.isWarning)
-        // 画面を見たときと更新の処理終了時は、モデルが保留中の版を nil に戻す。
-        let dismissed = rows(version: nil)
-        #expect(!dismissed.contains { $0.id == "menu.update.available" || $0.id == "separator.update" })
-        #expect(dismissed.map(\.id) == reminder.filter {
+        let withoutPendingVersion = rows(version: nil)
+        #expect(!withoutPendingVersion.contains { $0.id == "menu.update.available" || $0.id == "separator.update" })
+        #expect(withoutPendingVersion.map(\.id) == reminder.filter {
             $0.id != "menu.update.available" && $0.id != "separator.update"
         }.map(\.id))
     }

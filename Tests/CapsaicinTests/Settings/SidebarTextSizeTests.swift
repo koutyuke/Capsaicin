@@ -38,7 +38,6 @@ extension SettingsTests {
         #expect(rows.spacer.intrinsicContentSize.height < 390 - 6 * rows.height)
         #expect(abs(table.frame.height - 390) <= 0.5)
 
-        // 余白が減る変更でも、古い測定値の分だけ下端に隙間を残さない。
         table.style = .plain
         for height: CGFloat in [32, 24, 40, 24] {
             rows.height = height

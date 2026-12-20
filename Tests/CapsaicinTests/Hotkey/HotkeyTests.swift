@@ -30,7 +30,6 @@ struct HotkeyTests {
     @Test("SPEC-KEY-002 外した割り当ては、起動し直しても既定値に戻さない")
     func removedInitialShortcut() throws {
         let initial = try #require(HotkeyController.name.initialShortcut)
-        // 本物の名前の保存値に触れないよう、同じ既定値を持つ使い捨ての名前を起動ごとに作り直す。
         let rawValue = "capsaicinTests-" + UUID().uuidString
         // 既定値のない名前で外すと保存値ごと消えるので、後片付けに使う。
         let cleanup = try #require(KeyboardShortcuts.Name(rawValue: rawValue))

@@ -139,7 +139,6 @@ private final class AppServices {
                 )
             }
         }
-        // メニューからの変更でも、エラーが必要なときだけ既存のシートの親を前面に出す。
         let showError = settings.showError
         settings.showError = { [weak self] title, message in
             self?.openSettings()
@@ -149,7 +148,7 @@ private final class AppServices {
 
     private func startLEDObservers() {
         led.onReapplyFailure = { AppRuntime.log($0) }
-        // 画面のスリープ、スクリーンセーバー、画面のロックでも OS が LED を "Auto" に戻すので、それぞれで書き直す。
+        // 画面のスリープ、スクリーンセーバー、画面のロックで OS が LED を消すので、それぞれの後で書き直す。
         let workspaceCenter = NSWorkspace.shared.notificationCenter
         workspaceObservers = [NSWorkspace.didWakeNotification, NSWorkspace.screensDidWakeNotification].map { name in
             workspaceCenter.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in

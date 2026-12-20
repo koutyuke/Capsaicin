@@ -1,5 +1,3 @@
-"""整形検査が入力を変更せず、formatter の失敗をそのまま返すことを確かめる。"""
-
 import io
 import os
 import shutil

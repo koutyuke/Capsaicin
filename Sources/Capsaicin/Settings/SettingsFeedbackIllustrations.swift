@@ -23,7 +23,6 @@ struct SettingsFeedbackBanner<Illustration: View>: View {
             .padding(.vertical, FeedbackBannerLayout.textInset - FeedbackBannerLayout.formRowInset)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // システム設定と同じく、イラストはカードの右端と上下端まで広げ、カードの角で切り取らせる。
             // 負の余白は、grouped の Form が行に持たせる余白（上下左右 10 pt）を打ち消す。
             illustration()
                 .frame(width: FeedbackBannerLayout.illustrationWidth)
@@ -61,13 +60,11 @@ enum FeedbackCycle {
         time.map { $0 < offAt } ?? true
     }
 
-    /// LED の明るさ（0〜1）。オンになると 0.2 秒で点き、オフになると 0.3 秒で消える。点灯中は揺らさない。
     static func ledLevel(_ time: Double?) -> Double {
         guard let time else { return 1 }
         return time < offAt ? min(time / 0.2, 1) : max(1 - (time - offAt) / 0.3, 0)
     }
 
-    /// 点いた直後だけ広がる輪の進み具合（0〜1）。止めた絵では輪を出さない。
     static func pings(_ time: Double?) -> [Double] {
         guard let time else { return [] }
         return pingStarts.map { (time - $0) / pingDuration }.filter { (0 ... 1).contains($0) }
@@ -108,7 +105,7 @@ private struct FeedbackTimeline<Content: View>: View {
     @Environment(\.appearsActive) private var appearsActive
 
     var body: some View {
-        // 視差効果を減らす設定では止めた絵（nil）にする。ウインドウが非アクティブの間は GPU を使い続けないよう止める。
+        // ウインドウが非アクティブの間は GPU を使い続けないよう止める。
         TimelineView(.animation(minimumInterval: nil, paused: reduceMotion || !appearsActive)) { context in
             content(reduceMotion ? nil
                 : context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: FeedbackCycle.period))
@@ -116,8 +113,6 @@ private struct FeedbackTimeline<Content: View>: View {
     }
 }
 
-/// キーボードの左側を描き、Caps Lock の LED を点灯・消灯させる。点いた直後だけ輪を広げ、その後は点いたまま保つ。
-/// 実際の LED は点滅しないので、点灯中に明るさを揺らさない。
 struct LEDIllustration: View {
     private static let key: CGFloat = 28
     private static let gap: CGFloat = 5
@@ -181,7 +176,6 @@ struct LEDIllustration: View {
     }
 }
 
-/// 画面の縮小図を描き、メニューバーのアイコンの状態に合わせて画面下部に HUD を出し入れする。
 struct HUDIllustration: View {
     private let bundle = Bundle(for: SettingsWindowController.self)
 

@@ -38,7 +38,6 @@ enum HelperIdentity {
 
     static let signingIdentifier = "io.github.koutyuke.capsaicin.helper"
 
-    /// 自分の署名は動いている間に変わらないので、一度だけ読む。
     static let cachedTeamIdentifier = teamIdentifier()
 
     static func isAdministrator() -> Bool {
@@ -179,7 +178,6 @@ public final class HelperRegistration {
     }
 }
 
-/// デーモンの登録を外してから登録し直す。
 @MainActor
 enum AppServiceRegistration {
     static func replace(register: () throws -> Void, unregister: () async throws -> Void,

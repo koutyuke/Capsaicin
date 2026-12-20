@@ -146,7 +146,6 @@ enum MenuContent {
         rows.flatMap { row in
             let title = SettingsSection.sleep.text(row.key + ".label")
             if row.key == "lidClose" {
-                // 1つを選ぶ選択肢は前後を区切りで囲み、オン・オフの項目と見分けられるようにする。
                 return [MenuEntry(id: "separator.lidClose"), MenuEntry(id: "menu.header.lidClose", title: title)]
                     + SettingsLidCloseChoice.allCases
                     .map { choice in

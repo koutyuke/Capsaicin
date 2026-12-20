@@ -73,7 +73,7 @@ dist-debug pr sha: gen
 # Create an ad-hoc signed zip, a layout DMG, and SHA-256 checksums in .build/dist/ for the signing job, which makes the DMG.
 dist: build-release
     mkdir -p .build/dist
-    # Exclude extended attributes and resource forks; ad-hoc signatures are in the executables.
+    # ad-hoc 署名は実行ファイルの中にあるので、拡張属性とリソースフォークは含めない。
     ditto -c -k --norsrc --noextattr --noacl --keepParent .build/xcode/Build/Products/Release/Capsaicin.app .build/dist/Capsaicin-{{ version }}.zip
     '{{ just_executable() }}' dmg-layout .build/xcode/Build/Products/Release/Capsaicin.app .build/dist/Capsaicin-layout.dmg
     cd .build/dist && shasum -a 256 Capsaicin-{{ version }}.zip Capsaicin-layout.dmg > SHA256SUMS.txt
@@ -110,9 +110,8 @@ lint-docs:
     PYTHONPYCACHEPREFIX="$PWD/.build/pycache" python3 scripts/check_docs.py
 
 lint-code:
-    # Use Xcode's SourceKit instead of Nix's Swift for SwiftLint.
+    # SwiftLint には Nix の Swift ではなく Xcode の SourceKit を使わせる。
     TOOLCHAINS=com.apple.dt.toolchain.XcodeDefault XCODE_DEFAULT_TOOLCHAIN_OVERRIDE="$(/usr/bin/xcode-select -p)/Toolchains/XcodeDefault.xctoolchain" swiftlint lint --strict --no-cache
-    # Skip files ignored by Git, including global ignore rules.
     git ls-files -z --cached --others --exclude-standard -- '*.md' | xargs -0 markdownlint-cli2
     shellcheck --shell=bash .envrc
     find scripts -name '*.sh' -exec shellcheck {} +

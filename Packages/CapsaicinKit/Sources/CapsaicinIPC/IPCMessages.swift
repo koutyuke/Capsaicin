@@ -10,7 +10,6 @@ public enum IPCCommand: Hashable, Sendable, Codable {
     case start(StartTimeOverride?)
     /// `capsaicin off`。
     case stop
-    /// `capsaicin status`。
     case status
 }
 
@@ -33,7 +32,6 @@ public enum IPCOutcome: Hashable, Sendable, Codable {
     case released
     case alreadyStopped
     case status
-    /// 「CLI からの操作を受け付ける」がオフなので拒んだ。
     case cliRequestsDisabled
 }
 

@@ -90,8 +90,6 @@ public final class BlockingController {
         )
     }
 
-    // MARK: 要求
-
     /// 開始を要求する。抑止中は、時間の指定があるときだけ解除の時刻を置き換える。
     @discardableResult
     public func requestStart(from origin: RequestOrigin, override: StartTimeOverride? = nil) -> StartResult {
@@ -142,8 +140,6 @@ public final class BlockingController {
     public func changeSettings(_ newSettings: Settings) -> SettingsChangeResult {
         notifyingWarnings { applySettings(newSettings) }
     }
-
-    // MARK: 時刻と電源
 
     public func timePassed() {
         notifyingWarnings {

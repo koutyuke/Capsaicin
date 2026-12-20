@@ -54,7 +54,6 @@ struct CLIRunner {
         }
         do {
             let connection = try await readyConnection(application)
-            // この境界より後の失敗には起動も再接続も行わない。
             do {
                 let response = try await connection.request(IPCRequest(command: command))
                 await connection.close()

@@ -79,9 +79,7 @@ final class HUDPresenter: NSObject {
                 self?.presentation.phase = .exiting
                 try await Task.sleep(for: .seconds(0.30))
                 self?.hide()
-            } catch {
-                // 次の表示が、同じパネルの表示時間を数え直す。
-            }
+            } catch {}
         }
     }
 

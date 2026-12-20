@@ -19,12 +19,8 @@ public final class FakeSystem {
 
     public struct Failure: Error {}
 
-    // MARK: 時刻
-
     public var now: Date
     public var calendar: Calendar
-
-    // MARK: 機器の状態
 
     public var powerState = PowerState(batteryLevel: 80, isOnACPower: false)
     public var isHelperInstalled = true
@@ -39,8 +35,6 @@ public final class FakeSystem {
     /// 冪等の約束により何もしなかったアサーションの操作（作ってある種類の作成、作っていない種類の解放）の数。
     public private(set) var redundantAssertionCalls = 0
     public private(set) var isLEDLit = false
-
-    // MARK: 記録
 
     public var brightnessRecord: BrightnessRecord?
 

@@ -87,7 +87,6 @@ struct HUDContent: Equatable {
                       DisplayFormat.duration(minutes * 60, calendar: calendar, locale: locale))
     }
 
-    /// 開始では時間の条件がなければ何も出さず、置き換えで条件をなくしたときだけ、時間では自動解除しないことを示す。
     private static func noTimeLimitDetail(for event: BlockingEvent, text: (String) -> String) -> String? {
         guard case .timeLimitReplaced = event else { return nil }
         return text("hud.condition.noTimeLimit")

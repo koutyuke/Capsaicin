@@ -25,7 +25,6 @@ public enum IPCCoding {
         try decode(IPCResponse.self, from: data)
     }
 
-    /// バージョンを先に確かめ、違えば中身を読まない。
     private static func decode<T: Decodable>(_: T.Type, from data: Data) throws(DecodingFailure) -> T {
         let decoder = JSONDecoder()
         guard let probe = try? decoder.decode(VersionProbe.self, from: data) else { throw .malformed }

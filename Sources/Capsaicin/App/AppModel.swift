@@ -18,8 +18,7 @@ final class AppModel {
     let capabilities: MachineCapabilities
     let updater: UpdateModel
     var hasVirtualKeyboard = false
-    /// 出来事と、その直前のセッション（指定時刻で解除したときの表示に使う）。
-    @ObservationIgnored var onEvent: ((BlockingEvent, BlockingSession?) -> Void)?
+    @ObservationIgnored var onEvent: ((_ event: BlockingEvent, _ previousSession: BlockingSession?) -> Void)?
     @ObservationIgnored var onAlert: ((AppAlert) -> Void)?
     @ObservationIgnored var onStatusChange: ((BlockingStatus) -> Void)?
     @ObservationIgnored var onLaunchAtLoginChange: ((Bool) -> Void)?

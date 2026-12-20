@@ -18,9 +18,7 @@ final class HUDPresentation {
 
     func replace(_ content: HUDContent, measuredWidth: CGFloat) {
         entryDuration = phase.replacementDuration
-        // 表示中は、カプセルを中央に置く位置まで含めて同じアニメーションで補間する。
         // 続けて切り替えても、動いている途中の速さから滑らかに向きを変えられるよう、揺れないバネを使う。
-        // 消えている間は、前に出していた内容から動かさず、新しい内容をそのまま出す。
         // アニメーションを付けないだけでは、アイコンの置き換えが前のアイコンから動くため、暗黙のアニメーションも止める。
         var transaction = Transaction(animation: phase == .hidden ? nil : .smooth(duration: 0.30))
         transaction.disablesAnimations = phase == .hidden
@@ -93,7 +91,6 @@ struct HUDLabel: View {
                 .accessibilityHidden(true)
             HStack(spacing: 0) {
                 Text(verbatim: content.state).fontWeight(.semibold).fixedSize()
-                    // 変わらない文字（「スリープ防止」など）は動かさず、変わる文字だけを形の補間で入れ替える。
                     .contentTransition(reduceMotion ? .opacity : .interpolate)
                 if let detail = content.detail {
                     HStack(spacing: 0) {

@@ -70,7 +70,6 @@ extension BlockingController {
 
     func applySettings(_ newSettings: Settings) -> SettingsChangeResult {
         guard isBlocking else {
-            // 停止中は仕組みに触れないので、常に受け入れる。
             settings = newSettings
             return .applied
         }
@@ -98,7 +97,6 @@ extension BlockingController {
         return result
     }
 
-    /// 一覧にある仕組みだけを操作する。
     func reconcileListed() {
         let targets = currentTargets
         align(Mechanism.allCases.filter { misalignments[$0] != nil }, to: targets)

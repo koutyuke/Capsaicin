@@ -1,5 +1,3 @@
-"""GitHub へ接続せずにコメントの本文と更新対象を確かめる。"""
-
 import json
 import os
 import unittest

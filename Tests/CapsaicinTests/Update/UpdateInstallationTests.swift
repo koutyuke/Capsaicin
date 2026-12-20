@@ -94,7 +94,6 @@ struct UpdateInstallationTests {
         let reminder = try #require(rows.first { $0.id == "menu.update.available" })
         #expect(reminder.subtitle == "バージョン1.2.0")
         #expect(reminder.command == .checkForUpdates)
-        // 後の更新処理が失敗した場合は、古い知らせを残さない。
         model.updater(updater, didFinishUpdateCycleFor: .updates, error: NSError(domain: "test", code: 1))
         #expect(model.pendingUpdateVersion == nil)
     }

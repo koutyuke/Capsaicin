@@ -154,7 +154,6 @@ struct SettingsTests {
         #expect(window.standardWindowButton(.miniaturizeButton)?.isEnabled == false)
         #expect(window.standardWindowButton(.zoomButton)?.isEnabled == false)
         #expect(window.title == SettingsSection.general.title)
-        // 別の Space に表示中の画面を引っ越させず、その Space へ移れるようにする。
         #expect(window.collectionBehavior.contains(.fullScreenAuxiliary))
         #expect(window.collectionBehavior.isDisjoint(with: [.moveToActiveSpace, .canJoinAllSpaces]))
         window.close()

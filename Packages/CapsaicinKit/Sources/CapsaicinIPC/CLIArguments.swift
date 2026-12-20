@@ -52,12 +52,10 @@ public enum CLIArguments {
         return result
     }
 
-    /// `<時間>h`、`<分>m`、`<時間>h<分>m` のどれか。
     static func parseDuration(_ text: String) throws(CLIArgumentError) -> TimerDuration {
         guard let match = text.wholeMatch(of: /(?:([0-9]+)h)?(?:([0-9]+)m)?/),
               match.output.1 != nil || match.output.2 != nil
         else { throw .invalidDuration(text) }
-        // 桁が多すぎて Int に収まらない値も、範囲外として扱う。
         guard let hours = Int(match.output.1 ?? "0"), let minutes = Int(match.output.2 ?? "0"),
               hours <= TimerDuration.allowedMinutes.upperBound, minutes <= TimerDuration.allowedMinutes.upperBound,
               let duration = TimerDuration(minutes: hours * 60 + minutes)
@@ -65,7 +63,6 @@ public enum CLIArguments {
         return duration
     }
 
-    /// `H:MM` か `HH:MM`。
     static func parseTime(_ text: String) throws(CLIArgumentError) -> TimeOfDay {
         guard let match = text.wholeMatch(of: /([0-9]{1,2}):([0-9]{2})/),
               let hour = Int(match.output.1), let minute = Int(match.output.2),

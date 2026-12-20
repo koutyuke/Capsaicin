@@ -1,5 +1,4 @@
 // DMG のウインドウの背景を、1倍と2倍の PNG に描く（DEC-SYS-028）。
-// 使い方: xcrun swift background.swift <出力ディレクトリ> <アプリのアイコンの PNG>
 import AppKit
 import ImageIO
 import UniformTypeIdentifiers
@@ -64,7 +63,6 @@ func draw(in cg: CGContext) {
     drawHUD(in: cg)
 }
 
-/// アプリの HUD（高さ 48 のカプセル、LED の記号、semibold の名前）を白い塗りで描く
 func drawHUD(in cg: CGContext) {
     let strong: [NSAttributedString.Key: Any] = [
         .font: NSFont.systemFont(ofSize: 17, weight: .semibold),
@@ -122,7 +120,6 @@ func render(scale: Int, to url: URL) throws {
         data: nil, width: Int(pixels.width), height: Int(pixels.height), bitsPerComponent: 8, bytesPerRow: 0,
         space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue,
     ) else { throw CocoaError(.fileWriteUnknown) }
-    // 左上を原点にし、ポイントで描く
     cg.translateBy(x: 0, y: pixels.height)
     cg.scaleBy(x: CGFloat(scale), y: -CGFloat(scale))
     NSGraphicsContext.current = NSGraphicsContext(cgContext: cg, flipped: true)

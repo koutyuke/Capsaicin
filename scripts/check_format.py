@@ -101,7 +101,6 @@ def check_format(root, *, staged=False):
 
 
 def stale_strings(root, relatives):
-    """Xcode が使われていないと判断して stale を付けたキーを「ファイル: キー」で返す。"""
     found = []
     for relative in relatives:
         if relative.suffix == ".xcstrings" and (root / relative).is_file():

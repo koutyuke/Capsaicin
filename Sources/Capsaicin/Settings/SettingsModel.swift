@@ -8,7 +8,6 @@ import OSLog
 struct SettingsHelperActions {
     var state: () -> HelperInstallationState
     var perform: (HelperManagementOperation) async -> HelperManagementResult
-    /// 削除成功は設定の保存、削除失敗は読み直し、設置成功は合わせ直しを行う。
     var completed: (HelperManagementOperation, HelperManagementResult) -> Void
     var canManageFromBundleLocation: () -> Bool = { true }
     var openSystemSettings: () -> Void = {}
@@ -167,7 +166,6 @@ final class SettingsModel {
             helper.completed(operation, result)
             Logger(subsystem: Bundle.main.bundleIdentifier ?? "Capsaicin", category: "Helper")
                 .error("Helper management failed: \(details, privacy: .private)")
-            // 理由は分けて伝えず、どの失敗でも利用者が試せるやり直し方を案内する。
             showHelperError(Self.operationKey(failedOperation), message: "helperRetry")
         }
     }

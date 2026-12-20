@@ -1,5 +1,3 @@
-"""実際の docs/ に触れず、検査規則を一時フィクスチャで確かめる。"""
-
 import subprocess
 import sys
 import tempfile
@@ -320,7 +318,6 @@ class CheckDocsTests(unittest.TestCase):
 
     def test_only_constraints_may_have_no_specs(self):
         text = REQUIREMENTS.replace('specs = ["SPEC-MENU-001"]', "specs = []")
-        # 無関係な仕様を残さず、空の仕様集合を許す条件だけを検査する。
         self.write("specs/menu.md", SPECIFICATION.split("## SPEC-")[0])
         for kind in ["functional", "quality"]:
             self.write(

@@ -32,7 +32,6 @@ public final class HelperSleepController: HelperSleepControlling {
     }
 
     public func turnOn() throws {
-        // 同期の要求を待つ間、コントローラー側で要求の要否は変わらない。
         try client.request("on", retryOnInterruption: { isHelperInstalled })
     }
 

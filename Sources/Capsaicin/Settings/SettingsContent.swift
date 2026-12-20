@@ -51,7 +51,6 @@ struct SettingsSleepRow: Identifiable {
     let setting: WritableKeyPath<Settings, Bool>?
     let state: SleepSettingRowState
     var help = ""
-    /// 注意の文。説明文の先頭とメニューの副題で使う。
     var warning = ""
     /// 保存値と逆の意味の項目名を持つ。スイッチのオンは保存値の false に当たる。
     var inverted = false
@@ -103,7 +102,6 @@ struct SettingsSleepRow: Identifiable {
             let warningTexts = warnings.map { SettingsSection.sleep.text($0) }
             row.warning = warningTexts.joined(separator: "\n")
             var help = warningTexts
-            // 選んでいる値のことと読まれないよう、ヘルパーが要る選択肢を名指しして、選べるようにする条件を書く。
             if row.needsHelperInstallation, !row.isOn {
                 let condition = helper == .administratorsOnly ? ".administratorRequired" : ".helperRequired"
                 help.append(SettingsSection.sleep.text(row.key + condition))

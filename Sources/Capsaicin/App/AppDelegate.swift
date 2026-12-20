@@ -79,7 +79,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func quitByUser() {
-        // この terminate 呼び出しの間だけ有効にし、次の終了試行には持ち越さない。
         explicitUserQuit = true
         defer { explicitUserQuit = false }
         NSApplication.shared.terminate(nil)
@@ -89,7 +88,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if startupFinished {
             runtime?.openSettings()
         } else {
-            // 起動途中の開き直しを、設定ウインドウが準備されるまで保留する。
             pendingReopen = true
         }
         return false
@@ -97,7 +95,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let startup, let runtime else { return .terminateNow }
-        // 利用者の終了と分かるのは、アプリの終了操作を明示的に受けたときだけ。
         let isUserQuit = explicitUserQuit
         Task {
             await startup.value

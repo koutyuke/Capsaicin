@@ -4,21 +4,15 @@ import Foundation
 ///
 /// ホットキーの割り当ては KeyboardShortcuts が保存するので、ここには持たない（DEC-KEY-002）。
 public struct Settings: Hashable, Sendable {
-    // MARK: 一般
-
     public var launchesAtLogin = true
     public var showsHUD = true
     public var showsMenuBarIcon = true
     public var showsDockIcon = false
 
-    // MARK: 防止するスリープ
-
     public var blocksDisplaySleep = true
     /// 手動スリープと蓋閉じスリープをまとめて止める。
     public var blocksManualSleep = false
     public var lidCloseDisplay = LidCloseDisplay.turnOff
-
-    // MARK: 解除の条件
 
     public var timerEnabled = false
     public var timerDuration = TimerDuration(minutes: 60)!
@@ -28,11 +22,7 @@ public struct Settings: Hashable, Sendable {
     public var batteryThreshold = BatteryThreshold(percent: 20)!
     public var ignoresBatteryOnACPower = true
 
-    // MARK: LED
-
     public var notifiesWithLED = true
-
-    // MARK: 操作
 
     public var acceptsCLIRequests = true
 

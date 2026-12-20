@@ -1,5 +1,4 @@
 # dmgbuild の設定。DMG の見た目だけを決め、署名のジョブが中のアプリを入れ替える（DEC-SYS-028）。
-# 使い方: dmgbuild -s settings.py -D app=<Capsaicin.app> -D background=<background.png> Capsaicin <DMG>
 # 背景の画像は background.swift が描く。座標は background.swift の値と合わせる。
 
 app = defines["app"]  # noqa: F821

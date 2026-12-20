@@ -163,7 +163,6 @@ extension SettingsTests {
             settle(available: 390)
             #expect(abs(table.frame.height - 390) <= 0.5)
             #expect(rows.spacer > 390 - 7 * height)
-            // 最後の行の下には既定の余白を残す。
             #expect(table.rect(ofRow: table.numberOfRows - 1).maxY < 390)
         }
         settle(available: 100)
@@ -304,7 +303,6 @@ extension SettingsTests {
         return mirror.children.flatMap { rowHelpValues($0.value) }
     }
 
-    /// 最後の2行をスクロール領域の下端に寄せ、システム既定の下余白は残す。内容は見える高さちょうどで、スクロールしない。
     private func checkSidebarBottom(_ window: NSWindow) throws {
         let content = try #require(window.contentView)
         let list = try #require(descendants(NSOutlineView.self, in: content).first)

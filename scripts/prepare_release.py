@@ -91,7 +91,6 @@ def latest_release():
 
 
 def branch_refs(pattern):
-    """手元と origin にある、名前が pattern に当たるブランチを返す。"""
     return git(
         "for-each-ref",
         "--format=%(refname)",
@@ -193,7 +192,6 @@ def prepare(kind):
             "hint: Commit or stash the changes, then try again."
         )
     # マージ後に消えた release/* の追跡ブランチを残さないよう、ブランチは prune する。
-    # タグは prune しない（--prune と --tags を併せると、手元だけのタグまで消えるため）。
     fetches = (
         git("fetch", "--prune", "origin", check=False),
         git("fetch", "origin", "--tags", check=False),

@@ -10,7 +10,6 @@ on:
 
 permissions: {}
 
-# ビルド番号の検査から公開までを1つずつ実行する。
 concurrency:
   # Package release が skipped になる実行には固有のグループを割り当て、公開の待ち行列に入れない。
   group: >-
