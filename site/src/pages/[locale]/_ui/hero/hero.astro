@@ -25,7 +25,7 @@ const { download, hero: s, sponsor } = strings(Astro.currentLocale);
   </h1>
   <p class="lead">{s.lead}</p>
   <div class="actions">
-    <Button href={latestRelease} variant="solid">
+    <Button href={latestRelease}>
       <AppleIcon slot="icon" class="apple" width={22} height={22} aria-hidden="true" />
       {download.button}
     </Button>

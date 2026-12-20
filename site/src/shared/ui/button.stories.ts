@@ -10,18 +10,10 @@ const meta = preview.meta({
 const label = "Download for Mac";
 const icon = { component: AppleIcon, props: { "aria-hidden": "true", height: 22, width: 22 } };
 
-export const Solid = meta.story({
-  args: { slots: { default: label }, variant: "solid" },
+export const Default = meta.story({
+  args: { slots: { default: label } },
 });
 
-export const SolidWithIcon = meta.story({
-  args: { slots: { default: label, icon }, variant: "solid" },
-});
-
-export const Outline = meta.story({
-  args: { slots: { default: label }, variant: "outline" },
-});
-
-export const OutlineWithIcon = meta.story({
-  args: { slots: { default: label, icon }, variant: "outline" },
+export const WithIcon = meta.story({
+  args: { slots: { default: label, icon } },
 });

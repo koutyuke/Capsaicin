@@ -72,10 +72,8 @@ const en = {
     topic: "FAQ",
   },
   header: {
-    download: "Download",
     getNow: "Get Now",
     home: "Capsaicin home",
-    sponsor: "Sponsor",
   },
   download: {
     all: "All downloads",
@@ -205,10 +203,8 @@ const ja: typeof en = {
     topic: "FAQ",
   },
   header: {
-    download: "ダウンロード",
     getNow: "Get Now",
     home: "Capsaicin ホーム",
-    sponsor: "Sponsor",
   },
   download: {
     all: "すべてのバージョン",

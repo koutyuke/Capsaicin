@@ -19,7 +19,7 @@ const { closing: s, download } = strings(Astro.currentLocale);
     {s.title.second}
   </h2>
   <div class="actions" data-reveal="pending">
-    <Button href={latestRelease} variant="solid">
+    <Button href={latestRelease}>
       <AppleIcon slot="icon" class="apple" width={22} height={22} aria-hidden="true" />
       {download.button}
     </Button>
