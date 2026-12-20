@@ -1,8 +1,8 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
 
-import { locales } from "../shared/i18n/strings";
+import { defaultLocale } from "../shared/i18n/strings";
 
 // 静的な出力では、Astro は 302 だと 2 秒待ってから転送する HTML を書き出す。/ の行き先は変わらないので 301 にして待たせない。
-return Astro.redirect(getRelativeLocaleUrl(locales[0]), 301);
+return Astro.redirect(getRelativeLocaleUrl(defaultLocale), 301);
 ---

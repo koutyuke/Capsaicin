@@ -2,9 +2,13 @@ const en = {
   tagline: "Keep your Mac awake, on your terms.",
   closing: { title: { first: "A spicy kick to keep", second: "your Mac awake." } },
   controls: {
-    body: "One click in the menu bar. A hotkey that keeps your hands on the keyboard. And with the CLI, you can control it straight from Terminal or build it right into your scripts.",
+    body: "However you’re working, switch the way that feels most natural.",
+    captions: {
+      cli: "Control it from Terminal or build it into your scripts.",
+      hotkey: "Switch without taking your hands off the keyboard.",
+      menuBar: "Turn sleep prevention on or off with a single click.",
+    },
     cli: "Command Line",
-    emphasis: "However you’re working, switch the way that feels most natural.",
     hotkey: { label: "Control-Option-Command-C", title: "Hotkey" },
     menuBar: "Menu Bar",
     title: { first: "With a click, a key,", second: "or a command." },
@@ -12,7 +16,6 @@ const en = {
   },
   displayClosed: {
     body: {
-      after: "You decide what the display does, too. Turn it off, set brightness to 0, or even let it stay on.",
       before: "Go ahead and step away during a long build, a big download, or an AI task.",
       emphasis: "Your MacBook keeps everything running, even while closed.",
     },
@@ -23,7 +26,7 @@ const en = {
     },
     setting: "When display is closed",
     title: { first: "Display closed.", second: "Work uninterrupted." },
-    topic: "MacBook display",
+    topic: "MacBook Display",
   },
   faq: {
     items: [
@@ -69,7 +72,7 @@ const en = {
       },
     ],
     title: "Questions? Answers.",
-    topic: "Support",
+    topic: "FAQ",
   },
   header: {
     download: "Download",
@@ -89,7 +92,7 @@ const en = {
     project: "Project",
   },
   hero: {
-    lead: "Control idle sleep, display sleep, and what happens when you close your MacBook. Sleep control built for Mac—so it stays awake only when you need it.",
+    lead: "Control idle sleep, display sleep, and what happens when you close your MacBook—so it stays awake only when you need it.",
     source: "Open source (MIT)",
     title: { accent: "Your", after: " terms.", before: "on ", first: "Keep your Mac awake," },
   },
@@ -114,19 +117,18 @@ const en = {
     event: { off: "off", on: "on", subject: "Sleep prevention " },
     legend: "Time limit preview",
     title: { first: "As long as you need.", second: "Then back to normal." },
-    topic: "Automatic shutoff",
+    topic: "Automatic Shutoff",
   },
   sponsor: "Sponsor",
   statusIndicators: {
     body: {
-      after: "You keep typing as usual. Just a tiny light on the key stays on, letting you know your Mac is awake.",
       before: "The moment you turn it on, a quick HUD shows how long it’ll last.",
       emphasis: "After that, your keyboard’s Caps Lock LED takes over as a quiet reminder.",
     },
     hud: { caption: "Check the end time without opening the menu.", detail: "Until 1:00 PM", title: "HUD. " },
-    keyboard: { caption: "See that it’s on, even in full screen.", title: "Caps Lock LED. " },
+    keyboard: { caption: "Type as usual—a tiny light shows it’s on, even in full screen.", title: "Caps Lock LED. " },
     title: { first: "First on screen.", second: "Then at your fingertips." },
-    topic: "Status indicators",
+    topic: "Status Indicators",
   },
 };
 
@@ -134,18 +136,20 @@ const ja: typeof en = {
   tagline: "Macのスリープを、思いのままに。",
   closing: { title: { first: "Macに、", second: "眠れない刺激を。" } },
   controls: {
-    body: "メニューバーからクリックひとつで。ホットキーなら、キーボードから手を離さずに。さらにCLIを使えば、ターミナルからの操作やスクリプトへの組み込みまでこなせます。",
+    body: "そのときの作業に合わせて、いちばん自然な方法で切り替えられます。",
+    captions: {
+      cli: "ターミナルからの操作や、スクリプトへの組み込みまで。",
+      hotkey: "キーボードから手を離さずに、すばやく切り替え。",
+      menuBar: "クリックひとつで、すぐにオン・オフ。",
+    },
     cli: "コマンドライン",
-    emphasis: "そのときの作業に合わせて、いちばん自然な方法で切り替えられます。",
     hotkey: { label: "Control＋Option＋Command＋C", title: "ホットキー" },
     menuBar: "メニューバー",
     title: { first: "マウスでも、キーでも、", second: "コマンドでも。" },
-    topic: "スリープ防止の切り替え",
+    topic: "Controls",
   },
   displayClosed: {
     body: {
-      after:
-        "閉じたときの画面も自由自在。ディスプレイだけをオフにしたり、明るさを0にしたり、オンのままにすることだって。",
       before: "長いビルドや大容量のダウンロード、AIの作業中に席を離れたくなっても大丈夫。",
       emphasis: "MacBookを閉じたままでも、進行中の処理を途切れさせません。",
     },
@@ -156,7 +160,7 @@ const ja: typeof en = {
     },
     setting: "ディスプレイを閉じたとき",
     title: { first: "画面を閉じても、", second: "作業は止まらない。" },
-    topic: "ディスプレイを閉じたとき",
+    topic: "MacBook Display",
   },
   faq: {
     items: [
@@ -202,29 +206,29 @@ const ja: typeof en = {
         question: "Caps LockのLEDが光らないときは？",
       },
     ],
-    title: "質問にお答えします。",
-    topic: "サポート",
+    title: "よくある質問",
+    topic: "FAQ",
   },
   header: {
     download: "ダウンロード",
     getNow: "Get Now",
     home: "Capsaicin ホーム",
-    sponsor: "スポンサー",
+    sponsor: "Sponsor",
   },
   download: {
     all: "すべてのバージョン",
     button: "Mac版をダウンロード",
-    requirements: "Appleシリコン · macOS 26以降",
+    requirements: "Apple Silicon · macOS 26以降",
   },
   footer: {
-    download: "ダウンロード",
+    download: "Download",
     issue: "不具合を報告",
     latest: "最新版",
-    project: "プロジェクト",
+    project: "Project",
   },
   hero: {
-    lead: "アイドル状態や、ディスプレイの自動オフ、MacBookを閉じたときのスリープを自由自在に。必要なときだけ起こしておける、Macのためのスリープ管理アプリです。",
-    source: "オープンソース（MIT）",
+    lead: "アイドル状態やディスプレイの自動オフ、MacBookを閉じたときのスリープまで。必要なときだけ起こしておけるスリープ管理アプリです。",
+    source: "Open Source (MIT)",
     title: { accent: "思い", after: "のままに。", before: "", first: "Macのスリープを、" },
   },
   language: "言語",
@@ -248,24 +252,26 @@ const ja: typeof en = {
     event: { off: "オフ", on: "オン", subject: "スリープ防止 " },
     legend: "時間指定の表示例",
     title: { first: "必要な間だけ。", second: "終われば元どおり。" },
-    topic: "自動解除",
+    topic: "Automatic Shutoff",
   },
-  sponsor: "支援する",
+  sponsor: "Sponsor",
   statusIndicators: {
     body: {
-      after: "入力はいつも通り。キーの小さな光だけが、Macが起きていることを伝え続けます。",
       before: "オンにした瞬間は、いつまで続くかをHUDが画面に表示。",
       emphasis: "そのあとは、キーボードのCaps Lock LEDが静かな目印になります。",
     },
     hud: { caption: "メニューを開かずに、終了時刻を確認できます。", detail: "13:00まで", title: "HUD。" },
-    keyboard: { caption: "フルスクリーン表示でも、オンになっていることがわかります。", title: "Caps Lock LED。" },
+    keyboard: {
+      caption: "入力はいつも通り。フルスクリーン表示でも、キーの小さな光でオンになっていることがわかります。",
+      title: "Caps Lock LED。",
+    },
     title: { first: "切り替えは画面に。", second: "そのあとは指先に。" },
-    topic: "スリープ防止の状態",
+    topic: "Status Indicators",
   },
 };
 
-// 先頭が既定の言語。
 export const locales = ["en", "ja"] as const;
+export const defaultLocale = "en" satisfies (typeof locales)[number];
 
 export const repository = "https://github.com/koutyuke/Capsaicin";
 export const sponsors = "https://github.com/sponsors/koutyuke";

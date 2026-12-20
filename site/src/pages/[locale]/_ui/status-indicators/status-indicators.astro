@@ -8,7 +8,7 @@ import Keyboard from "./keyboard.astro";
 const s = strings(Astro.currentLocale).statusIndicators;
 ---
 
-<section class={styles["section"]} aria-labelledby="status-indicators-title">
+<section class:list={[styles["section"], "dark-surface"]} aria-labelledby="status-indicators-title">
   <p class="topic" data-reveal="pending">
     {s.topic}
   </p>
@@ -47,13 +47,6 @@ const s = strings(Astro.currentLocale).statusIndicators;
 <style>
   @layer components {
     section {
-      --color-surface: black;
-      --color-text: var(--color-text-on-solid);
-      --color-border-subtle: #424245;
-
-      /* 黒背景では --red-11 のコントラスト比が約4:1にとどまるため、18pxのセミボールドでも約5.3:1以上を保てる --red-9 から始める。 */
-      --color-accent-gradient: linear-gradient(to right in oklch, var(--red-9), var(--orange-9) 75%, var(--orange-10));
-
       display: grid;
       justify-items: var(--section-align);
       padding-block: var(--section-padding-block);

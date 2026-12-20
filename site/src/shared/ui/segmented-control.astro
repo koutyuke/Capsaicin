@@ -28,7 +28,6 @@ const { name, options, value } = Astro.props;
     };
     place();
     root.addEventListener("change", place);
-    // Web フォントの読み込みで項目の幅が変わるので、そのたびに位置を合わせ直す。
     new ResizeObserver(place).observe(root);
     root.dataset["ready"] = "true";
   }
@@ -62,7 +61,6 @@ const { name, options, value } = Astro.props;
       }
     }
 
-    /* スクリプトが位置を測るまでは、選んだ項目そのものに背景を付けておく。 */
     .segmented:not([data-ready]) label:has(:checked),
     .indicator {
       background: var(--color-bg);
@@ -87,7 +85,6 @@ const { name, options, value } = Astro.props;
     }
 
     @media (width <= 40rem) {
-      /* 狭い幅では横幅いっぱいに広げ、余った幅を各項目の左右の余白に配る。 */
       .segmented {
         display: flex;
         max-inline-size: 26rem;

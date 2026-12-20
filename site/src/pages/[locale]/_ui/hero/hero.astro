@@ -138,13 +138,16 @@ const { download, hero: s, sponsor } = strings(Astro.currentLocale);
       }
     }
 
-    /* 余白があれば MacBook の margin-inline: auto が優先され、幅が足りないときだけ flex-end が効く。 */
     .preview {
       container-type: inline-size;
       display: flex;
       justify-content: flex-end;
       align-self: stretch;
       margin-block-start: var(--space-8);
+    }
+
+    .preview > :global(*) {
+      margin-inline: auto;
     }
   }
 </style>

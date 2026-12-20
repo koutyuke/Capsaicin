@@ -34,7 +34,6 @@ for (const locale of ["en", "ja"]) {
   }
 }
 
-// FAQ の回答が引用する項目名（“…” と「…」）は、どれかの String Catalog に同じ値がなければならない。
 const catalogs = readdirSync("../Sources/Capsaicin", { recursive: true })
   .filter((path) => path.endsWith(".xcstrings"))
   .map((path) => catalog(path.replace(/\.xcstrings$/, "")));

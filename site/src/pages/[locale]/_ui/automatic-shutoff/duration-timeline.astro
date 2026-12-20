@@ -3,20 +3,25 @@ import { InfinityIcon } from "@lucide/astro";
 
 import { strings } from "../../../../shared/i18n/strings";
 import SegmentedControl from "../../../../shared/ui/segmented-control.astro";
-import { clock, position } from "./duration";
+import { clock, durations, finishPosition, isTenMinuteMark, periodMinutes } from "./duration";
 
 const locale = Astro.currentLocale ?? "en";
 const s = strings(locale).shutoff;
 const start = clock(locale, 0);
-const finish = clock(locale, 60);
+const finish = clock(locale, durations.hour);
 const options = (["hour", "until", "manual"] as const).map((value) => ({ label: s.choices[value], value }));
-// 目盛りは 12:22 を 0 分として、範囲の左右へ 30% ずつはみ出す -18〜78 分に 1 分ごとに引く。
-const ticks = Array.from({ length: 97 }, (_, index) => index - 18);
+const overhang = 18;
+const ticks = Array.from({ length: periodMinutes + 2 * overhang + 1 }, (_, index) => index - overhang);
 ---
 
 <fieldset data-duration-timeline>
   <legend class="visually-hidden">{s.legend}</legend>
-  <div class="timeline" style={`--end: ${position(60)}`} aria-live="polite" aria-atomic="true">
+  <div
+    class="timeline"
+    style={`--finish: ${finishPosition(durations.hour)}; --overhang: ${overhang / periodMinutes}`}
+    aria-live="polite"
+    aria-atomic="true"
+  >
     <div class="period">
       <div class="start">
         <span class="event">
@@ -38,19 +43,31 @@ const ticks = Array.from({ length: 97 }, (_, index) => index - 18);
           <small data-day-period>{finish.dayPeriod && ` ${finish.dayPeriod}`}</small>
         </time>
         <span data-infinity hidden>
-          <InfinityIcon class="infinity" viewBox="1 7 22 10" stroke-width={1.75} aria-hidden="true" />
+          <InfinityIcon
+            class="infinity"
+            viewBox="1 7 22 10"
+            width={22}
+            height={10}
+            stroke-width={1.75}
+            aria-hidden="true"
+          />
           <span class="visually-hidden">{s.choices.manual}</span>
         </span>
       </div>
       <div class="interval"></div>
       {["base", "active"].map((layer) => (
-        <svg class:list={["ticks", layer]} viewBox="-18 0 96 2" preserveAspectRatio="none" aria-hidden="true">
+        <svg
+          class:list={["ticks", layer]}
+          viewBox={`${-overhang} 0 ${periodMinutes + 2 * overhang} 2`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
           {ticks.map((minute) => (
             <line
               class:list={{ odd: minute % 2 !== 0 }}
               x1={minute}
               x2={minute}
-              y1={(minute + 2) % 10 === 0 ? 0 : 1}
+              y1={isTenMinuteMark(minute) ? 0 : 1}
               y2={2}
             />
           ))}
@@ -62,7 +79,7 @@ const ticks = Array.from({ length: 97 }, (_, index) => index - 18);
 </fieldset>
 
 <script>
-  import { clock, durations, position } from "./duration";
+  import { clock, durations, finishPosition, periodMinutes } from "./duration";
 
   for (const root of document.querySelectorAll<HTMLElement>("[data-duration-timeline]")) {
     const timeline = root.querySelector<HTMLElement>(".timeline");
@@ -88,18 +105,17 @@ const ticks = Array.from({ length: 97 }, (_, index) => index - 18);
 
     root.addEventListener("change", (event) => {
       const minutes = durations[(event.target as HTMLInputElement).value as keyof typeof durations];
-      timeline.style.setProperty("--end", position(minutes));
+      timeline.style.setProperty("--finish", finishPosition(minutes));
       timeline.setAttribute("aria-busy", "true");
       cancelAnimationFrame(frame);
 
-      // 終了のラベルが動いている間は、ラベルの位置にあたる時刻を表示して数字を送る。
       const follow = () => {
         if (finish.getAnimations().length === 0) {
           show(minutes);
           timeline.setAttribute("aria-busy", "false");
           return;
         }
-        show(Math.round((finish.offsetLeft / period.clientWidth) * 60));
+        show(Math.round((finish.offsetLeft / period.clientWidth) * periodMinutes));
         frame = requestAnimationFrame(follow);
       };
       follow();
@@ -117,7 +133,6 @@ const ticks = Array.from({ length: 97 }, (_, index) => index - 18);
       border: 0;
     }
 
-    /* --end は 12:22 からの 1 時間を 100% とした終了位置で、スクリプトが選択肢に合わせて書き換える。 */
     .timeline {
       margin-block-end: var(--space-10);
       padding-inline: 19%;
@@ -147,16 +162,14 @@ const ticks = Array.from({ length: 97 }, (_, index) => index - 18);
     }
 
     .finish {
-      inset-inline-start: var(--end);
+      inset-inline-start: var(--finish);
       transition: inset-inline-start var(--duration-slow) var(--ease-standard);
     }
 
-    /* アイコンの余白を viewBox で切り落とし、数字と同じくらいの高さでベースラインに載せる。width と height の属性が 1:1 なので、比率は viewBox に合わせて指定する。 */
     .infinity {
       display: inline-block;
       inline-size: auto;
       block-size: 0.7em;
-      aspect-ratio: 22 / 10;
     }
 
     .event {
@@ -170,7 +183,6 @@ const ticks = Array.from({ length: 97 }, (_, index) => index - 18);
       color: var(--color-accent);
     }
 
-    /* 左右の線の中心が 0 分と --end に来るよう、線の太さの半分だけ外へ広げる。 */
     .interval {
       --edge: 3px;
       --fill: linear-gradient(
@@ -182,7 +194,7 @@ const ticks = Array.from({ length: 97 }, (_, index) => index - 18);
 
       position: relative;
       z-index: 1;
-      inline-size: calc(var(--end) + var(--edge));
+      inline-size: calc(var(--finish) + var(--edge));
       block-size: clamp(3.5rem, 6.8vi, 5.5rem);
       margin-inline-start: calc(var(--edge) / -2);
       border-inline: var(--edge) solid var(--color-accent);
@@ -213,16 +225,12 @@ const ticks = Array.from({ length: 97 }, (_, index) => index - 18);
       }
     }
 
-    /*
-     * 目盛りは 12:20 から 10 分ごとの線を長くする。SVG は左右に 30% はみ出すので、全幅 160% のうち 0 分は左から 18.75%（30 / 160）の位置にある。
-     * 赤い目盛りは範囲の上に重ね、0 分から --end までに切り抜く。
-     */
     .ticks {
       --stroke: 2px;
 
       position: absolute;
-      inset: auto auto 0 -30%;
-      inline-size: 160%;
+      inset: auto auto 0 calc(-100% * var(--overhang));
+      inline-size: calc(100% * (1 + 2 * var(--overhang)));
       max-inline-size: none;
       block-size: clamp(2.5rem, 4vi, 3.5rem);
       mask-image: linear-gradient(to right, transparent, black 18% 82%, transparent);
@@ -241,18 +249,20 @@ const ticks = Array.from({ length: 97 }, (_, index) => index - 18);
     .active {
       z-index: 2;
       color: var(--color-accent);
-      clip-path: inset(0 calc((130% - var(--end)) / 1.6) 0 18.75%);
+      clip-path: inset(
+        0 calc((100% * (1 + var(--overhang)) - var(--finish)) / (1 + 2 * var(--overhang))) 0
+          calc(100% * var(--overhang) / (1 + 2 * var(--overhang)))
+      );
       transition: clip-path var(--duration-slow) var(--ease-standard);
     }
 
-    /* 時間指定なしは終わりがないので、範囲を右端まで伸ばし、面の色を重ねて右へ向かって消す。マスクだと開始の点まで切り取られる。 */
     fieldset:has([value="manual"]:checked) {
       .active {
-        --end: 130%;
+        --finish: calc(100% * (1 + var(--overhang)));
       }
 
       .interval {
-        inline-size: 130%;
+        inline-size: calc(100% * (1 + var(--overhang)));
         border-inline-end: 0;
         background: linear-gradient(to right, transparent 50%, var(--color-surface)), var(--fill);
 
@@ -262,7 +272,6 @@ const ticks = Array.from({ length: 97 }, (_, index) => index - 18);
       }
     }
 
-    /* 狭い幅では「スリープ防止」を省いて時刻を小さくし、開始と終了のラベルが重ならないようにする。 */
     @media (width <= 40rem) {
       .timeline {
         padding-inline: 21%;

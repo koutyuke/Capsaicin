@@ -61,11 +61,15 @@ const favicon = await getImage({ src: icon, width: 32, height: 32, format: "png"
 
 <style>
   @layer components {
+    body {
+      --main-corner-radius: var(--space-10);
+    }
+
     main {
       position: relative;
       z-index: 1;
       overflow: clip;
-      clip-path: inset(0 round 0 0 var(--space-10) var(--space-10));
+      clip-path: inset(0 round 0 0 var(--main-corner-radius) var(--main-corner-radius));
       background: var(--color-bg);
     }
   }

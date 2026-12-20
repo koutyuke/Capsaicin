@@ -34,7 +34,7 @@ const groups = [
 ];
 ---
 
-<footer>
+<footer class="dark-surface">
   <div class="body">
     <div class="inner">
       <div class="nav">
@@ -71,22 +71,11 @@ const groups = [
 
 <style>
   @layer components {
-    /* ページ本体（SiteLayout の main）が上へ離れると現れる黒い面。 */
     footer {
-      --color-surface: black;
-      --color-text: var(--color-text-on-solid);
       --color-text-muted: var(--slate-8);
-      --color-border-subtle: #424245;
 
-      /* 黒背景では --red-11 のコントラスト比が足りないため、StatusIndicators と同じく --red-9 から始める。 */
-      --color-accent-gradient: linear-gradient(to right in oklch, var(--red-9), var(--orange-9) 75%, var(--orange-10));
-
-      /* 言語の select が開くメニューも黒い面に合わせる。 */
-      color-scheme: dark;
       position: relative;
-
-      /* main の丸めた下端の角の裏まで黒を伸ばす。 */
-      margin-block-start: calc(-1 * var(--space-10));
+      margin-block-start: calc(-1 * var(--main-corner-radius));
       overflow: clip;
       background: var(--color-surface);
       color: var(--color-text-muted);
@@ -96,13 +85,9 @@ const groups = [
     .body {
       display: grid;
       gap: var(--space-10);
-      padding-block-start: calc(var(--space-10) + var(--space-16));
+      padding-block-start: calc(var(--main-corner-radius) + var(--space-16));
     }
 
-    /*
-     * フッターが下から入ってくる間は中身を上へずらし、main の半分の速さでせり上がって見せる。
-     * ずらした分は main の裏に隠れる。対応しないブラウザーと、動きを減らす設定では、フッターは main と一緒にスクロールする。
-     */
     @supports (animation-timeline: view()) {
       @media (prefers-reduced-motion: no-preference) {
         .body {
@@ -190,10 +175,9 @@ const groups = [
       font: var(--text-sm-medium);
     }
 
-    /* 画面の幅いっぱいに広げ、文字の下端を少し画面の下で切る。 */
     .wordmark {
-      /* 4.38 は、Inter のセミボールドで組んだ「Capsaicin」の幅と文字の大きさの比。 */
-      --wordmark-size: calc((100vi - 2 * var(--space-4)) / 4.38);
+      --wordmark-width-in-em: 4.38;
+      --wordmark-size: calc((100vi - 2 * var(--space-4)) / var(--wordmark-width-in-em));
 
       block-size: calc(var(--wordmark-size) * 0.78);
       padding-inline: var(--space-4);

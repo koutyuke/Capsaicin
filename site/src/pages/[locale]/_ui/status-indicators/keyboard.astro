@@ -5,9 +5,6 @@ type Key = { width: number; legend?: Legend };
 
 const char = (text: string): Key => ({ width: 34, legend: { kind: "char", text } });
 
-// 単位は、スペースブラックの MacBook Pro 14インチを真上から写した製品画像（幅 814px）の画素。
-// 刻印の座標は、それぞれのキーの左上からの位置。
-// 数字の段と最下段は縁だけが写るので、刻印を描かない。
 const rows: { top: number; keys: Key[] }[] = [
   { top: 95, keys: [{ width: 34 }, { width: 34 }, { width: 34 }, { width: 34 }] },
   {
@@ -47,7 +44,6 @@ const keys = rows.flatMap(({ top, keys }) => {
 ---
 
 <div class="keyboard" aria-hidden="true">
-  {/* Caps Lock のキーを中心に切り出す。 */}
   <svg viewBox="50.125 122.5 201 134" preserveAspectRatio="xMidYMid slice">
     <defs>
       <linearGradient id="kb-case" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="298">
@@ -70,7 +66,6 @@ const keys = rows.flatMap(({ top, keys }) => {
         <stop offset="0.6" stop-color="#0f0f10"></stop>
         <stop offset="1" stop-color="#18181a"></stop>
       </linearGradient>
-      {/* 文字のないキーは平らで、奥の行ほど明るい。 */}
       <linearGradient id="kb-flat" gradientUnits="userSpaceOnUse" x1="0" y1="134" x2="0" y2="284">
         <stop offset="0.11" stop-color="#242426"></stop>
         <stop offset="0.37" stop-color="#222224"></stop>
@@ -83,7 +78,6 @@ const keys = rows.flatMap(({ top, keys }) => {
         <stop offset="0.969" stop-color="#fff" stop-opacity="0"></stop>
         <stop offset="0.97" stop-color="#fff" stop-opacity="0.045"></stop>
       </linearGradient>
-      {/* 文字のキーはくぼんでいて、手前の縁に向かって明るくなる。 */}
       <linearGradient id="kb-char" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0.03" stop-color="#323234"></stop>
         <stop offset="0.031" stop-color="#1b1b1d"></stop>
@@ -118,7 +112,6 @@ const keys = rows.flatMap(({ top, keys }) => {
       const char = legend?.kind === "char";
       return (
         <>
-          {/* 輪郭の線は、内側の半分をキーの面で隠して外側だけに出す。 */}
           <rect
             x={x}
             y={top}
@@ -167,7 +160,6 @@ const keys = rows.flatMap(({ top, keys }) => {
 
 <style>
   @layer components {
-    /* MacBook の左端より外側は、キーボードになじむ暗い色で埋める。 */
     .keyboard {
       position: relative;
       block-size: 100%;

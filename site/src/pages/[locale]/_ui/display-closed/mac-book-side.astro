@@ -1,11 +1,9 @@
-{/* 左側面から見た MacBook Pro。原点は本体の上面の後端で、1単位は Apple の製品画像（幅 2000px）の1ピクセルに当たる。 */}
 <svg class="mac-book-side" viewBox="-16 -232 828 282" data-lid="closed" aria-hidden="true">
   <defs>
     <path
       id="mbs-base-shape"
       d="M2 0H794Q796.5 0 796.5 2.5V21A22 18 0 0 1 774.5 39H24A24 20 0 0 1 0 19V2Q0 0 2 0Z"
     ></path>
-    {/* 閉じたときの形。後端の下の出っ張りはヒンジの腕で、閉じると本体に隠れる。 */}
     <path
       id="mbs-lid-shape"
       d="M4 -15H791.5A5 5 0 0 1 796.5 -10V-1.5Q796.5 0 795 0H10V6.5H0V-11A4 4 0 0 1 4 -15Z"
@@ -121,7 +119,6 @@
       <rect width="1" height="1" fill="url(#mbs-falloff)"></rect>
     </mask>
     <clipPath id="mbs-above-base">
-      {/* 後端だけは本体の横に出るヒンジの腕を残す。 */}
       <path d="M-16 -232H812V0H12V10H-16Z"></path>
     </clipPath>
   </defs>
@@ -131,25 +128,19 @@
     <path d="M675 38H742L739 43.5Q738 45 736 45H681Q679 45 678 43.5Z"></path>
   </g>
 
-  {/* 画面の光もヒンジを軸に回し、本体の上面で遮る。 */}
   <g clip-path="url(#mbs-above-base)">
-    <g transform="translate(10.25 15.75)">
-      <g class="lid">
-        <g transform="translate(-10.25 -15.75)">
-          <use href="#mbs-lid-shape" fill="url(#mbs-lid-side)"></use>
-          <rect x="0" y="0" width="10" height="6.5" fill="#29272a"></rect>
-          <g clip-path="url(#mbs-lid-clip)">
-            <rect x="0" y="-15" width="40" height="22" fill="url(#mbs-lid-hinge-shade)"></rect>
-            <rect x="0" y="-15" width="24" height="15" fill="url(#mbs-rear-sheen)"></rect>
-            <rect x="772" y="-15" width="24.5" height="15" fill="url(#mbs-front-sheen)"></rect>
-          </g>
-          <rect x="16" y="-7.6" width="778" height="190" fill="url(#mbs-light)" mask="url(#mbs-screen)"></rect>
-        </g>
+    <g class="lid">
+      <use href="#mbs-lid-shape" fill="url(#mbs-lid-side)"></use>
+      <rect x="0" y="0" width="10" height="6.5" fill="#29272a"></rect>
+      <g clip-path="url(#mbs-lid-clip)">
+        <rect x="0" y="-15" width="40" height="22" fill="url(#mbs-lid-hinge-shade)"></rect>
+        <rect x="0" y="-15" width="24" height="15" fill="url(#mbs-rear-sheen)"></rect>
+        <rect x="772" y="-15" width="24.5" height="15" fill="url(#mbs-front-sheen)"></rect>
       </g>
+      <rect x="16" y="-7.6" width="778" height="190" fill="url(#mbs-light)" mask="url(#mbs-screen)"></rect>
     </g>
   </g>
 
-  {/* 本体の上端に画面の光が反射する。 */}
   <use data-mac-book-base href="#mbs-base-shape" fill="url(#mbs-base-side)"></use>
   <use href="#mbs-base-shape" fill="url(#mbs-base-falloff)"></use>
   <rect x="16" y="0" width="760" height="11" fill="url(#mbs-light)" mask="url(#mbs-screen)" opacity="0.85"></rect>
@@ -159,7 +150,6 @@
   </g>
   <rect x="314" y="32" width="398" height="1.8" rx="0.9" fill="#111012"></rect>
 
-  {/* 後ろから MagSafe 3、Thunderbolt 2つ、ヘッドフォンジャック。 */}
   <rect
     x="88.2"
     y="7.2"
@@ -230,6 +220,7 @@
     }
 
     .lid {
+      transform-origin: 10.25px 15.75px;
       transform: rotate(-15deg);
     }
 

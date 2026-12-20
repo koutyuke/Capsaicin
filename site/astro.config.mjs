@@ -2,7 +2,7 @@ import process from "node:process";
 
 import { defineConfig, fontProviders } from "astro/config";
 
-import { locales, strings } from "./src/shared/i18n/strings.ts";
+import { defaultLocale, locales, strings } from "./src/shared/i18n/strings.ts";
 
 const base = "/Capsaicin";
 
@@ -11,7 +11,7 @@ export default defineConfig({
   base: process.env.NODE_ENV === "development" ? undefined : base,
   outDir: `./dist${base}`,
   i18n: {
-    defaultLocale: locales[0],
+    defaultLocale,
     locales: [...locales],
     routing: { prefixDefaultLocale: true },
   },

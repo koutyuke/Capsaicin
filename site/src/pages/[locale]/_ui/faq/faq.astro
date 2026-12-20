@@ -81,7 +81,6 @@ const s = strings(Astro.currentLocale).faq;
     details {
       interpolate-size: allow-keywords;
 
-      /* ::details-content に対応しないブラウザーでは、動きなしで開閉する。 */
       &::details-content {
         block-size: 0;
         overflow: clip;

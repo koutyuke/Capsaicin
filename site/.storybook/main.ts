@@ -1,8 +1,6 @@
 import { defineMain } from "@storybook-astro/framework/node";
 
-// src/ からのパスを表示名にする。ui と _ui の段と [locale] のような動的な段は省き、ルートのページは Home と呼ぶ。
-// 例: src/pages/[locale]/_ui/hero/mac/menu-bar.stories.ts → Pages/Home/Hero/Mac/MenuBar
-function title(fileName: string) {
+function titleFromPath(fileName: string) {
   const [layer = "", ...rest] = fileName
     .slice(fileName.lastIndexOf("/src/") + "/src/".length)
     .replace(/\.stories\.ts$/, "")
@@ -23,6 +21,6 @@ export default defineMain({
     indexers.map((indexer) => ({
       ...indexer,
       createIndex: (fileName, options) =>
-        indexer.createIndex(fileName, { ...options, makeTitle: (userTitle) => userTitle ?? title(fileName) }),
+        indexer.createIndex(fileName, { ...options, makeTitle: (userTitle) => userTitle ?? titleFromPath(fileName) }),
     })),
 });
