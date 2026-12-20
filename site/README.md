@@ -87,14 +87,14 @@ site/
 
 JavaScript を持つのは次の6つのコンポーネントである。
 
-- `site-layout.astro`: `data-reveal` を付けた要素が画面に入ったときの表示
+- `site-layout.astro`: `data-reveal` を付けた要素が画面に入ったときの表示と、最新版へのリンクの DMG の URL への差し替え
 - `language-switch.astro`: 選んだ言語のページへの移動と、戻るで復元したときの選択の戻し
 - `mac-book.astro`: デモでのスリープの抑止の切り替え、HUD の表示、画面が暗くなって消えるまでの時間
 - `duration-timeline.astro`: 選んだ時間の制限に合わせた、終わる時刻の表示
 - `mac-book-side.astro`: MacBook の本体が半分以上見えると、閉じたディスプレイが15度まで開く動き
 - `segmented-control.astro`: 選んだ項目に合わせた背景の位置
 
-どれも `data-*` 属性で目印を付けた要素を `querySelectorAll` で探す。状態は `data-*` 属性と CSS のカスタムプロパティに書き、見た目の変化は CSS が受け持つ。
+最新版へのリンクは `href` で探し、ほかはどれも `data-*` 属性で目印を付けた要素を `querySelectorAll` で探す。状態は `data-*` 属性と CSS のカスタムプロパティに書き、見た目の変化は CSS が受け持つ。
 
 ## スタイル
 
@@ -104,7 +104,7 @@ JavaScript を持つのは次の6つのコンポーネントである。
 
 ホームの区画で共通のスタイルは `_ui/section.module.css` に置く。各区画ではこのファイルを CSS Modules として import し、見出しの上のラベルに `topic`、見出しに `title`、説明文に `description` の各クラスを必要に応じて付ける。
 
-余白や本文の書体、最大幅を指定する `--section-*` は、ルートの `<section>` に `section` クラスを付けた区画の中でだけ使える。よくある質問の回答にも、説明文と同じ `--section-body-font` と `--section-body-max-inline-size` を使う。
+余白や本文の書体、最大幅を指定する `--section-*` は、ルートの `<section>` に `section` クラスを付けた区画の中でだけ使える。区画に固有の値を `global.css` のトークンに入れないためである。よくある質問の回答にも、説明文と同じ `--section-body-font` と `--section-body-max-inline-size` を使う。
 
 `--section-align` は、画面幅に応じた区画の揃え方（広い画面では `center`、`48rem` 未満では `start`）を持つ。切り替える幅はメディアクエリでしか書けないので、このファイルだけに置く。どの要素をこの値に従わせるかは区画が決め、`text-align`、`align-items`、`justify-items` などに渡す。従わせない要素は、区画の中で揃え方を直接書く。
 
