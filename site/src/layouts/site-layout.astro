@@ -41,13 +41,11 @@ const favicon = await getImage({ src: icon, width: 32, height: 32, format: "png"
 
 <style>
   @layer components {
-    /* ページ本体は下端の角を丸めた面にし、背面のフッターの上を滑って離れるように見せる。 */
     main {
       position: relative;
       z-index: 1;
       overflow: clip;
-      border-end-start-radius: var(--space-10);
-      border-end-end-radius: var(--space-10);
+      clip-path: inset(0 round 0 0 var(--space-10) var(--space-10));
       background: var(--color-bg);
     }
   }
