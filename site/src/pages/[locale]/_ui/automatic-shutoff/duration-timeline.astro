@@ -6,7 +6,7 @@ import SegmentedControl from "../../../../shared/ui/segmented-control.astro";
 import { clock, durations, finishPosition, isTenMinuteMark, periodMinutes } from "./duration";
 
 const locale = Astro.currentLocale ?? defaultLocale;
-const s = strings(locale).shutoff;
+const s = strings(locale).automaticShutoff;
 const start = clock(locale, 0);
 const finish = clock(locale, durations.hour);
 const options = (["hour", "until", "manual"] as const).map((value) => ({ label: s.choices[value], value }));

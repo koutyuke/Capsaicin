@@ -10,6 +10,7 @@ const settingsControls = catalog("Settings/SettingsControls");
 const settingsSleep = catalog("Settings/SettingsSleep");
 
 const sources = {
+  "automaticShutoff.choices.manual": menuBar["menu.noTimeLimit"],
   "controls.cli": settingsControls["cli.group.title"],
   "controls.hotkey.title": settingsControls["hotkey.group.title"],
   "displayClosed.choices.keepOn.label": settingsSleep["lidClose.keepOn"],
@@ -23,7 +24,6 @@ const sources = {
   "mac.menu.stop": menuBar["menu.stop"],
   "mac.off": hud["hud.state.off"],
   "mac.on": hud["hud.state.on"],
-  "shutoff.choices.manual": menuBar["menu.noTimeLimit"],
 };
 
 for (const locale of locales) {

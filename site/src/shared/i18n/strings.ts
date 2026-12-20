@@ -105,7 +105,7 @@ const en = {
     off: "Sleep prevention off",
     on: "Sleep prevention on",
   },
-  shutoff: {
+  automaticShutoff: {
     body: "Set a timer for just an hour, keep it on until 1:00 p.m., or go with no time limit until you switch it off. Capsaicin can even turn off automatically when your battery runs low.",
     choices: { hour: "1 hour", manual: "No Time Limit", until: "Until 1:00 PM" },
     emphasis: "When time’s up, it switches off on its own, and your Mac goes right back to its original settings.",
@@ -236,7 +236,7 @@ const ja: typeof en = {
     off: "スリープ防止 オフ",
     on: "スリープ防止 オン",
   },
-  shutoff: {
+  automaticShutoff: {
     body: "「1時間だけ」のタイマーも、「13時まで」の時刻指定も、オフにするまでの「時間指定なし」も。バッテリー残量が減ったときの自動解除にも対応しています。",
     choices: { hour: "1時間", manual: "時間指定なし", until: "13:00まで" },
     emphasis: "時間になるとスリープ防止は自動でオフになり、元の設定へすっと戻ります。",
