@@ -92,7 +92,9 @@ const groups = [
     @supports (animation-timeline: view()) {
       @media (prefers-reduced-motion: no-preference) {
         .body {
-          animation: footer-rise linear both;
+          animation-name: footer-rise;
+          animation-timing-function: linear;
+          animation-fill-mode: both;
           animation-timeline: --footer;
           animation-range: entry 0% entry 100%;
         }
