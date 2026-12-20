@@ -3,11 +3,9 @@ import styles from "../section.module.css";
 
 import { Image } from "astro:assets";
 
-import AppleIcon from "../../../../shared/assets/apple.svg";
 import icon from "../../../../shared/assets/capsaicin-icon.png";
-import { latestRelease } from "../../../../shared/config/links";
 import { strings } from "../../../../shared/i18n/strings";
-import Button from "../../../../shared/ui/button.astro";
+import DownloadButton from "../download-button.astro";
 
 const { closing: s, download } = strings(Astro.currentLocale);
 ---
@@ -20,10 +18,7 @@ const { closing: s, download } = strings(Astro.currentLocale);
     {s.title.second}
   </h2>
   <div class="actions" data-reveal="pending">
-    <Button href={latestRelease}>
-      <AppleIcon slot="icon" class="apple" width={22} height={22} aria-hidden="true" />
-      {download.button}
-    </Button>
+    <DownloadButton />
   </div>
   <p class="requirements" data-reveal="pending">
     {download.requirements}
@@ -59,10 +54,6 @@ const { closing: s, download } = strings(Astro.currentLocale);
 
     .actions {
       margin-block-start: var(--space-8);
-
-      .apple {
-        margin-block-end: 2px;
-      }
     }
 
     .requirements {

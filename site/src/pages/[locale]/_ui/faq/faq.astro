@@ -2,6 +2,7 @@
 import styles from "../section.module.css";
 
 import { strings } from "../../../../shared/i18n/strings";
+import ShellCommand from "../shell-command.astro";
 
 const s = strings(Astro.currentLocale).faq;
 ---
@@ -25,12 +26,7 @@ const s = strings(Astro.currentLocale).faq;
           </summary>
           <div class="answer">
             <p>{item.answer}</p>
-            {item.command && (
-              <code lang="en">
-                <span aria-hidden="true">$ </span>
-                <span>{item.command}</span>
-              </code>
-            )}
+            {item.command && <ShellCommand command={item.command} />}
           </div>
         </details>
       </li>
@@ -142,28 +138,6 @@ const s = strings(Astro.currentLocale).faq;
     summary:lang(ja),
     p:lang(ja) {
       word-break: auto-phrase;
-    }
-
-    code {
-      max-inline-size: 100%;
-      padding: var(--space-4);
-      overflow-x: auto;
-      border-radius: 0.75rem;
-      background: var(--color-solid);
-      color: var(--color-text-on-solid);
-      font:
-        var(--font-size-sm) / var(--leading-2) ui-monospace,
-        monospace;
-      white-space: nowrap;
-      user-select: none;
-
-      span[aria-hidden] {
-        color: var(--color-text-subtle);
-      }
-
-      span:last-child {
-        user-select: all;
-      }
     }
   }
 </style>

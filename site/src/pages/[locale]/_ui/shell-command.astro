@@ -1,0 +1,38 @@
+---
+interface Props {
+  command: string;
+}
+
+const { command } = Astro.props;
+---
+
+<code lang="en">
+  <span aria-hidden="true">$ </span>
+  <span>{command}</span>
+</code>
+
+<style>
+  @layer components {
+    code {
+      max-inline-size: 100%;
+      padding: var(--space-4);
+      overflow-x: auto;
+      border-radius: 0.75rem;
+      background: var(--color-solid);
+      color: var(--color-text-on-solid);
+      font:
+        var(--font-size-sm) / var(--leading-2) ui-monospace,
+        monospace;
+      white-space: nowrap;
+      user-select: none;
+
+      span[aria-hidden] {
+        color: var(--color-text-subtle);
+      }
+
+      span:last-child {
+        user-select: all;
+      }
+    }
+  }
+</style>

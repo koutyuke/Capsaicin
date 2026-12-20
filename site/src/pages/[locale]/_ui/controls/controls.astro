@@ -3,6 +3,7 @@ import styles from "../section.module.css";
 
 import LedFill from "../../_assets/custom.capsaicin.led.fill.svg";
 import { strings } from "../../../../shared/i18n/strings";
+import ShellCommand from "../shell-command.astro";
 import ArrowCursor from "./assets/arrow-cursor.svg";
 
 const s = strings(Astro.currentLocale).controls;
@@ -48,10 +49,7 @@ const cursorHotspotInViewBox = { x: 4, y: 4 };
     <li data-reveal="pending">
       <h3>{s.cli}</h3>
       <div class="visual">
-        <code lang="en">
-          <span aria-hidden="true">$ </span>
-          <span>capsaicin on --for 1h</span>
-        </code>
+        <ShellCommand command="capsaicin on --for 1h" />
       </div>
     </li>
   </ul>
@@ -171,26 +169,6 @@ const cursorHotspotInViewBox = { x: 4, y: 4 };
       background: var(--color-bg);
       box-shadow: 0 var(--space-1) var(--color-border);
       font: var(--font-weight-medium) 1.5rem / 1 var(--font-mac);
-    }
-
-    code {
-      padding: var(--space-4);
-      border-radius: 0.75rem;
-      background: var(--color-solid);
-      color: var(--color-text-on-solid);
-      font:
-        var(--font-size-sm) / var(--leading-2) ui-monospace,
-        monospace;
-      white-space: nowrap;
-      user-select: none;
-
-      span[aria-hidden] {
-        color: var(--color-text-subtle);
-      }
-
-      span:last-child {
-        user-select: all;
-      }
     }
   }
 </style>
