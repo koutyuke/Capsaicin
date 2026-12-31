@@ -5,12 +5,15 @@ import { Font, getImage } from "astro:assets";
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 
 import icon from "../shared/assets/capsaicin-icon.png";
+import ogImage from "../shared/assets/og.png";
 import { defaultLocale, locales, strings } from "../shared/i18n/strings";
 import SiteFooter from "./site-footer.astro";
 import SiteHeader from "./site-header.astro";
 
 const locale = Astro.currentLocale ?? defaultLocale;
 const s = strings(locale);
+const title = `Capsaicin | ${s.tagline}`;
+const description = s.hero.lead;
 const pathWithoutLocale = Astro.url.pathname.slice(getRelativeLocaleUrl(locale).length);
 const favicon = await getImage({ src: icon, width: 32, height: 32, format: "png" });
 ---
@@ -23,7 +26,18 @@ const favicon = await getImage({ src: icon, width: 32, height: 32, format: "png"
     <style is:inline>
       @layer reset, tokens, base, components, utilities;
     </style>
-    <title>{`Capsaicin | ${s.tagline}`}</title>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={Astro.url.href} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={Astro.url.href} />
+    <meta property="og:image" content={new URL(ogImage.src, Astro.url).href} />
+    <meta property="og:image:width" content={String(ogImage.width)} />
+    <meta property="og:image:height" content={String(ogImage.height)} />
+    <meta property="og:image:alt" content="Capsaicin" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" sizes="32x32" href={favicon.src} />
     {locales.map((code) => (
       <link rel="alternate" hreflang={code} href={getAbsoluteLocaleUrl(code, pathWithoutLocale)} />
